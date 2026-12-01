@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self' https://hgxrrskztbpejirrdpbq.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <link rel="icon" href="data:,">
+  <title>แจ้งบอตไม่ตอบ · BUYMORETH</title>
+  <script defer src="./js/akra-shell-bridge.js"></script>
+  <script defer src="./js/staff-report.js"></script>
+  <style>
+    :root { color-scheme: light; font: 1rem/1.6 system-ui, sans-serif; color: #19292c; background: #edf3f3; }
+    * { box-sizing: border-box; }
+    main { max-width: 35rem; margin: clamp(1rem, 6vw, 4rem) auto; padding: clamp(1.2rem, 6vw, 2.5rem); background: white; border: 1px solid #c4d4d5; border-radius: .85rem; }
+    h1, h2, p, dl { margin: 0 0 1rem; }
+    h1 { font-size: clamp(1.65rem, 6vw, 2rem); }
+    h2 { font-size: 1.2rem; }
+    label, dt { display: block; font-weight: 650; margin-top: 1rem; }
+    input, textarea, button { font: inherit; }
+    input, textarea { padding: .55rem .7rem; width: 100%; border: 1px solid #7c9193; border-radius: .4rem; color: inherit; background: white; }
+    textarea { min-height: 6rem; resize: vertical; }
+    dd { margin: .1rem 0 .7rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { cursor: pointer; padding: .55rem .9rem; border: 1px solid #708688; border-radius: .45rem; color: #193a3b; background: white; }
+    button.primary { border-color: #105952; background: #105952; color: white; font-weight: 650; }
+    button:disabled { opacity: .6; cursor: default; }
+    a { color: #105952; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #337bcb; outline-offset: 3px; }
+    #error { color: #9b2320; margin-top: 1rem; }
+    #reports { padding: 0; list-style: none; }
+    #reports li { padding: 1rem 0; border-bottom: 1px solid #c4d4d5; }
+    #reports h3, #reports p { margin: 0 0 .35rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>แจ้งบอตไม่ตอบ</h1>
+  <noscript>กรุณาเปิด JavaScript เพื่อตรวจสิทธิ์และส่งรายงาน</noscript>
+  <section id="access">
+    <p id="access-message" role="status" tabindex="-1">กำลังตรวจสอบสิทธิ์ผ่าน BUYMORETH…</p>
+    <div class="actions"><a href="./" target="_blank" rel="noopener noreferrer">เข้าสู่ระบบ BUYMORETH</a>
+      <button id="check" type="button">ตรวจสิทธิ์อีกครั้ง</button></div>
+  </section>
+  <form id="draft" hidden autocomplete="off">
+    <p>เฉพาะ 3 บัญชีที่เจ้าของร้านกำหนดเปิดอ่านรายงานได้ ระบบเก็บข้อมูล 30 วันหลังรับรายงาน</p>
+    <label for="time">เวลาคร่าว ๆ</label>
+    <input id="time" required maxlength="80" placeholder="เช่น เมื่อเช้าประมาณเก้าโมง">
+    <label for="topic">เรื่องที่ถาม</label>
+    <input id="topic" required maxlength="200" placeholder="เช่น เช็กสต๊อกสินค้า">
+    <label for="excerpt">ข้อความที่ต้องการแนบ (ถ้ามี)</label>
+    <p id="hint">แนบเฉพาะส่วนที่จำเป็น และตัดข้อมูลลูกค้าออกก่อนส่ง</p>
+    <textarea id="excerpt" maxlength="1000" aria-describedby="hint"></textarea>
+    <div class="actions"><button class="primary" type="submit">ดูตัวอย่างก่อนส่ง</button>
+      <button id="cancel-draft" type="button">ยกเลิก</button>
+      <button id="open-inbox" type="button" hidden>ดูรายงานพนักงาน</button></div>
+  </form>
+  <section id="review" hidden>
+    <h2 id="review-title" tabindex="-1">ตรวจรายงานก่อนส่ง</h2>
+    <dl><dt>เวลาคร่าว ๆ</dt><dd id="show-time"></dd><dt>เรื่องที่ถาม</dt><dd id="show-topic"></dd>
+      <dt>ข้อความแนบ</dt><dd id="show-excerpt"></dd></dl>
+    <div id="edit-actions" class="actions"><button id="edit" type="button">แก้ไข</button>
+      <button id="remove" type="button">ลบข้อความแนบ</button></div>
+    <p id="error" role="alert"></p>
+    <div class="actions"><button class="primary" id="confirm" type="button">ยืนยันส่งรายงาน</button>
+      <button id="cancel-review" type="button">ยกเลิก</button></div>
+  </section>
+  <section id="outcome" hidden>
+    <h2 id="result" tabindex="-1"></h2>
+    <dl id="receipt" hidden><dt>เวลาคร่าว ๆ</dt><dd id="saved-time"></dd><dt>เรื่องที่ถาม</dt><dd id="saved-topic"></dd>
+      <dt>ข้อความแนบ</dt><dd id="saved-excerpt"></dd></dl>
+    <button id="again" type="button">เริ่มรายงานใหม่</button>
+  </section>
+  <section id="inbox" hidden>
+    <h2 id="inbox-title" tabindex="-1">รายงานพนักงานใน 30 วันที่ผ่านมา</h2>
+    <p id="inbox-status" role="status"></p>
+    <ul id="reports"></ul>
+    <div class="actions">
+      <button id="more-reports" type="button" hidden>ดูรายงานก่อนหน้า</button>
+      <button id="close-inbox" type="button">กลับไปหน้าแจ้งปัญหา</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
