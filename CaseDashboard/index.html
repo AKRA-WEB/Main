@@ -1399,6 +1399,11 @@
                   ทดสอบและเปิดใช้ AI
                 </button>
                 <span id="ai-admin-note" style="font-size:12px;color:var(--text-muted)"></span>
+                <div id="product-probe" hidden>
+                  <button id="product-probe-run" class="btn btn-secondary btn-sm" type="button">ทดสอบขวดเล็กและสต็อก 23 แพ็กกับ Gemini</button>
+                  <button id="product-probe-status" class="btn btn-secondary btn-sm" type="button">อ่านผลทดสอบ</button>
+                  <p id="product-probe-result" role="status" aria-live="polite"></p>
+                </div>
               </div>
             </section>
           </div>
@@ -2204,7 +2209,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261128.01';
+      const CURRENT_VERSION = '20261201.01';
       const CASE_DASHBOARD_FORBIDDEN = 'CaseDashboard เปิดให้เฉพาะหัวหน้างานและผู้ดูแลระบบ';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3711,6 +3716,7 @@
         const aiBtn = $('#btn-ai-verify');
         const aiNote = $('#ai-admin-note');
         if (aiBtn) aiBtn.hidden = !isAdmin;
+        $('#product-probe').hidden = !isAdmin || state.demo || new URLSearchParams(location.search).get('probe') !== 'product';
         if (aiNote) aiNote.textContent = isAdmin ? '' : 'เฉพาะ ADMIN / SUPERVISOR / MANAGER สามารถสั่งทดสอบ AI ได้';
       }
 
@@ -5236,6 +5242,45 @@
         `).join('');
       }
 
+      async function productProbe(action) {
+        const output = $('#product-probe-result');
+        const run = $('#product-probe-run');
+        const status = $('#product-probe-status');
+        if (!hasAdminRole(state.user) || state.demo || $('#product-probe').hidden) return;
+        run.disabled = status.disabled = true;
+        const labels = { plan: 'คำถามต่อเรื่องขวดเล็ก', stock: 'จำนวนคงเหลือ 23 แพ็ก' };
+        output.textContent = action === 'run' ? 'กำลังทดสอบสองโจทย์กับ Gemini…' : 'กำลังอ่านผล…';
+        try {
+          const token = window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
+          if (!token) throw new Error('กรุณาเข้าสู่ระบบ Main');
+          const res = await fetch(new URL('../casebot-gemini-probe', DEFAULT_CASEBOT_ADMIN_URL), {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+            body: JSON.stringify({ action }), cache: 'no-store', redirect: 'error',
+            credentials: 'omit', signal: AbortSignal.timeout(90000)
+          });
+          const data = await res.json();
+          if (data.state === 'running') {
+            output.textContent = 'รับงานแล้ว กดอ่านผลทดสอบอีกครั้งได้';
+          } else if (!res.ok) {
+            output.textContent = 'ทดสอบไม่ได้ (HTTP ' + res.status + ') ' + (data.error || '');
+          } else if (data.state === 'ready') {
+            output.textContent = 'พร้อมทดสอบ โจทย์ทั้งสองใช้ข้อมูลสินค้าจำลอง';
+          } else if (data.state === 'complete' && Array.isArray(data.cases)) {
+            output.textContent = [data.model, 'ส่งไป Google ' + data.calls + ' คำขอ', ...data.cases.map(item =>
+              (labels[item.id] || item.id) + ' ' + (item.pass ? 'ผ่าน' : 'ยังไม่ผ่าน') +
+              ' (' + ['HTTP ' + (item.http ?? '—'), item.code, item.googleStatus, item.googleReason,
+                Number.isFinite(item.retryAfterSeconds) ? 'ลองใหม่หลัง ' + item.retryAfterSeconds + ' วินาที' : ''].filter(Boolean).join(', ') + ')'
+            )].join(' · ');
+          } else {
+            output.textContent = 'ยังยืนยันผลไม่ได้';
+          }
+        } catch {
+          output.textContent = 'ยังอ่านผลไม่ได้ กดอ่านผลทดสอบเพื่อตรวจสถานะ';
+        } finally {
+          run.disabled = status.disabled = false;
+        }
+      }
+
       async function runAiVerify() {
         const btn = $('#btn-ai-verify');
         btn.disabled = true;
@@ -6220,6 +6265,8 @@
           if (code) void copyText(`เชื่อมกลุ่ม ${code}`, 'คัดลอกคำสั่งเชื่อมกลุ่มแล้ว');
         });
         $('#btn-ai-verify').addEventListener('click', runAiVerify);
+        $('#product-probe-run').addEventListener('click', () => productProbe('run'));
+        $('#product-probe-status').addEventListener('click', () => productProbe('status'));
         $('#line-commands-grid').addEventListener('click', e => {
           const btn = e.target.closest('[data-copy-cmd-idx]');
           if (!btn) return;
