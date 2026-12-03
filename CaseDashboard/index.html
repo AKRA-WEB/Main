@@ -949,6 +949,45 @@
       .drawer-panel { width: 100vw; }
       .toast-host { left: 16px; right: 16px; bottom: 14px; max-width: none; }
     }
+    .directory-panel { min-width: 0; display: grid; gap: 18px; max-width: 960px; }
+    .directory-panel .panel { min-width: 0; }
+    .directory-form { display: grid; gap: 8px; padding: 18px; }
+    .directory-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .directory-controls input, .directory-form .btn, .directory-retry { min-height: 44px; }
+    .directory-controls input { width: 100%; min-width: 0; padding-inline: 12px; font-size: 16px; }
+    .directory-form .btn-primary { background: var(--accent-hover); }
+    .directory-form .btn-primary:hover:not(:disabled) { background: #9a3412; }
+    .directory-form :focus-visible, .directory-retry:focus-visible {
+      outline: 2px solid var(--text); outline-offset: 2px;
+    }
+    .directory-sync, .directory-status { margin: 0; padding: 0 18px; overflow-wrap: anywhere; }
+    .directory-sync { color: var(--text-secondary); font-size: 13px; }
+    .directory-sync[data-freshness="stale"], .directory-sync[data-freshness="unknown"] {
+      color: var(--amber-text);
+    }
+    .directory-status { color: var(--text-secondary); }
+    .directory-status[data-state="denied"], .directory-status[data-state="error"] { color: var(--text); }
+    .directory-results { padding: 0 18px 18px; }
+    .directory-results .directory-retry { margin-bottom: 8px; }
+    .directory-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .directory-pages .btn { min-height: 44px; }
+    .directory-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 10px; padding: 0; margin: 0; list-style: none;
+    }
+    .directory-cards li {
+      min-width: 0; padding: 14px; background: var(--bg-soft);
+      border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere;
+    }
+    .directory-cards h2 { margin: 0; font-size: 16px; line-height: 1.5; }
+    .directory-cards p { margin: 3px 0 0; color: var(--text-secondary); font-size: 13px; }
+    .directory-cards .directory-code { font-family: var(--font-mono); }
+    @media (max-width: 1023px) {
+      .cb-sidebar:not(.is-open) { visibility: hidden; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cb-sidebar { transition: none; }
+    }
   </style>
 </head>
 <body>
@@ -1029,6 +1068,13 @@
           <span id="nav-badge-cases" class="cb-nav-badge">0</span>
         </button>
 
+        <button id="nav-tab-directory" class="cb-nav-item" type="button" data-tab="directory" aria-controls="tab-directory" hidden>
+          <span class="cb-nav-left">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+            <span>ค้นรายชื่อลูกค้า</span>
+          </span>
+        </button>
+
         <button class="cb-nav-item" type="button" data-tab="sops">
           <span class="cb-nav-left">
             <svg class="icon" viewBox="0 0 24 24"><path d="M4 5.5c3-1.2 5.7-.5 8 1.5v12c-2.3-2-5-2.7-8-1.5zM20 5.5c-3-1.2-5.7-.5-8 1.5v12c2.3-2 5-2.7 8-1.5z"/></svg>
@@ -1093,7 +1139,7 @@
     <div class="cb-main">
       <header class="cb-topbar">
         <div class="cb-topbar-left">
-          <button id="open-sidebar-btn" class="btn btn-secondary btn-icon btn-sm cb-menu-btn" type="button" aria-label="เปิดเมนู">
+          <button id="open-sidebar-btn" class="btn btn-secondary btn-icon btn-sm cb-menu-btn" type="button" aria-label="เปิดเมนู" aria-controls="cb-sidebar" aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
           </button>
           <h1 id="topbar-title" class="cb-page-title">ภาพรวมและเคสทั้งหมด</h1>
@@ -1104,7 +1150,7 @@
         </div>
 
         <div class="cb-topbar-right">
-          <div class="cb-cta-group">
+          <div id="dashboard-case-actions" class="cb-cta-group">
             <button id="btn-refresh" class="btn btn-secondary btn-sm btn-icon" type="button" title="โหลดข้อมูลล่าสุด" aria-label="โหลดข้อมูลล่าสุด">
               <svg id="refresh-icon" class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
             </button>
@@ -1140,6 +1186,26 @@
           </div>
           <button id="global-retry-btn" class="btn btn-secondary btn-sm" type="button">ลองอีกครั้ง</button>
         </div>
+
+        <section id="tab-directory" class="directory-panel" aria-labelledby="topbar-title" hidden>
+          <form id="directory-form" class="panel directory-form" role="search" aria-label="ค้นรายชื่อลูกค้า">
+            <label for="directory-search" class="field-label">ชื่อ ชื่อร้าน หรือรหัสสมาชิก</label>
+            <div class="directory-controls">
+              <input id="directory-search" class="search-input" name="query" type="search" required maxlength="200" autocomplete="off" enterkeyhint="search" spellcheck="false">
+              <button class="btn btn-primary" type="submit">ค้นหา</button>
+            </div>
+          </form>
+          <p id="directory-sync" class="directory-sync" role="status" aria-atomic="true" hidden></p>
+          <p id="directory-status" class="directory-status" role="status" aria-atomic="true" tabindex="-1"></p>
+          <div id="directory-results" class="directory-results" aria-busy="false">
+            <button id="directory-retry" class="btn btn-secondary directory-retry" type="button" hidden>ค้นหาอีกครั้ง</button>
+            <ul id="directory-cards" class="directory-cards" role="list" aria-label="ผลค้นหารายชื่อลูกค้า" hidden></ul>
+            <nav id="directory-pages" class="directory-pages" aria-label="หน้าผลค้นหา" hidden>
+              <button id="directory-previous" class="btn btn-secondary" type="button" hidden>หน้าก่อน</button>
+              <button id="directory-next" class="btn btn-secondary" type="button" hidden>หน้าถัดไป</button>
+            </nav>
+          </div>
+        </section>
 
         <!-- ===== TAB 1: CASES ===== -->
         <section id="tab-cases" aria-label="ภาพรวมและเคสทั้งหมด" style="display:grid;gap:16px">
@@ -2204,8 +2270,8 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261201.02';
-      const CASE_DASHBOARD_FORBIDDEN = 'CaseDashboard เปิดให้เฉพาะหัวหน้างานและผู้ดูแลระบบ';
+      const CURRENT_VERSION = '20261203.08';
+      const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
       const DEFAULT_CASEBOT_ADMIN_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/case-bot/admin';
@@ -2363,6 +2429,8 @@
       }
 
       const CASEBOT_ADMIN_URL = resolveCaseBotAdminUrl();
+      const CASEBOT_STAFF_BALANCE_URL = new URL('./staff-member-balance', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_DIRECTORY_URL = new URL('./staff-directory', CASEBOT_ADMIN_URL).href;
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -3211,6 +3279,12 @@
         review: { mode: 'all', items: [], summary: null, nextCursor: null, loading: false, loaded: false, error: null },
         aliases: { items: [], query: '', loading: false, loaded: false, error: null },
         members: { view: 'members', query: '', items: [], total: 0, preorders: [], loading: false, loaded: false, error: null, detail: null, detailLoading: false },
+        directoryRequest: null,
+        directoryBalance: null,
+        directoryOffset: 0,
+        directoryNextOffset: null,
+        accessGeneration: 0,
+        dashboardRequest: 0,
         editingCase: null,
         closingCase: null,
         closeToken: null,
@@ -3237,6 +3311,7 @@
 
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+      let memberSearchTimer = null;
 
       // ===== Toast & Clipboard =====
       function toast(message, kind = 'ok') {
@@ -3305,6 +3380,10 @@
       }
 
       async function adminPost(action, payload = {}, idempotencyKey = '') {
+        if (!hasAdminRole(state.user)) {
+          throw Object.assign(new Error(CASE_DASHBOARD_FORBIDDEN), { code: 'forbidden', status: 403 });
+        }
+        const accessGeneration = state.accessGeneration;
         if (state.demo) {
           await new Promise(r => window.setTimeout(r, 120));
           return demoStore.handleAdmin(action, payload, { id: state.user?.id || 'demo', name: state.user?.name || 'Demo' });
@@ -3344,6 +3423,9 @@
               signal: controller.signal
             });
             const data = await res.json().catch(() => null);
+            if (accessGeneration !== state.accessGeneration) {
+              throw new Error('เซสชัน AKRA Main เปลี่ยนแล้ว');
+            }
             if (res.status === 401) {
               handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
               throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
@@ -3368,6 +3450,237 @@
           return window.AkraModule.runMutation(run);
         }
         return run();
+      }
+
+      const directoryDateFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short'
+      });
+      const DIRECTORY_PAGE_SIZE = 20;
+
+      function dashboardToken() {
+        return window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
+      }
+
+      function directoryStatus(status, text = '') {
+        const message = $('#directory-status');
+        message.dataset.state = status;
+        message.textContent = text;
+        $('#directory-results').setAttribute('aria-busy', String(status === 'loading'));
+        $('#directory-retry').hidden = status !== 'error';
+      }
+
+      function clearDirectory({ clearQuery = true } = {}) {
+        clearDirectoryBalance();
+        state.directoryRequest?.abort();
+        state.directoryRequest = null;
+        state.directoryNextOffset = null;
+        if (clearQuery) $('#directory-search').value = '';
+        const sync = $('#directory-sync');
+        sync.hidden = true;
+        sync.textContent = '';
+        delete sync.dataset.freshness;
+        const cards = $('#directory-cards');
+        cards.hidden = true;
+        cards.replaceChildren();
+        $('#directory-pages').hidden = true;
+        directoryStatus('idle');
+      }
+
+      const balanceDayFormat = new Intl.DateTimeFormat('th-TH', { timeZone: 'UTC', dateStyle: 'medium' });
+
+      function clearDirectoryBalance() {
+        state.directoryBalance?.controller.abort();
+        if (state.directoryBalance) state.directoryBalance.output.textContent = '';
+        state.directoryBalance = null;
+      }
+
+      async function loadDirectoryBalance(memberCode, output) {
+        clearDirectoryBalance();
+        let token;
+        try { token = dashboardToken(); } catch (_) {}
+        if (!state.user?.id || !token) {
+          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+          return;
+        }
+        const controller = new AbortController();
+        const selected = { controller, output };
+        state.directoryBalance = selected;
+        const isCurrent = () => state.directoryBalance === selected;
+        const hasSameToken = () => {
+          try { return dashboardToken() === token; } catch (_) { return false; }
+        };
+        const timeout = window.setTimeout(() => controller.abort(), 15000);
+        output.textContent = 'กำลังตรวจแต้มคงเหลือ…';
+        try {
+          const response = await fetch(CASEBOT_STAFF_BALANCE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ memberCode }),
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          const data = await response.json().catch(() => null);
+          if (!isCurrent()) return;
+          if (!hasSameToken()) { clearDirectoryBalance(); return; }
+          if (response.status === 401) {
+            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
+            return;
+          }
+          if (response.status === 403) {
+            clearDirectory();
+            directoryStatus('denied', 'บัญชีนี้ไม่มีสิทธิ์ดูแต้มสมาชิก');
+            return;
+          }
+          if (!response.ok) throw new Error('balance_request_failed');
+          if (data?.status === 'unknown' && data.balance === null) {
+            output.textContent = 'ยังยืนยันแต้มคงเหลือไม่ได้';
+            return;
+          }
+          const balance = data?.balance;
+          const day = new Date(balance?.sourceDay + 'T00:00:00Z');
+          if (!Number.isFinite(balance?.points) || balance.points < 0 ||
+              typeof balance.stale !== 'boolean' || data.status !== (balance.stale ? 'stale' : 'available') ||
+              !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== balance.sourceDay) {
+            throw new Error('invalid_balance_response');
+          }
+          const fetched = balance.fetchedAt === null ? null : new Date(balance.fetchedAt);
+          if (fetched && !Number.isFinite(fetched.getTime())) throw new Error('invalid_balance_timestamp');
+          const source = fetched
+            ? directoryDateFormat.format(fetched) + ' น. (เวลาไทย)'
+            : 'ข้อมูลวันที่ ' + balanceDayFormat.format(day);
+          const points = balance.points.toLocaleString('th-TH', { maximumFractionDigits: 20 });
+          output.textContent = 'แต้มคงเหลือ ' + points + ' แต้ม · ' + source + (balance.stale ? ' · ข้อมูลล่าช้า' : '');
+        } catch (_) {
+          if (!isCurrent()) return;
+          if (!hasSameToken()) { clearDirectoryBalance(); return; }
+          output.textContent = 'โหลดแต้มคงเหลือไม่สำเร็จ กรุณาลองอีกครั้ง';
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
+
+      function renderDirectory(data, offset) {
+        if (!Array.isArray(data?.items)) throw new Error('invalid_directory_response');
+        const syncTime = typeof data.lastSyncedAt === 'string' ? Date.parse(data.lastSyncedAt) : NaN;
+        const sync = $('#directory-sync');
+        if (!['fresh', 'stale'].includes(data.freshness) || !Number.isFinite(syncTime)) {
+          sync.dataset.freshness = 'unknown';
+          sync.textContent = 'ไม่ทราบเวลาอัปเดตจากต้นทาง';
+        } else {
+          const time = directoryDateFormat.format(syncTime);
+          const stale = data.freshness === 'stale';
+          sync.dataset.freshness = stale ? 'stale' : 'fresh';
+          sync.textContent = `${stale ? 'ข้อมูลเก่า · ' : ''}ซิงก์ล่าสุด ${time} น. (เวลาไทย)`;
+        }
+        sync.hidden = false;
+
+        const cards = $('#directory-cards');
+        const results = data.items.map(row => {
+          if (typeof row?.displayName !== 'string' || !row.displayName.trim()
+            || typeof row.memberCode !== 'string' || !row.memberCode.trim()) {
+            throw new Error('invalid_directory_row');
+          }
+          const card = document.createElement('li');
+          const name = document.createElement('h2');
+          name.textContent = row.displayName;
+          card.append(name);
+          if (typeof row.storeName === 'string' && row.storeName.trim()) {
+            const store = document.createElement('p');
+            store.textContent = row.storeName;
+            card.append(store);
+          }
+          const code = document.createElement('p');
+          code.textContent = 'รหัสสมาชิก ';
+          const codeValue = document.createElement('bdi');
+          codeValue.className = 'directory-code';
+          codeValue.textContent = row.memberCode;
+          code.append(codeValue);
+          card.append(code);
+          const balanceButton = document.createElement('button');
+          balanceButton.type = 'button';
+          balanceButton.className = 'btn btn-secondary';
+          balanceButton.textContent = 'ดูแต้มคงเหลือ';
+          balanceButton.setAttribute('aria-label', 'ดูแต้มคงเหลือ ' + row.displayName + ' รหัส ' + row.memberCode);
+          const balanceOutput = document.createElement('p');
+          balanceOutput.setAttribute('role', 'status');
+          balanceButton.addEventListener('click', () => void loadDirectoryBalance(row.memberCode, balanceOutput));
+          card.append(balanceButton, balanceOutput);
+          return card;
+        });
+        cards.replaceChildren(...results);
+        cards.hidden = results.length === 0;
+        state.directoryNextOffset = Number.isSafeInteger(data.nextOffset) && data.nextOffset > offset ? data.nextOffset : null;
+        $('#directory-previous').hidden = offset === 0;
+        $('#directory-next').hidden = state.directoryNextOffset === null;
+        $('#directory-pages').hidden = offset === 0 && state.directoryNextOffset === null;
+        const count = results.length;
+        if (!count) {
+          directoryStatus('empty', 'ไม่พบลูกค้าที่ตรงกับคำค้น ลองใช้ชื่อ ชื่อร้าน หรือรหัสสมาชิก');
+        } else if (offset || state.directoryNextOffset !== null) {
+          directoryStatus('ready', `แสดงรายการ ${(offset + 1).toLocaleString('th-TH')}–${(offset + count).toLocaleString('th-TH')}`);
+        } else {
+          directoryStatus('ready', `พบ ${count.toLocaleString('th-TH')} ราย`);
+        }
+      }
+
+      async function searchDirectory(offset = 0) {
+        const input = $('#directory-search');
+        const query = input.value.trim();
+        if (state.activeTab !== 'directory') return;
+        clearDirectory({ clearQuery: false });
+        if (!query) {
+          directoryStatus('idle', 'พิมพ์ชื่อ ชื่อร้าน หรือรหัสสมาชิกเพื่อค้นหา');
+          input.focus();
+          return;
+        }
+        let token;
+        try { token = dashboardToken(); } catch (_) {}
+        if (!state.user?.id || !token) {
+          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+          return;
+        }
+        const controller = new AbortController();
+        state.directoryRequest = controller;
+        state.directoryOffset = offset;
+        const isCurrent = () => state.directoryRequest === controller;
+        const hasSameToken = () => {
+          try { return dashboardToken() === token; } catch (_) { return false; }
+        };
+        const timeout = window.setTimeout(() => controller.abort(), 15000);
+        directoryStatus('loading', 'กำลังค้นหารายชื่อลูกค้า…');
+        try {
+          if (state.demo) {
+            directoryStatus('error', 'ต้องเข้าสู่ระบบ Main เพื่อค้นหารายชื่อลูกค้า');
+            return;
+          }
+          const response = await fetch(CASEBOT_DIRECTORY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ query, offset, limit: DIRECTORY_PAGE_SIZE }),
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          const data = await response.json().catch(() => null);
+          if (!isCurrent()) return;
+          if (!hasSameToken()) { clearDirectory(); return; }
+          if (response.status === 401) {
+            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
+          } else if (response.status === 403) {
+            clearDirectory();
+            directoryStatus('denied', 'บัญชีนี้ไม่มีสิทธิ์ค้นรายชื่อลูกค้า');
+          } else if (response.ok) {
+            renderDirectory(data, offset);
+          } else {
+            throw new Error('directory_request_failed');
+          }
+        } catch (_) {
+          if (!isCurrent()) return;
+          clearDirectory({ clearQuery: !hasSameToken() });
+          directoryStatus('error', 'โหลดรายชื่อลูกค้าไม่สำเร็จ กรุณาลองอีกครั้ง');
+        } finally {
+          window.clearTimeout(timeout);
+          if (isCurrent()) state.directoryRequest = null;
+        }
       }
 
       // ===== Auth & Session Management =====
@@ -3443,15 +3756,14 @@
       }
 
       function handleSessionInvalid(msg) {
+        retireDashboardUser();
+        const message = msg || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่';
+        showLoginView(message);
         if (window.AkraModule?.embedded) {
           window.AkraModule.authRequired(MAIN_PORTAL_URL);
           return;
         }
-        state.token = '';
-        state.user = null;
         clearLocalSession();
-        closeAllModalsAndDrawer();
-        showLoginView(msg || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
       }
 
       function loginErrorText(code) {
@@ -3466,16 +3778,45 @@
       }
 
       function denyDashboardAccess() {
-        window.AkraModule?.stopWatchingSession?.();
-        state.token = '';
-        state.user = null;
-        state.dashboard = null;
-        closeAllModalsAndDrawer();
-        showLoginView(CASE_DASHBOARD_FORBIDDEN);
+        handleSessionInvalid(CASE_DASHBOARD_FORBIDDEN);
       }
 
-      function requireDashboardRole(user) {
-        if (!hasAdminRole(user)) throw Object.assign(new Error(CASE_DASHBOARD_FORBIDDEN), { code: 'forbidden' });
+      function isDashboardStaff(user) {
+        return Boolean(user?.id && user.active !== false && user.isActive !== false
+          && Array.isArray(user.roles) && user.roles.some(role => typeof role === 'string' && role.trim()));
+      }
+
+      function requireDashboardStaff(user) {
+        if (!isDashboardStaff(user)) {
+          throw Object.assign(new Error(CASE_DASHBOARD_FORBIDDEN), { code: 'forbidden' });
+        }
+      }
+
+      function dashboardAccessKey(user) {
+        const roles = Array.isArray(user?.roles) ? user.roles.map(String).sort() : [];
+        return JSON.stringify([user?.id, user?.identityId, user?.sessionVersion, user?.authorizationRevision, roles]);
+      }
+
+      function clearDashboardAccess() {
+        state.accessGeneration++;
+        state.dashboard = null;
+        clearDirectory();
+        window.clearTimeout(memberSearchTimer);
+        $('#member-search').value = '';
+        $('#members-list-container').replaceChildren();
+        $('#member-modal-body').replaceChildren();
+        $('#member-modal-title').textContent = 'ข้อมูลสมาชิก';
+        $('#member-modal-sub').textContent = '';
+        $('#drawer-body').replaceChildren();
+        state.members = { view: 'members', query: '', items: [], total: 0, preorders: [], loading: false, loaded: false, error: null, detail: null, detailLoading: false };
+        closeAllModalsAndDrawer();
+      }
+
+      function retireDashboardUser() {
+        state.token = '';
+        state.user = null;
+        clearDashboardAccess();
+        closeMobileSidebar();
       }
 
       function startSessionWatcher(user, token) {
@@ -3486,12 +3827,14 @@
           token,
           invalidated: () => handleSessionInvalid('เซสชัน AKRA Main เปลี่ยนหรือออกจากระบบแล้ว'),
           refreshed: (newToken, newUser) => {
-            if (!hasAdminRole(newUser)) { denyDashboardAccess(); return; }
+            if (!isDashboardStaff(newUser)) { denyDashboardAccess(); return; }
+            if (dashboardAccessKey(newUser) !== dashboardAccessKey(state.user)) clearDashboardAccess();
+            else if (newToken !== state.token && (state.directoryRequest || state.directoryBalance)) clearDirectory();
             state.token = newToken;
-            if (newUser) state.user = newUser;
+            state.user = newUser;
             renderUserChip();
             syncTabVisibility();
-            void loadDashboard();
+            if (hasAdminRole(newUser) && state.activeTab !== 'directory') void loadDashboard();
           }
         });
       }
@@ -3501,7 +3844,7 @@
         $('#app-shell').hidden = false;
         renderUserChip();
         syncTabVisibility();
-        await loadDashboard();
+        if (hasAdminRole(state.user)) await loadDashboard();
       }
 
       async function bootstrapAuth() {
@@ -3544,7 +3887,7 @@
             ? await window.AkraModule.verifySession('', token)
             : (await authApiPost({ action: 'verifyToken', appId: '', token })).user;
           if (!user?.id) throw new Error('invalid_or_expired_token');
-          requireDashboardRole(user);
+          requireDashboardStaff(user);
           state.token = token;
           state.user = user;
           if (!window.AkraModule?.embedded) {
@@ -3564,7 +3907,10 @@
             window.AkraModule.authRequired(MAIN_PORTAL_URL);
             return;
           }
-          if (['invalid_or_expired_token', 'main_signed_out', 'no_token'].includes(code)) {
+          if (code === 'account_inactive') {
+            clearLocalSession();
+            showLoginView(loginErrorText(code));
+          } else if (['invalid_or_expired_token', 'invalid_session', 'session_changed', 'main_signed_out', 'no_token'].includes(code)) {
             clearLocalSession();
             showLoginView('เซสชันหมดอายุ กรุณาเข้าสู่ระบบ AKRA ใหม่');
           } else {
@@ -3589,7 +3935,7 @@
         btn.textContent = 'กำลังเข้าสู่ระบบ...';
         try {
           const data = await authApiPost({ action: 'login', id: username, username, password });
-          requireDashboardRole(data.user);
+          requireDashboardStaff(data.user);
           if ($('#login-remember').checked) safeStorage.setItem('akra_remember_id', username);
           else safeStorage.removeItem('akra_remember_id');
 
@@ -3649,7 +3995,7 @@
             currentPassword,
             newPassword
           });
-          requireDashboardRole(data.user);
+          requireDashboardStaff(data.user);
           state.token = data.token;
           state.user = data.user;
           persistAkraSession(data.token, data.user, data.appConfig);
@@ -3676,16 +4022,13 @@
           toast('อยู่ในโหมดตัวอย่าง (Local Preview)', 'warn');
           return;
         }
+        retireDashboardUser();
+        showLoginView();
         if (window.AkraModule?.embedded) {
           window.AkraModule.logout(MAIN_PORTAL_URL);
           return;
         }
-        state.token = '';
-        state.user = null;
-        state.dashboard = null;
         clearLocalSession();
-        closeAllModalsAndDrawer();
-        showLoginView();
       }
 
       function goAkraHome() {
@@ -3704,21 +4047,36 @@
 
       function syncTabVisibility() {
         const isAdmin = hasAdminRole(state.user);
-        $('#nav-tab-aliases').hidden = !isAdmin;
-        $('#nav-tab-members').hidden = !isAdmin;
-        $('#nav-tab-review').hidden = !isAdmin;
-        if (!isAdmin && ['aliases', 'members', 'review'].includes(state.activeTab)) switchTab('cases');
+        $('#nav-tab-directory').hidden = !state.user?.id;
+        $$('.cb-nav-item').forEach(btn => {
+          if (btn.dataset.tab !== 'directory') btn.hidden = !isAdmin;
+        });
+        $('.cb-sidebar-tip').hidden = !isAdmin;
+        if (!isAdmin && state.user?.id && state.activeTab !== 'directory') {
+          switchTab('directory', $('#app-shell').contains(document.activeElement));
+        }
+        syncDashboardHeader();
         const aiBtn = $('#btn-ai-verify');
         const aiNote = $('#ai-admin-note');
         if (aiBtn) aiBtn.hidden = !isAdmin;
         if (aiNote) aiNote.textContent = isAdmin ? '' : 'เฉพาะ ADMIN / SUPERVISOR / MANAGER สามารถสั่งทดสอบ AI ได้';
       }
 
-      function switchTab(tab) {
-        if (['aliases', 'members', 'review'].includes(tab) && !hasAdminRole(state.user)) tab = 'cases';
+      function syncDashboardHeader() {
+        const showLegacy = state.activeTab !== 'directory' && hasAdminRole(state.user);
+        $('#dashboard-case-actions').hidden = !showLegacy;
+        $('#sync-status-pill').hidden = !showLegacy;
+        if (!showLegacy) $('#global-error').hidden = true;
+      }
+
+      function switchTab(tab, moveFocus = false) {
+        if (!state.user?.id) return;
+        if (!hasAdminRole(state.user)) tab = 'directory';
+        if (state.activeTab === 'directory' && tab !== 'directory') clearDirectory();
         state.activeTab = tab;
         const titles = {
           cases: 'ภาพรวมและเคสทั้งหมด',
+          directory: 'ค้นรายชื่อลูกค้า',
           sops: 'คลัง SOP มาตรฐานการทำงาน',
           line: 'คำสั่ง LINE & การเชื่อมต่อ',
           aliases: 'คำย่อสินค้าสำหรับค้นหาใน DATA',
@@ -3726,14 +4084,21 @@
           review: 'คำถามที่บอตยังตอบไม่ได้ & บันทึกคำถาม'
         };
         $('#topbar-title').textContent = titles[tab] || titles.cases;
-        ['cases', 'sops', 'line', 'aliases', 'members', 'review'].forEach(t => {
+        Object.keys(titles).forEach(t => {
           const sec = $(`#tab-${t}`);
           if (sec) sec.hidden = t !== tab;
         });
         $$('.cb-nav-item').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === tab);
+          if (btn.dataset.tab === tab) btn.setAttribute('aria-current', 'page');
+          else btn.removeAttribute('aria-current');
         });
+        syncDashboardHeader();
+        const sidebarWasOpen = $('#cb-sidebar').classList.contains('is-open');
         closeMobileSidebar();
+        if (moveFocus && tab === 'directory') $('#directory-search').focus();
+        else if (moveFocus && sidebarWasOpen) $('#main-workspace').focus();
+        if (tab === 'cases' && !state.dashboard && !state.loading) void loadDashboard();
         if (tab === 'sops' && !state.sops.loaded && !state.sops.loading) void loadSops();
         if (tab === 'aliases' && hasAdminRole(state.user)) {
           if (!state.aliases.loaded && !state.aliases.loading) void loadAliases();
@@ -3749,14 +4114,23 @@
       function openMobileSidebar() {
         $('#cb-sidebar').classList.add('is-open');
         $('#sidebar-backdrop').classList.add('is-open');
+        $('#open-sidebar-btn').setAttribute('aria-expanded', 'true');
+        $('.cb-nav-item.active:not([hidden])')?.focus();
       }
-      function closeMobileSidebar() {
+      function closeMobileSidebar(restoreFocus = false) {
+        const wasOpen = $('#cb-sidebar').classList.contains('is-open');
         $('#cb-sidebar').classList.remove('is-open');
         $('#sidebar-backdrop').classList.remove('is-open');
+        $('#open-sidebar-btn').setAttribute('aria-expanded', 'false');
+        if (wasOpen && restoreFocus) $('#open-sidebar-btn').focus();
       }
 
       // ===== Load & Render Dashboard =====
       async function loadDashboard() {
+        if (!hasAdminRole(state.user)) return;
+        const generation = state.accessGeneration;
+        const request = ++state.dashboardRequest;
+        const isCurrent = () => generation === state.accessGeneration && request === state.dashboardRequest;
         state.loading = true;
         $('#refresh-icon').classList.add('spin');
         $('#global-error').hidden = true;
@@ -3764,9 +4138,10 @@
 
         try {
           const data = await adminPost('dashboard', {});
+          if (!isCurrent()) return;
           if (data.currentUser && typeof data.currentUser === 'object') {
             const rawCurrentId = String(data.currentUser.id || '').replace(/^akra:/, '');
-            state.user = {
+            const user = {
               ...(state.user || {}),
               id: state.user?.id || rawCurrentId || data.currentUser.id,
               name: data.currentUser.name || state.user?.name,
@@ -3774,21 +4149,28 @@
                 ? data.currentUser.roles
                 : (state.user?.roles || [])
             };
+            const accessChanged = dashboardAccessKey(user) !== dashboardAccessKey(state.user);
+            if (accessChanged) clearDashboardAccess();
+            state.user = user;
             renderUserChip();
             syncTabVisibility();
           }
+          if (!hasAdminRole(state.user)) return;
           state.dashboard = data;
           state.refreshedAt = new Date().toISOString();
           state.error = null;
           renderDashboard();
         } catch (err) {
+          if (!isCurrent() || state.activeTab === 'directory') return;
           state.error = err.message || 'โหลดข้อมูลไม่สำเร็จ';
           $('#global-error-msg').textContent = state.error;
           $('#global-error').hidden = false;
           renderCasesPanel();
         } finally {
-          state.loading = false;
-          $('#refresh-icon').classList.remove('spin');
+          if (request === state.dashboardRequest) {
+            state.loading = false;
+            $('#refresh-icon').classList.remove('spin');
+          }
         }
       }
 
@@ -5716,6 +6098,8 @@
 
       // ===== Members & Pre-orders Tab =====
       async function loadMembersTab() {
+        if (!hasAdminRole(state.user)) return;
+        const generation = state.accessGeneration;
         state.members.loading = true;
         state.members.error = null;
         renderMembersList();
@@ -5724,15 +6108,18 @@
             adminPost('member_search', { query: state.members.query || '' }),
             adminPost('member_preorder_list', { status: state.members.view === 'all_preorders' ? 'all' : 'open' })
           ]);
+          if (generation !== state.accessGeneration) return;
           state.members.items = Array.isArray(memRes?.items) ? memRes.items : [];
           state.members.total = Number(memRes?.total ?? state.members.items.length);
           state.members.preorders = Array.isArray(poRes?.items) ? poRes.items : [];
           state.members.loaded = true;
         } catch (err) {
-          state.members.error = err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ (โปรดตรวจสอบว่าติดตั้ง casebot_member_memory SQL แล้ว)';
+          if (generation === state.accessGeneration) state.members.error = err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ (โปรดตรวจสอบว่าติดตั้ง casebot_member_memory SQL แล้ว)';
         } finally {
-          state.members.loading = false;
-          renderMembersList();
+          if (generation === state.accessGeneration) {
+            state.members.loading = false;
+            renderMembersList();
+          }
         }
       }
 
@@ -5820,6 +6207,8 @@
       }
 
       async function openMemberModal(memberId) {
+        if (!hasAdminRole(state.user)) return;
+        const generation = state.accessGeneration;
         state.members.detail = null;
         state.members.detailLoading = true;
         $('#member-modal-title').textContent = 'กำลังโหลดข้อมูลสมาชิก...';
@@ -5828,12 +6217,15 @@
         openModal('member-modal');
         try {
           const detail = await adminPost('member_detail', { memberId });
+          if (generation !== state.accessGeneration) return;
           state.members.detail = detail;
           renderMemberModal(detail);
         } catch (err) {
-          $('#member-modal-body').innerHTML = `<div class="form-error-box">${escapeHtml(err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ')}</div>`;
+          if (generation === state.accessGeneration) {
+            $('#member-modal-body').innerHTML = `<div class="form-error-box">${escapeHtml(err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ')}</div>`;
+          }
         } finally {
-          state.members.detailLoading = false;
+          if (generation === state.accessGeneration) state.members.detailLoading = false;
         }
       }
 
@@ -5994,16 +6386,42 @@
         $('#btn-back-akra-sidebar').addEventListener('click', goAkraHome);
 
         $('#open-sidebar-btn').addEventListener('click', openMobileSidebar);
-        $('#close-sidebar-btn').addEventListener('click', closeMobileSidebar);
-        $('#sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+        $('#close-sidebar-btn').addEventListener('click', () => closeMobileSidebar(true));
+        $('#sidebar-backdrop').addEventListener('click', () => closeMobileSidebar(true));
+        $('#cb-sidebar').addEventListener('keydown', event => {
+          if (event.key === 'Escape' && $('#cb-sidebar').classList.contains('is-open')) {
+            event.preventDefault();
+            closeMobileSidebar(true);
+          }
+        });
 
-        $$('.cb-nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        $$('.cb-nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab, true)));
         $$('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab)));
 
         $('#btn-refresh').addEventListener('click', () => void loadDashboard());
         $('#global-retry-btn').addEventListener('click', () => void loadDashboard());
         $('#btn-open-create').addEventListener('click', () => openCaseModal(null));
         $('#btn-open-record').addEventListener('click', () => openRecordModal('customer'));
+
+        $('#directory-form').addEventListener('submit', event => {
+          event.preventDefault();
+          void searchDirectory();
+        });
+        $('#directory-search').addEventListener('input', () => clearDirectory({ clearQuery: false }));
+        $('#directory-retry').addEventListener('click', () => {
+          $('#directory-search').focus();
+          void searchDirectory(state.directoryOffset);
+        });
+        $('#directory-previous').addEventListener('click', () => {
+          $('#directory-status').focus();
+          void searchDirectory(Math.max(0, state.directoryOffset - DIRECTORY_PAGE_SIZE));
+        });
+        $('#directory-next').addEventListener('click', () => {
+          if (state.directoryNextOffset === null) return;
+          $('#directory-status').focus();
+          void searchDirectory(state.directoryNextOffset);
+        });
+        window.addEventListener('pagehide', () => clearDirectory());
 
         // KPI & Status filters
         $$('[data-kpi-status]').forEach(btn => {
@@ -6322,7 +6740,6 @@
         });
 
         // Admin Members & Pre-orders events
-        let memberSearchTimer = null;
         $$('[data-member-view]').forEach(btn => btn.addEventListener('click', () => {
           state.members.view = btn.dataset.memberView;
           void loadMembersTab();
