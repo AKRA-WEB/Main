@@ -24,7 +24,7 @@
       --border-strong: #cbd5e1;
       --text: #0f172a;
       --text-secondary: #334155;
-      --text-muted: #64748b;
+      --text-muted: #475569;
       --accent: #ea580c;
       --accent-hover: #c2410c;
       --accent-bright: #f97316;
@@ -949,39 +949,207 @@
       .drawer-panel { width: 100vw; }
       .toast-host { left: 16px; right: 16px; bottom: 14px; max-width: none; }
     }
-    .directory-panel { min-width: 0; display: grid; gap: 18px; max-width: 960px; }
-    .directory-panel .panel { min-width: 0; }
-    .directory-form { display: grid; gap: 8px; padding: 18px; }
-    .directory-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-    .directory-controls input, .directory-form .btn, .directory-retry { min-height: 44px; }
-    .directory-controls input { width: 100%; min-width: 0; padding-inline: 12px; font-size: 16px; }
-    .directory-form .btn-primary { background: var(--accent-hover); }
-    .directory-form .btn-primary:hover:not(:disabled) { background: #9a3412; }
-    .directory-form :focus-visible, .directory-retry:focus-visible {
-      outline: 2px solid var(--text); outline-offset: 2px;
+    /* ===== Unified Members Hub (Desktop 1280px+ & Mobile 390px) ===== */
+    .tabular { font-variant-numeric: tabular-nums; }
+    .cb-main, .cb-workspace { min-width: 0; max-width: 100%; }
+    .mh-shell { display: grid; gap: 16px; min-width: 0; max-width: 100%; }
+    .mh-panel { overflow: visible; min-width: 0; max-width: 100%; }
+    .mh-panel-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
-    .directory-sync, .directory-status { margin: 0; padding: 0 18px; overflow-wrap: anywhere; }
-    .directory-sync { color: var(--text-secondary); font-size: 13px; }
-    .directory-sync[data-freshness="stale"], .directory-sync[data-freshness="unknown"] {
-      color: var(--amber-text);
+    .mh-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mh-btn-touch { min-height: 44px; padding: 0 14px; }
+    .mh-btn-icon-touch { min-width: 44px; min-height: 44px; padding: 0; }
+    .mh-sync-note {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--bg-soft); color: var(--text-secondary); border: 1px solid var(--border);
     }
-    .directory-status { color: var(--text-secondary); }
-    .directory-status[data-state="denied"], .directory-status[data-state="error"] { color: var(--text); }
-    .directory-results { padding: 0 18px 18px; }
-    .directory-results .directory-retry { margin-bottom: 8px; }
-    .directory-pages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .directory-pages .btn { min-height: 44px; }
-    .directory-cards {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-      gap: 10px; padding: 0; margin: 0; list-style: none;
+    .mh-sync-note[data-freshness="stale"] {
+      background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border);
     }
-    .directory-cards li {
-      min-width: 0; padding: 14px; background: var(--bg-soft);
-      border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere;
+    .mh-subtabs {
+      display: flex; align-items: stretch; gap: 6px; padding: 10px 20px 0;
+      border-bottom: 1px solid var(--border); background: var(--bg-soft);
+      overflow-x: auto; scrollbar-width: none;
     }
-    .directory-cards h2 { margin: 0; font-size: 16px; line-height: 1.5; }
-    .directory-cards p { margin: 3px 0 0; color: var(--text-secondary); font-size: 13px; }
-    .directory-cards .directory-code { font-family: var(--font-mono); }
+    .mh-subtabs::-webkit-scrollbar { display: none; }
+    .mh-subtab {
+      display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+      min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent;
+      border-radius: 10px 10px 0 0; background: transparent; color: var(--text-secondary);
+      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+    }
+    .mh-subtab:hover { background: rgba(15, 23, 42, .04); color: var(--text); }
+    .mh-subtab[aria-selected="true"] {
+      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent);
+    }
+    .mh-subtab-badge {
+      padding: 2px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
+      background: #e2e8f0; color: var(--navy); font-variant-numeric: tabular-nums;
+    }
+    .mh-subtab[aria-selected="true"] .mh-subtab-badge {
+      background: var(--accent-soft); color: var(--accent-hover);
+    }
+    .mh-toolbar {
+      padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: grid; gap: 12px; min-width: 0;
+    }
+    .mh-search-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .mh-search-wrap { flex: 1 1 280px; min-width: 0; position: relative; display: flex; align-items: center; }
+    .mh-search-wrap .icon-search { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; }
+    .mh-search-input {
+      width: 100%; min-width: 0; min-height: 44px; padding: 8px 46px 8px 38px;
+      border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface);
+      font-size: 14px;
+    }
+    .mh-search-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(234, 88, 12, .14); }
+    .mh-search-clear {
+      position: absolute; right: 2px; width: 44px; height: 44px; border-radius: 8px;
+      border: 0; background: transparent; color: var(--text-muted); display: grid; place-items: center;
+    }
+    .mh-search-clear:hover { background: var(--bg); color: var(--text); }
+    .mh-select {
+      min-height: 44px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-size: 13.5px; font-weight: 600; color: var(--text); max-width: 240px;
+    }
+    .mh-chips-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .mh-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 6px 14px; border-radius: 99px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+    }
+    .mh-chip:hover { border-color: #64748b; color: var(--text); }
+    .mh-chip[aria-pressed="true"] {
+      background: var(--navy); border-color: var(--navy); color: #fff;
+    }
+    .mh-chip.mh-chip-danger[aria-pressed="true"] {
+      background: #be123c; border-color: #be123c; color: #fff;
+    }
+    .mh-status-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .mh-status-pill.active { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .mh-status-pill.warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .mh-status-pill.overdue { background: #fff1f2; color: #9f1239; border-color: #fecdd3; }
+    .mh-status-pill.lapsed { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .mh-status-pill.sparse { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .mh-status-pill.preorder { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .mh-status-pill.inquiry { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .mh-tag-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; white-space: nowrap;
+    }
+    .mh-desktop-table-wrap { width: 100%; overflow-x: auto; }
+    .mh-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .mh-table th {
+      padding: 12px 16px; font-size: 12px; font-weight: 700; color: var(--text-muted);
+      background: var(--bg-soft); border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .mh-table td {
+      padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .mh-table tbody tr { transition: background-color .12s ease; }
+    .mh-table tbody tr:hover { background: #f8fafc; }
+    .mh-member-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mh-member-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
+    .mh-member-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--text-muted); }
+    .mh-points-val { font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mh-mobile-cards { display: none; padding: 14px; gap: 12px; }
+    .mh-card {
+      padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow-sm); display: grid; gap: 10px; min-width: 0; max-width: 100%;
+    }
+    .mh-card.is-urgent { border-left: 4px solid #be123c; }
+    .mh-card-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      padding: 10px 12px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border);
+    }
+    .mh-card-stat span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .mh-card-stat strong { display: block; font-size: 14px; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mh-list-stack { display: grid; gap: 12px; padding: 16px 20px; }
+    .mh-item-card {
+      padding: 15px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface);
+      display: grid; gap: 10px; min-width: 0;
+    }
+    .mh-item-card.urgent { border-left: 4px solid #be123c; background: #fffcfd; }
+    .mh-item-card.warning { border-left: 4px solid #d97706; background: #fffdf7; }
+    .mh-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mh-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mh-followup-strip {
+      display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg-soft);
+    }
+    .mh-summary-tile {
+      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      display: grid; gap: 2px;
+    }
+    .mh-summary-tile span { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .mh-summary-tile strong { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mh-summary-tile.danger { background: #fff1f2; border-color: #fecdd3; }
+    .mh-summary-tile.danger span, .mh-summary-tile.danger strong { color: #9f1239; }
+    .mh-summary-tile.warn { background: #fffbeb; border-color: #fde68a; }
+    .mh-summary-tile.warn span, .mh-summary-tile.warn strong { color: #92400e; }
+    .mh-pagination {
+      padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    /* Member Detail Drawer / Full-screen Mobile Sheet */
+    .mh-drawer-panel { width: min(760px, 100vw); }
+    .mh-drawer-tabs {
+      display: flex; gap: 6px; padding: 10px 22px 0; border-bottom: 1px solid var(--border);
+      background: var(--bg-soft); overflow-x: auto; scrollbar-width: none; flex: 0 0 auto;
+    }
+    .mh-drawer-tabs::-webkit-scrollbar { display: none; }
+    .mh-drawer-tab {
+      display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+      min-height: 44px; padding: 8px 13px; border: 0; border-bottom: 3px solid transparent;
+      border-radius: 10px 10px 0 0; background: transparent; color: var(--text-secondary);
+      font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .mh-drawer-tab[aria-selected="true"] {
+      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent);
+    }
+    .mh-kpi-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+    .mh-breakdown-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .mh-breakdown-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .mh-breakdown-table th {
+      padding: 9px 12px; text-align: left; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); background: var(--bg-soft); border-bottom: 1px solid var(--border);
+    }
+    .mh-breakdown-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+    .mh-breakdown-table tr:last-child td { border-bottom: 0; }
+    .mh-breakdown-table th.num, .mh-breakdown-table td.num { text-align: right; }
+    .mh-ro-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 767px) {
+      .mh-panel-head, .mh-toolbar, .mh-list-stack, .mh-pagination { padding-inline: 14px; }
+      .mh-subtabs { padding-inline: 12px; }
+      .mh-desktop-table-wrap { display: none; }
+      .mh-mobile-cards { display: grid; }
+      .mh-followup-strip { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
+      .mh-ro-grid { grid-template-columns: minmax(0, 1fr); }
+      .mh-select { max-width: none; width: 100%; font-size: 16px; min-height: 44px; }
+      .mh-search-input,
+      #preorder-modal input, #preorder-modal select,
+      #inquiry-modal input, #inquiry-modal select, #inquiry-modal textarea,
+      #member-detail-drawer input, #member-detail-drawer select, #member-detail-drawer textarea {
+        font-size: 16px; min-height: 44px;
+      }
+      .mh-drawer-panel { width: 100vw; max-width: 100vw; height: 100dvh; }
+      .mh-drawer-tabs { padding-inline: 14px; }
+      .drawer-head, .drawer-body, .drawer-foot { padding-inline: 14px; }
+      .mh-head-actions { width: 100%; }
+      .mh-head-actions .btn { flex: 1 1 auto; }
+      .mh-head-actions .mh-btn-icon-touch { flex: 0 0 44px; }
+    }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
     }
@@ -1062,17 +1230,18 @@
       <nav class="cb-nav" aria-label="สลับหน้าทำงาน">
         <button class="cb-nav-item active" type="button" data-tab="cases">
           <span class="cb-nav-left">
-            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
             <span>ภาพรวมและเคส</span>
           </span>
           <span id="nav-badge-cases" class="cb-nav-badge">0</span>
         </button>
 
-        <button id="nav-tab-directory" class="cb-nav-item" type="button" data-tab="directory" aria-controls="tab-directory" hidden>
+        <button id="nav-tab-members" class="cb-nav-item" type="button" data-tab="members" aria-controls="tab-members" hidden>
           <span class="cb-nav-left">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
-            <span>ค้นรายชื่อลูกค้า</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>สมาชิก</span>
           </span>
+          <span id="nav-badge-members" class="cb-nav-badge">—</span>
         </button>
 
         <button class="cb-nav-item" type="button" data-tab="sops">
@@ -1097,14 +1266,6 @@
             <span>คำย่อสินค้า</span>
           </span>
           <span id="nav-badge-aliases" class="cb-nav-badge">—</span>
-        </button>
-
-        <button id="nav-tab-members" class="cb-nav-item" type="button" data-tab="members" hidden>
-          <span class="cb-nav-left">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>สมาชิก &amp; ฝากสั่ง</span>
-          </span>
-          <span id="nav-badge-members" class="cb-nav-badge">—</span>
         </button>
 
         <button id="nav-tab-review" class="cb-nav-item" type="button" data-tab="review" hidden>
@@ -1186,26 +1347,6 @@
           </div>
           <button id="global-retry-btn" class="btn btn-secondary btn-sm" type="button">ลองอีกครั้ง</button>
         </div>
-
-        <section id="tab-directory" class="directory-panel" aria-labelledby="topbar-title" hidden>
-          <form id="directory-form" class="panel directory-form" role="search" aria-label="ค้นรายชื่อลูกค้า">
-            <label for="directory-search" class="field-label">ชื่อ ชื่อร้าน หรือรหัสสมาชิก</label>
-            <div class="directory-controls">
-              <input id="directory-search" class="search-input" name="query" type="search" required maxlength="200" autocomplete="off" enterkeyhint="search" spellcheck="false">
-              <button class="btn btn-primary" type="submit">ค้นหา</button>
-            </div>
-          </form>
-          <p id="directory-sync" class="directory-sync" role="status" aria-atomic="true" hidden></p>
-          <p id="directory-status" class="directory-status" role="status" aria-atomic="true" tabindex="-1"></p>
-          <div id="directory-results" class="directory-results" aria-busy="false">
-            <button id="directory-retry" class="btn btn-secondary directory-retry" type="button" hidden>ค้นหาอีกครั้ง</button>
-            <ul id="directory-cards" class="directory-cards" role="list" aria-label="ผลค้นหารายชื่อลูกค้า" hidden></ul>
-            <nav id="directory-pages" class="directory-pages" aria-label="หน้าผลค้นหา" hidden>
-              <button id="directory-previous" class="btn btn-secondary" type="button" hidden>หน้าก่อน</button>
-              <button id="directory-next" class="btn btn-secondary" type="button" hidden>หน้าถัดไป</button>
-            </nav>
-          </div>
-        </section>
 
         <!-- ===== TAB 1: CASES ===== -->
         <section id="tab-cases" aria-label="ภาพรวมและเคสทั้งหมด" style="display:grid;gap:16px">
@@ -1545,43 +1686,78 @@
           </section>
         </section>
 
-        <!-- ===== TAB 6: MEMBERS & PRE-ORDERS (ADMIN/SUPERVISOR/MANAGER) ===== -->
-        <section id="tab-members" aria-label="สมาชิกและฝากสั่ง" hidden style="display:grid;gap:16px">
-          <section class="panel">
-            <div class="panel-head">
+        <!-- ===== UNIFIED MEMBERS HUB (ALL ACTIVE STAFF) ===== -->
+        <section id="tab-members" class="mh-shell" aria-label="ศูนย์สมาชิก" hidden>
+          <section class="panel mh-panel">
+            <div class="mh-panel-head">
               <div class="panel-title-wrap">
-                <h2 class="panel-title">สมาชิก DATA &amp; รายการฝากสั่ง</h2>
-                <span id="members-count-badge" class="count-badge">—</span>
+                <h2 class="panel-title">สมาชิก</h2>
+                <span id="members-count-badge" class="count-badge tabular">—</span>
+                <span id="members-sync-note" class="mh-sync-note" hidden></span>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <div class="status-chips" role="group" aria-label="มุมมองสมาชิกและฝากสั่ง">
-                  <button class="status-chip" type="button" data-member-view="members" aria-pressed="true">รายชื่อสมาชิก</button>
-                  <button class="status-chip" type="button" data-member-view="preorders" aria-pressed="false">ฝากสั่งค้างรับ</button>
-                  <button class="status-chip" type="button" data-member-view="all_preorders" aria-pressed="false">ฝากสั่งทั้งหมด</button>
-                </div>
-                <button id="btn-members-refresh" class="btn btn-secondary btn-sm" type="button">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
-                  รีเฟรช
+              <div class="mh-head-actions">
+                <button id="btn-members-refresh" class="btn btn-secondary mh-btn-icon-touch" type="button" title="รีเฟรชข้อมูลสมาชิก" aria-label="รีเฟรชข้อมูลสมาชิก">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
                 </button>
-                <button id="btn-preorder-create" class="btn btn-primary btn-sm" type="button">
-                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <button id="btn-preorder-create" class="btn btn-primary mh-btn-touch" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                   บันทึกฝากสั่ง
                 </button>
+                <button id="btn-inquiry-create" class="btn btn-navy mh-btn-touch" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  บันทึกสินค้าถามหา
+                </button>
               </div>
             </div>
-            <div class="toolbar">
-              <div class="toolbar-row">
-                <div class="search-wrap">
-                  <svg class="icon icon-sm icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                  <input id="member-search" class="search-input" type="search" autocomplete="off" placeholder="ค้นหาชื่อสมาชิก ชื่อเล่น รหัส เบอร์โทร จังหวัด หรือสินค้าที่ฝากสั่ง..." aria-label="ค้นหาสมาชิก">
-                  <button id="member-search-clear" class="search-clear" type="button" aria-label="ล้างคำค้นสมาชิก" hidden>
-                    <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+
+            <div class="mh-subtabs" role="tablist" aria-label="หมวดหมู่ศูนย์สมาชิก">
+              <button class="mh-subtab" type="button" role="tab" data-member-view="all" aria-selected="true">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>สมาชิกทั้งหมด</span>
+                <span id="mh-tab-badge-all" class="mh-subtab-badge">0</span>
+              </button>
+              <button class="mh-subtab" type="button" role="tab" data-member-view="preorders" aria-selected="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                <span>ฝากสั่ง</span>
+                <span id="mh-tab-badge-preorders" class="mh-subtab-badge">0</span>
+              </button>
+              <button class="mh-subtab" type="button" role="tab" data-member-view="inquiries" aria-selected="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+                <span>สินค้าที่ลูกค้าถามหา</span>
+                <span id="mh-tab-badge-inquiries" class="mh-subtab-badge">0</span>
+              </button>
+              <button class="mh-subtab" type="button" role="tab" data-member-view="followup" aria-selected="false">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                <span>ติดตามลูกค้า (Follow-up)</span>
+                <span id="mh-tab-badge-followup" class="mh-subtab-badge">0</span>
+              </button>
+            </div>
+
+            <div class="mh-toolbar" id="mh-toolbar">
+              <div class="mh-search-row">
+                <div class="mh-search-wrap">
+                  <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="member-search" class="mh-search-input" type="search" autocomplete="off" enterkeyhint="search" placeholder="ค้นหาชื่อสมาชิก ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก..." aria-label="ค้นหาสมาชิกและรายการ">
+                  <button id="member-search-clear" class="mh-search-clear" type="button" aria-label="ล้างคำค้น" hidden>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                   </button>
                 </div>
-                <span style="font-size:12px;color:var(--text-muted)">รายการฝากสั่งจะแจ้งเตือนอัตโนมัติใน LINE ทุก 7 วัน เวลา 09:00 น. จนกว่าจะกดรับของแล้ว</span>
+                <select id="member-tag-filter" class="mh-select" aria-label="กรองตามประเภทลูกค้า">
+                  <option value="all">ทุกกลุ่มลูกค้า</option>
+                </select>
+              </div>
+              <div id="mh-filter-chips" class="mh-chips-row" role="group" aria-label="กรองตามสถานะ"></div>
+            </div>
+
+            <div id="members-list-container" aria-live="polite"></div>
+
+            <div id="members-pagination" class="mh-pagination" hidden>
+              <span id="members-page-info" class="tabular" style="font-size:13px;color:var(--text-muted)"></span>
+              <div style="display:flex;gap:8px">
+                <button id="members-prev-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าก่อน</button>
+                <button id="members-next-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าถัดไป</button>
               </div>
             </div>
-            <div id="members-list-container"></div>
           </section>
         </section>
       </main>
@@ -2182,29 +2358,46 @@
 
   <div id="toast-host" class="toast-host" aria-live="polite"></div>
 
-  <!-- ===== Modal 9: Member Detail & Profile Memory ===== -->
-  <div id="member-modal" class="modal-backdrop" hidden>
-    <section class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="member-modal-title" tabindex="-1">
-      <header class="modal-head">
-        <div class="modal-head-left">
-          <div class="modal-icon">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </div>
-          <div>
-            <h2 id="member-modal-title">ข้อมูลสมาชิก</h2>
-            <p id="member-modal-sub">—</p>
-          </div>
+  <!-- ===== Slide-Over Member Detail Drawer / Mobile Full-Screen Sheet ===== -->
+  <div id="member-detail-drawer" class="drawer-backdrop" hidden>
+    <section class="drawer-panel mh-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="md-title" tabindex="-1">
+      <header class="drawer-head">
+        <div class="drawer-head-main">
+          <div id="md-badges" class="drawer-badges"></div>
+          <h2 id="md-title" class="drawer-title">ข้อมูลสมาชิก</h2>
+          <p id="md-subtitle" style="margin:0;font-size:13px;color:var(--text-muted)">—</p>
         </div>
-        <button class="btn btn-ghost btn-icon btn-sm" type="button" data-close-modal="member-modal" aria-label="ปิดหน้าต่าง">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <button id="btn-close-member-drawer" class="btn btn-secondary mh-btn-icon-touch" type="button" aria-label="ปิดรายละเอียดสมาชิก">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </header>
-      <div id="member-modal-body" class="modal-body"></div>
-      <footer class="modal-foot">
-        <button id="btn-member-add-preorder" class="btn btn-secondary btn-sm" type="button">+ ฝากสั่งให้ลูกค้ารายนี้</button>
-        <div style="display:flex;gap:8px">
-          <button class="btn btn-secondary" type="button" data-close-modal="member-modal">ปิด</button>
-          <button id="btn-member-profile-save" class="btn btn-primary" type="submit" form="member-profile-form">บันทึกข้อมูลสมาชิก</button>
+      <div class="mh-drawer-tabs" role="tablist" aria-label="รายละเอียดสมาชิก">
+        <button class="mh-drawer-tab" type="button" role="tab" data-md-tab="overview" aria-selected="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          ภาพรวม &amp; แต้ม
+        </button>
+        <button class="mh-drawer-tab" type="button" role="tab" data-md-tab="products" aria-selected="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          สินค้าที่เคยซื้อ
+        </button>
+        <button class="mh-drawer-tab" type="button" role="tab" data-md-tab="orders_inquiries" aria-selected="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          ฝากสั่ง &amp; ถามหา
+        </button>
+        <button class="mh-drawer-tab" type="button" role="tab" data-md-tab="profile" aria-selected="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          โปรไฟล์
+        </button>
+      </div>
+      <div id="md-body" class="drawer-body"></div>
+      <footer id="md-foot" class="drawer-foot">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-md-add-preorder" class="btn btn-secondary mh-btn-touch" type="button">+ บันทึกฝากสั่ง</button>
+          <button id="btn-md-add-inquiry" class="btn btn-secondary mh-btn-touch" type="button">+ บันทึกสินค้าถามหา</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btn-md-close-foot" class="btn btn-secondary mh-btn-touch" type="button">ปิด</button>
+          <button id="btn-member-profile-save" class="btn btn-primary mh-btn-touch" type="submit" form="member-profile-form" hidden>บันทึกโปรไฟล์</button>
         </div>
       </footer>
     </section>
@@ -2216,15 +2409,15 @@
       <header class="modal-head">
         <div class="modal-head-left">
           <div class="modal-icon">
-            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
           </div>
           <div>
             <h2 id="preorder-modal-title">บันทึกลูกค้าฝากสั่งสินค้า</h2>
             <p>แจ้งเตือนซ้ำในกลุ่ม LINE อัตโนมัติทุก 7 วัน เวลา 09:00 น.</p>
           </div>
         </div>
-        <button class="btn btn-ghost btn-icon btn-sm" type="button" data-close-modal="preorder-modal" aria-label="ปิดหน้าต่าง">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        <button class="btn btn-ghost mh-btn-icon-touch" type="button" data-close-modal="preorder-modal" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </header>
       <form id="preorder-form" class="modal-body" novalidate>
@@ -2259,8 +2452,60 @@
       <footer class="modal-foot">
         <span style="font-size:12px;color:var(--text-muted)"><span class="req">*</span> ข้อมูลที่ต้องระบุ</span>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-secondary" type="button" data-close-modal="preorder-modal">ยกเลิก</button>
-          <button id="btn-preorder-save" class="btn btn-primary" type="submit" form="preorder-form">บันทึกรายการฝากสั่ง</button>
+          <button class="btn btn-secondary mh-btn-touch" type="button" data-close-modal="preorder-modal">ยกเลิก</button>
+          <button id="btn-preorder-save" class="btn btn-primary mh-btn-touch" type="submit" form="preorder-form">บันทึกรายการฝากสั่ง</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- ===== Modal 11: Create Unstocked Product Inquiry ===== -->
+  <div id="inquiry-modal" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="inquiry-modal-title" tabindex="-1">
+      <header class="modal-head">
+        <div class="modal-head-left">
+          <div class="modal-icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+          </div>
+          <div>
+            <h2 id="inquiry-modal-title">บันทึกสินค้าที่ลูกค้าถามหา</h2>
+            <p>รายการสินค้าที่ยังไม่มีในร้าน เพื่อติดตามจัดหาหรือเปลี่ยนเป็นฝากสั่ง</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost mh-btn-icon-touch" type="button" data-close-modal="inquiry-modal" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <form id="inquiry-form" class="modal-body" novalidate>
+        <div id="inquiry-error" class="form-error-box" role="alert" hidden></div>
+        <div class="form-grid">
+          <label class="field full">
+            <span class="field-label">เลือกลูกค้าสมาชิก <span class="req">*</span></span>
+            <select id="inq-memberId" required></select>
+          </label>
+          <label class="field full">
+            <span class="field-label">ชื่อสินค้าที่ลูกค้าถามหา <span class="req">*</span></span>
+            <input id="inq-itemName" type="text" maxlength="240" required placeholder="เช่น วิปปิ้งครีม Rich's Gold 1L">
+          </label>
+          <label class="field">
+            <span class="field-label">สเปค / ยี่ห้อ / ขนาด</span>
+            <input id="inq-specNote" type="text" maxlength="200" placeholder="เช่น สูตรหวานน้อย / แช่แข็ง">
+          </label>
+          <label class="field">
+            <span class="field-label">จำนวนที่ต้องการ</span>
+            <input id="inq-qtyNote" type="text" maxlength="100" placeholder="เช่น 2 ลัง / 12 กล่อง">
+          </label>
+          <label class="field full">
+            <span class="field-label">หมายเหตุ</span>
+            <textarea id="inq-notes" rows="2" maxlength="500" placeholder="เช่น ลูกค้ารีบใช้ปลายสัปดาห์ หรือขอทราบราคาส่ง"></textarea>
+          </label>
+        </div>
+      </form>
+      <footer class="modal-foot">
+        <span style="font-size:12px;color:var(--text-muted)"><span class="req">*</span> ข้อมูลที่ต้องระบุ</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary mh-btn-touch" type="button" data-close-modal="inquiry-modal">ยกเลิก</button>
+          <button id="btn-inquiry-save" class="btn btn-primary mh-btn-touch" type="submit" form="inquiry-form">บันทึกรายการถามหา</button>
         </div>
       </footer>
     </section>
@@ -2270,7 +2515,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261203.08';
+      const CURRENT_VERSION = '20261204.01';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -2412,7 +2657,7 @@
       function isLocalDemo() {
         if (window.AkraModule?.embedded) return false;
         const p = new URLSearchParams(window.location.search);
-        return isLocalHost() && p.get('demo') === '1' && !p.has('sso');
+        return isLocalHost() && (p.get('demo') === '1' || p.get('fixture') === '1') && !p.has('sso');
       }
 
       function resolveCaseBotAdminUrl() {
@@ -2429,8 +2674,9 @@
       }
 
       const CASEBOT_ADMIN_URL = resolveCaseBotAdminUrl();
-      const CASEBOT_STAFF_BALANCE_URL = new URL('./staff-member-balance', CASEBOT_ADMIN_URL).href;
-      const CASEBOT_DIRECTORY_URL = new URL('./staff-directory', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_MEMBERS_HUB_URL = new URL('./staff/members-hub', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_MEMBER_DETAIL_URL = new URL('./staff/member-detail', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_MEMBER_INQUIRIES_URL = new URL('./staff/member-inquiries', CASEBOT_ADMIN_URL).href;
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -2874,51 +3120,190 @@
 
         const demoMembers = [
           {
-            id: 'mem-1', code: 'M-0108', name: 'คุณนนท์ วัฒนา', phone: '081-234-5678', email: 'non@example.com',
-            address: 'อ.เมือง ชลบุรี', company: 'ร้านเค้กหน้าตลาด',
-            aliases: ['พี่นนท์', 'ร้านเค้กพี่นนท์'], deliveryAddress: '123/4 ถ.สุขุมวิท ต.บางปลาสร้อย อ.เมือง ชลบุรี',
+            id: 'mem-1', code: 'M-0108', name: 'คุณนนท์ วัฒนา', storeName: 'ร้านเค้กหน้าตลาด',
+            aliases: ['พี่นนท์', 'ร้านเค้กพี่นนท์'], customerTags: ['Baker'],
+            deliveryAddress: '123/4 ถ.สุขุมวิท ต.บางปลาสร้อย อ.เมือง ชลบุรี',
             province: 'ชลบุรี', mapsUrl: 'https://maps.app.goo.gl/demoNonShop', carrier: 'รถคอกชลบุรี (ออกอังคาร/ศุกร์)',
-            notes: 'ขอใบกำกับภาษีเต็มรูปทุกครั้ง ไม่รับของวันอาทิตย์'
+            notes: 'ขอใบกำกับภาษีเต็มรูปทุกครั้ง ไม่รับของวันอาทิตย์',
+            cadence: {
+              distinctShoppingDays: 42, billsPerWeek: 6.5, billsPerMonth: 27, typicalGapDays: 1,
+              daysSinceLast: 2, lastPurchaseDate: isoOffset(-48).slice(0, 10), overdueAfterDays: 2,
+              statusCode: 'overdue', statusSummary: 'ปกติซื้อทุกวัน · หายไป 2 วัน'
+            },
+            points: {
+              balance: 1840, balanceFetchedAt: isoOffset(-1), balanceStale: false,
+              coverageFrom: '2025-01-01', coverageTo: isoOffset(-48).slice(0, 10),
+              totalEarnedPoints: 3420,
+              byYear: [
+                { year: 2026, bills: 88, earnedPoints: 1940, netSatang: 4865000 },
+                { year: 2025, bills: 71, earnedPoints: 1480, netSatang: 3715000 }
+              ],
+              byMonth: [
+                { month: '2026-12', bills: 2, earnedPoints: 96, netSatang: 241500 },
+                { month: '2026-11', bills: 26, earnedPoints: 910, netSatang: 2285000 },
+                { month: '2026-10', bills: 28, earnedPoints: 934, netSatang: 2338500 }
+              ]
+            }
           },
           {
-            id: 'mem-2', code: 'M-0245', name: 'คุณสมชาย เบเกอรี่', phone: '089-998-7766', email: null,
-            address: 'อ.เมือง ระยอง', company: 'ร้านบ้านขนมปัง',
-            aliases: ['ร้านบ้านขนม', 'พี่สมชาย'], deliveryAddress: '88 ตลาดสตาร์ อ.เมือง ระยอง',
-            province: 'ระยอง', mapsUrl: null, carrier: 'ขนส่งเอกชน PL', notes: 'ใช้แป้งว่าวเป็นหลัก'
+            id: 'mem-2', code: 'M-0245', name: 'คุณสมชาย เบเกอรี่', storeName: 'ร้านบ้านขนมปัง',
+            aliases: ['ร้านบ้านขนม', 'พี่สมชาย'], customerTags: ['Baker', 'Re-seller'],
+            deliveryAddress: '88 ตลาดสตาร์ อ.เมือง ระยอง',
+            province: 'ระยอง', mapsUrl: null, carrier: 'ขนส่งเอกชน PL', notes: 'ใช้แป้งว่าวเป็นหลัก',
+            cadence: {
+              distinctShoppingDays: 30, billsPerWeek: 1.0, billsPerMonth: 4.3, typicalGapDays: 7,
+              daysSinceLast: 11, lastPurchaseDate: isoOffset(-264).slice(0, 10), overdueAfterDays: 13,
+              statusCode: 'warning', statusSummary: 'ปกติซื้ออาทิตย์ละ 1 ครั้ง · หายไป 11 วัน'
+            },
+            points: {
+              balance: 920, balanceFetchedAt: isoOffset(-2), balanceStale: false,
+              coverageFrom: '2025-03-01', coverageTo: isoOffset(-264).slice(0, 10),
+              totalEarnedPoints: 1680,
+              byYear: [
+                { year: 2026, bills: 34, earnedPoints: 1120, netSatang: 2810000 },
+                { year: 2025, bills: 18, earnedPoints: 560, netSatang: 1412000 }
+              ],
+              byMonth: [
+                { month: '2026-11', bills: 4, earnedPoints: 184, netSatang: 462000 },
+                { month: '2026-10', bills: 5, earnedPoints: 220, netSatang: 551000 }
+              ]
+            }
           },
           {
-            id: 'mem-3', code: 'M-0312', name: 'เจ๊หมวย ขนมไทย', phone: '086-555-4321', email: null,
-            address: null, company: 'ครัวเจ๊หมวย',
-            aliases: ['เจ๊หมวย'], deliveryAddress: null, province: 'กรุงเทพมหานคร',
-            mapsUrl: null, carrier: 'รับเองหน้าร้าน W1', notes: 'โทรแจ้งก่อนของเข้า'
+            id: 'mem-3', code: 'M-0312', name: 'เจ๊หมวย ขนมไทย', storeName: 'ครัวเจ๊หมวย',
+            aliases: ['เจ๊หมวย'], customerTags: ['ร้านขนมไทย'],
+            deliveryAddress: null, province: 'กรุงเทพมหานคร',
+            mapsUrl: null, carrier: 'รับเองหน้าร้าน W1', notes: 'โทรแจ้งก่อนของเข้า',
+            cadence: {
+              distinctShoppingDays: 24, billsPerWeek: 2.5, billsPerMonth: 10, typicalGapDays: 3,
+              daysSinceLast: 1, lastPurchaseDate: isoOffset(-24).slice(0, 10), overdueAfterDays: 5,
+              statusCode: 'active', statusSummary: 'ปกติซื้อทุก 3 วัน · ล่าสุดเมื่อวาน'
+            },
+            points: {
+              balance: 540, balanceFetchedAt: isoOffset(-1), balanceStale: false,
+              coverageFrom: '2025-06-01', coverageTo: isoOffset(-24).slice(0, 10),
+              totalEarnedPoints: 890,
+              byYear: [
+                { year: 2026, bills: 40, earnedPoints: 620, netSatang: 1554000 },
+                { year: 2025, bills: 19, earnedPoints: 270, netSatang: 678000 }
+              ],
+              byMonth: [
+                { month: '2026-12', bills: 2, earnedPoints: 64, netSatang: 161000 },
+                { month: '2026-11', bills: 10, earnedPoints: 312, netSatang: 782000 }
+              ]
+            }
+          },
+          {
+            id: 'mem-4', code: 'M-0419', name: 'ร้านสุขใจค้าส่ง', storeName: 'สุขใจเบเกอรี่ซัพพลาย',
+            aliases: ['เจ๊นุช สุขใจ'], customerTags: ['Re-seller'],
+            deliveryAddress: '45/9 ถ.สุขุมวิท อ.ศรีราชา ชลบุรี', province: 'ชลบุรี',
+            mapsUrl: null, carrier: 'รถร้านส่งรอบบ่าย', notes: 'สั่งยกลังเป็นหลัก',
+            cadence: {
+              distinctShoppingDays: 14, billsPerWeek: 0.5, billsPerMonth: 2, typicalGapDays: 14,
+              daysSinceLast: 36, lastPurchaseDate: isoOffset(-864).slice(0, 10), overdueAfterDays: 25,
+              statusCode: 'lapsed_1m', statusSummary: 'ปกติซื้อทุก 2 สัปดาห์ · หายไป 36 วัน'
+            },
+            points: {
+              balance: 2150, balanceFetchedAt: isoOffset(-36), balanceStale: true,
+              coverageFrom: '2025-01-15', coverageTo: isoOffset(-864).slice(0, 10),
+              totalEarnedPoints: 2980,
+              byYear: [
+                { year: 2026, bills: 18, earnedPoints: 1900, netSatang: 4755000 },
+                { year: 2025, bills: 12, earnedPoints: 1080, netSatang: 2704000 }
+              ],
+              byMonth: [
+                { month: '2026-10', bills: 2, earnedPoints: 240, netSatang: 601000 },
+                { month: '2026-09', bills: 3, earnedPoints: 380, netSatang: 951500 }
+              ]
+            }
+          },
+          {
+            id: 'mem-5', code: 'M-0502', name: 'คุณแพรว คาเฟ่', storeName: 'Praew Bake & Brew',
+            aliases: ['แพรวคาเฟ่'], customerTags: ['Baker'],
+            deliveryAddress: '19 ซ.พระรามเก้า 41 กรุงเทพฯ', province: 'กรุงเทพมหานคร',
+            mapsUrl: null, carrier: 'Lalamove / Grab', notes: 'ชอบทดลองวัตถุดิบใหม่',
+            cadence: {
+              distinctShoppingDays: 3, billsPerWeek: 0.3, billsPerMonth: 1.5, typicalGapDays: 18,
+              daysSinceLast: 5, lastPurchaseDate: isoOffset(-120).slice(0, 10), overdueAfterDays: 32,
+              statusCode: 'new_or_sparse', statusSummary: 'ลูกค้าใหม่ · ซื้อล่าสุด 5 วันที่แล้ว'
+            },
+            points: {
+              balance: 145, balanceFetchedAt: isoOffset(-3), balanceStale: false,
+              coverageFrom: '2026-10-01', coverageTo: isoOffset(-120).slice(0, 10),
+              totalEarnedPoints: 145,
+              byYear: [{ year: 2026, bills: 4, earnedPoints: 145, netSatang: 364000 }],
+              byMonth: [
+                { month: '2026-11', bills: 2, earnedPoints: 85, netSatang: 213000 },
+                { month: '2026-10', bills: 2, earnedPoints: 60, netSatang: 151000 }
+              ]
+            }
           }
         ];
         const demoMemberProducts = {
           'mem-1': [
-            { id: 'mp-1', sku: 'FL02031703', productName: 'Z/แป้ง มงกุฏม่วง (ลัง10x1kg)', pack: 'ลัง10x1kg', unit: 'ลัง', lastQty: 5, orderCount: 4, lastOrderedAt: isoOffset(-36), source: 'bill_image' },
-            { id: 'mp-2', sku: 'DT01010102', productName: 'เนยสดแท้ ออคิด (5kg)', pack: '5kg', unit: 'ก้อน', lastQty: 2, orderCount: 3, lastOrderedAt: isoOffset(-72), source: 'bill_image' }
+            { sku: 'FL02031703', productName: 'Z/แป้ง มงกุฏม่วง (ลัง10x1kg)', unit: 'ลัง', totalQty: 64, billCount: 18, firstBoughtDate: '2025-04-10', lastBoughtDate: isoOffset(-48).slice(0, 10), recent30dQty: 14, prev60dAvg30dQty: 13, trendTag: 'regular' },
+            { sku: 'DT01010102', productName: 'เนยสดแท้ ออคิด ชนิดเค็ม (5kg)', unit: 'ก้อน', totalQty: 28, billCount: 11, firstBoughtDate: '2025-05-01', lastBoughtDate: isoOffset(-960).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 4, trendTag: 'dropped' },
+            { sku: 'CH03020101', productName: 'ช็อกโกแลตโค้ตติ้ง ทิวลิป ดาร์ก (1kg)', unit: 'ถุง', totalQty: 45, billCount: 12, firstBoughtDate: '2025-06-12', lastBoughtDate: isoOffset(-120).slice(0, 10), recent30dQty: 2, prev60dAvg30dQty: 6, trendTag: 'declining' }
           ],
           'mem-2': [
-            { id: 'mp-3', sku: 'FL01010103', productName: 'Z/แป้ง ว่าว (ลัง10x1kg)', pack: 'ลัง10x1kg', unit: 'ลัง', lastQty: 10, orderCount: 7, lastOrderedAt: isoOffset(-24), source: 'manual' }
+            { sku: 'FL01010103', productName: 'Z/แป้ง ว่าว (ลัง10x1kg)', unit: 'ลัง', totalQty: 80, billCount: 16, firstBoughtDate: '2025-03-01', lastBoughtDate: isoOffset(-264).slice(0, 10), recent30dQty: 10, prev60dAvg30dQty: 10, trendTag: 'regular' },
+            { sku: 'SG01010501', productName: 'น้ำตาลทรายขาว มิตรผล (25kg)', unit: 'กระสอบ', totalQty: 14, billCount: 7, firstBoughtDate: '2025-04-15', lastBoughtDate: isoOffset(-720).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 2, trendTag: 'dropped' }
+          ],
+          'mem-3': [
+            { sku: 'CM01020101', productName: 'กะทิอัมพวา 1000ml (ลัง 12 กล่อง)', unit: 'ลัง', totalQty: 48, billCount: 15, firstBoughtDate: '2025-06-01', lastBoughtDate: isoOffset(-24).slice(0, 10), recent30dQty: 8, prev60dAvg30dQty: 7, trendTag: 'regular' }
+          ],
+          'mem-4': [
+            { sku: 'OL02010101', productName: 'น้ำมันปาล์มมรกต ปี๊บ 18 ลิตร', unit: 'ปี๊บ', totalQty: 30, billCount: 10, firstBoughtDate: '2025-02-01', lastBoughtDate: isoOffset(-864).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 5, trendTag: 'dropped' }
+          ],
+          'mem-5': [
+            { sku: 'CR05010101', productName: 'วิปปิ้งครีม Anchor 1L', unit: 'กล่อง', totalQty: 12, billCount: 3, firstBoughtDate: '2026-10-01', lastBoughtDate: isoOffset(-120).slice(0, 10), recent30dQty: 6, prev60dAvg30dQty: 0, trendTag: 'new' }
           ]
         };
         const demoPreorders = [
           {
             id: 'po-1', code: 'HOLD-0001', memberId: 'mem-1', memberLabel: 'คุณนนท์ วัฒนา', memberCode: 'M-0108',
-            memberName: 'คุณนนท์ วัฒนา', memberPhone: '081-234-5678', sku: 'FL15052603',
+            memberName: 'คุณนนท์ วัฒนา', sku: 'FL15052603',
             itemName: 'Z/แป้ง ขนมครก ช้างสามเศียร (ลัง10x1kg)', quantity: 5, unit: 'ลัง',
             note: 'ลูกค้าฝากสั่งไว้รอบส่งวันศุกร์', status: 'open',
             orderedAt: isoOffset(-180), nextRemindAt: isoOffset(12), remindCount: 1, closedAt: null
           },
           {
             id: 'po-2', code: 'HOLD-0002', memberId: 'mem-3', memberLabel: 'เจ๊หมวย ขนมไทย', memberCode: 'M-0312',
-            memberName: 'เจ๊หมวย ขนมไทย', memberPhone: '086-555-4321', sku: null,
+            memberName: 'เจ๊หมวย ขนมไทย', sku: null,
             itemName: 'กะทิอัมพวา 1000ml ยกลัง', quantity: 3, unit: 'ลัง',
             note: null, status: 'open',
             orderedAt: isoOffset(-48), nextRemindAt: isoOffset(120), remindCount: 0, closedAt: null
+          },
+          {
+            id: 'po-3', code: 'HOLD-0003', memberId: 'mem-2', memberLabel: 'คุณสมชาย เบเกอรี่', memberCode: 'M-0245',
+            memberName: 'คุณสมชาย เบเกอรี่', sku: 'FL01010103',
+            itemName: 'Z/แป้ง ว่าว (ลัง10x1kg)', quantity: 10, unit: 'ลัง',
+            note: 'มารับเรียบร้อยแล้ว', status: 'picked_up',
+            orderedAt: isoOffset(-360), nextRemindAt: null, remindCount: 1, closedAt: isoOffset(-200)
           }
         ];
-        let nextDemoHoldSeq = 3;
+        const demoInquiries = [
+          {
+            id: 'inq-1', memberId: 'mem-5', memberCode: 'M-0502', memberLabel: 'คุณแพรว คาเฟ่',
+            itemName: 'วิปปิ้งครีม Richs Gold Label 907g', specNote: 'แช่แข็ง สูตรตีขึ้นฟู', qtyNote: '2 ลัง / สัปดาห์',
+            status: 'open', notes: 'ลูกค้ารีบใช้ปลายสัปดาห์นี้', createdBy: 'พนักงานหน้าร้าน',
+            createdAt: isoOffset(-18), updatedAt: isoOffset(-18)
+          },
+          {
+            id: 'inq-2', memberId: 'mem-1', memberCode: 'M-0108', memberLabel: 'คุณนนท์ วัฒนา',
+            itemName: 'กล่องเค้ก 2 ปอนด์ ฝาใส ฐานทอง', specNote: 'แพ็ก 20 ชุด', qtyNote: '5 แพ็ก',
+            status: 'sourced', notes: 'เจอซัพพลายเออร์แล้ว รอยืนยันราคาส่ง', createdBy: 'DEMO01',
+            createdAt: isoOffset(-72), updatedAt: isoOffset(-12)
+          },
+          {
+            id: 'inq-3', memberId: 'mem-4', memberCode: 'M-0419', memberLabel: 'ร้านสุขใจค้าส่ง',
+            itemName: 'ผงชาไทย ตรามือ สีทอง (12x400g)', specNote: 'ยกลัง', qtyNote: '3 ลัง',
+            status: 'converted_to_preorder', notes: 'เปลี่ยนเป็นฝากสั่งรอบศุกร์', createdBy: 'DEMO01',
+            createdAt: isoOffset(-120), updatedAt: isoOffset(-48)
+          }
+        ];
+        let nextDemoHoldSeq = 4;
+        let nextDemoInqSeq = 4;
 
         const system = {
           oaName: 'Case-Bot',
@@ -3183,41 +3568,30 @@
           if (action === 'member_search') {
             const q = String(payload.query || '').trim().toLowerCase();
             const list = demoMembers.map(m => ({
-              ...m,
+              id: m.id, code: m.code, name: m.name, storeName: m.storeName,
+              aliases: m.aliases || [], customerTags: m.customerTags || [],
+              cadence: m.cadence,
+              pointsBalance: m.points?.balance ?? null,
+              pointsFetchedAt: m.points?.balanceFetchedAt ?? null,
+              pointsStale: Boolean(m.points?.balanceStale),
               productCount: (demoMemberProducts[m.id] || []).length,
-              openPreorderCount: demoPreorders.filter(po => po.memberId === m.id && po.status === 'open').length
-            })).filter(m => !q || `${m.code} ${m.name} ${m.phone || ''} ${m.company || ''} ${m.province || ''} ${(m.aliases || []).join(' ')}`.toLowerCase().includes(q));
+              openPreorderCount: demoPreorders.filter(po => po.memberId === m.id && po.status === 'open').length,
+              openInquiryCount: demoInquiries.filter(iq => iq.memberId === m.id && (iq.status === 'open' || iq.status === 'sourced')).length
+            })).filter(m => !q || `${m.code} ${m.name} ${m.storeName || ''} ${(m.aliases || []).join(' ')} ${(m.customerTags || []).join(' ')}`.toLowerCase().includes(q));
             return { total: list.length, items: list };
-          }
-          if (action === 'member_detail') {
-            const m = demoMembers.find(x => x.id === payload.memberId || (payload.code && x.code === payload.code));
-            if (!m) throw new Error('ไม่พบข้อมูลสมาชิกในระบบตัวอย่าง');
-            return {
-              member: { id: m.id, code: m.code, name: m.name, phone: m.phone, email: m.email, address: m.address, company: m.company },
-              profile: { aliases: m.aliases || [], deliveryAddress: m.deliveryAddress, province: m.province, mapsUrl: m.mapsUrl, carrier: m.carrier, notes: m.notes, updatedBy: 'Demo', updatedAt: ts },
-              products: [...(demoMemberProducts[m.id] || [])],
-              preorders: demoPreorders.filter(po => po.memberId === m.id),
-              cases: cases.filter(c => c.customerName && `${m.name} ${m.company || ''} ${(m.aliases || []).join(' ')}`.toLowerCase().includes(c.customerName.toLowerCase())).slice(0, 10)
-            };
           }
           if (action === 'member_upsert_profile') {
             const m = demoMembers.find(x => x.id === payload.memberId);
             if (!m) throw new Error('ไม่พบสมาชิก');
             if (Array.isArray(payload.aliases)) m.aliases = payload.aliases;
+            if (Array.isArray(payload.customerTags)) m.customerTags = payload.customerTags;
             if (payload.addAlias && !m.aliases.includes(payload.addAlias)) m.aliases.push(payload.addAlias);
             if (Object.hasOwn(payload, 'deliveryAddress')) m.deliveryAddress = payload.deliveryAddress;
             if (Object.hasOwn(payload, 'province')) m.province = payload.province;
             if (Object.hasOwn(payload, 'mapsUrl')) m.mapsUrl = payload.mapsUrl;
             if (Object.hasOwn(payload, 'carrier')) m.carrier = payload.carrier;
             if (Object.hasOwn(payload, 'notes')) m.notes = payload.notes;
-            return { memberId: m.id, aliases: m.aliases, deliveryAddress: m.deliveryAddress, province: m.province, mapsUrl: m.mapsUrl, carrier: m.carrier, notes: m.notes, updatedAt: ts };
-          }
-          if (action === 'member_record_products') {
-            const list = demoMemberProducts[payload.memberId] || (demoMemberProducts[payload.memberId] = []);
-            for (const it of (payload.items || [])) {
-              list.unshift({ id: 'mp-' + Date.now(), sku: it.sku || null, productName: it.productName, pack: it.pack || null, unit: it.unit || null, lastQty: it.quantity || null, orderCount: 1, lastOrderedAt: ts, source: 'manual' });
-            }
-            return { savedCount: (payload.items || []).length, memberId: payload.memberId };
+            return { memberId: m.id, aliases: m.aliases, customerTags: m.customerTags || [], deliveryAddress: m.deliveryAddress, province: m.province, mapsUrl: m.mapsUrl, carrier: m.carrier, notes: m.notes, updatedAt: ts };
           }
           if (action === 'member_preorder_list') {
             const st = payload.status || 'open';
@@ -3229,8 +3603,9 @@
             if (!m) throw new Error('ไม่พบสมาชิก');
             const code = `HOLD-${String(nextDemoHoldSeq++).padStart(4, '0')}`;
             const rec = {
-              id: 'po-' + Date.now(), code, memberId: m.id, memberLabel: m.name, memberCode: m.code, memberName: m.name, memberPhone: m.phone,
-              sku: payload.sku || null, itemName: payload.itemName, quantity: payload.quantity || null, unit: payload.unit || null,
+              id: 'po-' + Date.now(), code, memberId: m.id, memberLabel: m.name, memberCode: m.code,
+              memberName: m.name, sku: payload.sku || null, itemName: payload.itemName,
+              quantity: payload.quantity || null, unit: payload.unit || null,
               note: payload.note || null, status: 'open', orderedAt: ts, nextRemindAt: isoOffset(168), remindCount: 0, closedAt: null
             };
             demoPreorders.unshift(rec);
@@ -3245,7 +3620,267 @@
           }
           throw new Error(`ไม่รองรับคำสั่ง ${action}`);
         }
-        return { handleAdmin };
+        function handleHub(endpoint, payload = {}, actor = { id: 'demo', name: 'Demo', roles: ['ADMIN'] }) {
+          const ts = new Date().toISOString();
+          const roles = Array.isArray(actor?.roles) ? actor.roles.map(r => String(r).toUpperCase()) : [];
+          const isExactAdmin = roles.includes('ADMIN');
+          const canEdit = roles.some(r => ['ADMIN', 'MANAGER', 'SUPERVISOR'].includes(r));
+
+          const enrichMember = (m) => {
+            const prods = demoMemberProducts[m.id] || [];
+            const dropped = prods.filter(p => p.trendTag === 'dropped');
+            const openPreorders = demoPreorders.filter(po => po.memberId === m.id && po.status === 'open');
+            const openInquiries = demoInquiries.filter(iq => iq.memberId === m.id && (iq.status === 'open' || iq.status === 'sourced'));
+            return {
+              memberId: m.id,
+              memberCode: m.code,
+              displayName: m.name,
+              storeName: m.storeName || null,
+              aliases: m.aliases || [],
+              customerTags: m.customerTags || [],
+              memberType: 'VIP',
+              priceLevel: 'ราคาส่ง',
+              cadence: { ...m.cadence },
+              pointsBalance: m.points?.balance ?? null,
+              pointsFetchedAt: m.points?.balanceFetchedAt ?? null,
+              pointsStale: Boolean(m.points?.balanceStale),
+              openPreorderCount: openPreorders.length,
+              openInquiryCount: openInquiries.length,
+              hasDroppedSku: dropped.length > 0,
+              droppedSkuCount: dropped.length,
+              droppedSkusPreview: dropped.slice(0, 3).map(p => ({ sku: p.sku, productName: p.productName, unit: p.unit, lastBoughtDate: p.lastBoughtDate }))
+            };
+          };
+
+          if (endpoint === 'members-hub') {
+            const view = String(payload.view || 'members');
+            const q = String(payload.query || '').trim().toLowerCase();
+            const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
+            const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 50) : 20;
+
+            if (view === 'preorders') {
+              const st = String(payload.preorderStatus || 'open');
+              const filtered = demoPreorders.filter(po => {
+                if (st === 'open' && po.status !== 'open') return false;
+                if (st === 'closed' && po.status === 'open') return false;
+                if (st !== 'all' && st !== 'open' && st !== 'closed' && po.status !== st) return false;
+                if (q && !`${po.code} ${po.memberLabel || ''} ${po.memberName || ''} ${po.memberCode || ''} ${po.itemName} ${po.sku || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+              });
+              const slice = filtered.slice(offset, offset + limit).map(po => ({ ...po }));
+              return {
+                view: 'preorders',
+                total: filtered.length,
+                limit,
+                offset,
+                nextOffset: offset + limit < filtered.length ? offset + limit : null,
+                items: slice
+              };
+            }
+
+            const statusTag = String(payload.statusTag || 'all');
+            const customerTag = String(payload.customerTag || '').trim();
+            const hasPreorder = payload.hasPreorder;
+            const hasInquiry = payload.hasInquiry;
+            const allEnriched = demoMembers.map(enrichMember);
+            const availableCustomerTags = [...new Set(allEnriched.flatMap(m => m.customerTags || []))].sort();
+            const counts = {
+              all: allEnriched.length,
+              active: allEnriched.filter(m => m.cadence.statusCode === 'active').length,
+              warning: allEnriched.filter(m => m.cadence.statusCode === 'warning').length,
+              overdue: allEnriched.filter(m => m.cadence.statusCode === 'overdue').length,
+              lapsed_1m: allEnriched.filter(m => m.cadence.statusCode === 'lapsed_1m').length,
+              lapsed_2m: allEnriched.filter(m => m.cadence.statusCode === 'lapsed_2m').length,
+              new_or_sparse: allEnriched.filter(m => m.cadence.statusCode === 'new_or_sparse').length,
+              withPreorder: allEnriched.filter(m => m.openPreorderCount > 0).length,
+              withInquiry: allEnriched.filter(m => m.openInquiryCount > 0).length,
+              droppedSku: allEnriched.filter(m => m.hasDroppedSku).length,
+              followup: allEnriched.filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku).length
+            };
+
+            let baseList = view === 'followup'
+              ? allEnriched
+                  .filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku)
+                  .sort((a, b) => {
+                    const rank = { overdue: 0, warning: 1, lapsed_1m: 2, lapsed_2m: 3, active: 4, new_or_sparse: 5 };
+                    return (rank[a.cadence.statusCode] ?? 9) - (rank[b.cadence.statusCode] ?? 9) || (b.cadence.daysSinceLast ?? 0) - (a.cadence.daysSinceLast ?? 0);
+                  })
+              : allEnriched;
+
+            const filtered = baseList.filter(m => {
+              if (q) {
+                const hay = `${m.memberCode} ${m.displayName} ${m.storeName || ''} ${(m.aliases || []).join(' ')} ${(m.customerTags || []).join(' ')}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              if (customerTag && !(m.customerTags || []).includes(customerTag)) return false;
+              if (hasPreorder === true && m.openPreorderCount === 0) return false;
+              if (hasInquiry === true && m.openInquiryCount === 0) return false;
+              if (statusTag === 'dropped_sku' && !m.hasDroppedSku) return false;
+              if (statusTag === 'lapsed' && !['lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode)) return false;
+              if (!['all', 'dropped_sku', 'lapsed'].includes(statusTag) && m.cadence.statusCode !== statusTag) return false;
+              return true;
+            });
+
+            return {
+              view,
+              total: filtered.length,
+              limit,
+              offset,
+              nextOffset: offset + limit < filtered.length ? offset + limit : null,
+              asOfDate: ts.slice(0, 10),
+              availableCustomerTags,
+              counts,
+              items: filtered.slice(offset, offset + limit),
+              lastSyncedAt: ts,
+              freshness: 'fresh'
+            };
+          }
+
+          if (endpoint === 'member-detail') {
+            const m = demoMembers.find(x => x.id === payload.memberId || (payload.memberCode && x.code === payload.memberCode));
+            if (!m) throw Object.assign(new Error('ไม่พบข้อมูลสมาชิก'), { status: 404 });
+            const basePoints = m.points || { balance: null, balanceFetchedAt: null, balanceStale: false, coverageFrom: null, coverageTo: null, totalEarnedPoints: 0, byYear: [], byMonth: [] };
+            const staffPoints = {
+              balance: basePoints.balance,
+              balanceFetchedAt: basePoints.balanceFetchedAt,
+              balanceStale: basePoints.balanceStale,
+              coverageFrom: basePoints.coverageFrom,
+              coverageTo: basePoints.coverageTo,
+              totalEarnedPoints: basePoints.totalEarnedPoints,
+              byYear: (basePoints.byYear || []).map(y => ({ year: y.year, bills: y.bills, earnedPoints: y.earnedPoints })),
+              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints }))
+            };
+            const adminSpend = isExactAdmin ? {
+              totalNetSatang: (basePoints.byYear || []).reduce((acc, y) => acc + (y.netSatang || 0), 0),
+              byYear: (basePoints.byYear || []).map(y => ({ year: y.year, bills: y.bills, earnedPoints: y.earnedPoints, netSatang: y.netSatang || 0 })),
+              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints, netSatang: mo.netSatang || 0 }))
+            } : undefined;
+            return {
+              member: {
+                memberId: m.id,
+                memberCode: m.code,
+                displayName: m.name,
+                storeName: m.storeName || null,
+                customerTags: m.customerTags || [],
+                memberType: 'VIP',
+                priceLevel: 'ราคาส่ง',
+                phone: canEdit ? (m.phone || '081-234-5678') : null,
+                email: canEdit ? (m.email || null) : null,
+                address: canEdit ? (m.deliveryAddress || null) : null
+              },
+              profile: {
+                aliases: m.aliases || [],
+                deliveryAddress: canEdit ? m.deliveryAddress : null,
+                province: m.province,
+                mapsUrl: canEdit ? m.mapsUrl : null,
+                carrier: m.carrier,
+                notes: m.notes,
+                updatedBy: 'Demo',
+                updatedAt: ts
+              },
+              permissions: {
+                canViewAdminSpend: isExactAdmin,
+                canEditProfile: canEdit,
+                canManagePreorders: canEdit,
+                canWriteInquiries: true
+              },
+              cadence: { ...m.cadence },
+              productHistory: [...(demoMemberProducts[m.id] || [])],
+              points: staffPoints,
+              preorders: demoPreorders.filter(po => po.memberId === m.id).map(po => ({ ...po })),
+              inquiries: demoInquiries.filter(iq => iq.memberId === m.id).map(iq => ({ ...iq })),
+              cases: canEdit ? cases.filter(c => c.customerName && `${m.name} ${m.storeName || ''} ${(m.aliases || []).join(' ')}`.toLowerCase().includes(c.customerName.toLowerCase())).slice(0, 10) : [],
+              ...(adminSpend ? { adminSpend } : {})
+            };
+          }
+
+          if (endpoint === 'member-inquiries') {
+            const act = payload.action || 'list';
+            if (act === 'list') {
+              const st = payload.status || 'all';
+              const q = String(payload.query || '').trim().toLowerCase();
+              const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
+              const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 50) : 20;
+              const list = demoInquiries.filter(iq => {
+                if (st !== 'all' && iq.status !== st) return false;
+                if (payload.memberId && iq.memberId !== payload.memberId) return false;
+                if (q && !`${iq.itemName} ${iq.specNote || ''} ${iq.memberLabel || ''} ${iq.memberCode || ''} ${iq.notes || ''}`.toLowerCase().includes(q)) return false;
+                return true;
+              });
+              return {
+                total: list.length,
+                limit,
+                offset,
+                nextOffset: offset + limit < list.length ? offset + limit : null,
+                items: list.slice(offset, offset + limit).map(iq => ({ ...iq }))
+              };
+            }
+            if (act === 'create') {
+              const m = demoMembers.find(x => x.id === payload.memberId);
+              if (!m) throw new Error('ไม่พบลูกค้าสมาชิก');
+              const rec = {
+                id: 'inq-' + (nextDemoInqSeq++),
+                memberId: m.id,
+                memberCode: m.code,
+                memberName: m.name,
+                memberLabel: m.name,
+                itemName: String(payload.itemName || '').trim(),
+                specNote: payload.specNote ? String(payload.specNote).trim() : null,
+                qtyNote: payload.qtyNote ? String(payload.qtyNote).trim() : null,
+                status: 'open',
+                notes: payload.notes ? String(payload.notes).trim() : null,
+                createdBy: actor?.name || 'Demo',
+                updatedBy: actor?.name || 'Demo',
+                createdAt: ts,
+                updatedAt: ts
+              };
+              demoInquiries.unshift(rec);
+              return { inquiry: rec };
+            }
+            if (act === 'update' || act === 'close') {
+              const iq = demoInquiries.find(x => x.id === payload.id);
+              if (!iq) throw new Error('ไม่พบรายการสินค้าถามหา');
+              iq.status = act === 'close' ? 'closed' : (payload.status || iq.status);
+              if (Object.hasOwn(payload, 'notes')) iq.notes = payload.notes;
+              if (Object.hasOwn(payload, 'itemName') && payload.itemName) iq.itemName = payload.itemName;
+              if (Object.hasOwn(payload, 'specNote')) iq.specNote = payload.specNote;
+              if (Object.hasOwn(payload, 'qtyNote')) iq.qtyNote = payload.qtyNote;
+              iq.updatedBy = actor?.name || 'Demo';
+              iq.updatedAt = ts;
+              return { inquiry: { ...iq } };
+            }
+            if (act === 'convert_to_preorder') {
+              const iq = demoInquiries.find(x => x.id === payload.id);
+              if (!iq) throw new Error('ไม่พบรายการสินค้าถามหา');
+              const code = `HOLD-${String(nextDemoHoldSeq++).padStart(4, '0')}`;
+              const po = {
+                id: 'po-' + Date.now(),
+                code,
+                memberId: iq.memberId,
+                memberCode: iq.memberCode,
+                memberName: iq.memberName || iq.memberLabel,
+                memberLabel: iq.memberLabel,
+                sku: payload.sku || null,
+                itemName: iq.itemName,
+                quantity: payload.quantity || null,
+                unit: payload.unit || null,
+                note: payload.note || iq.notes || null,
+                status: 'open',
+                orderedAt: ts,
+                nextRemindAt: isoOffset(168),
+                closedAt: null
+              };
+              demoPreorders.unshift(po);
+              iq.status = 'converted_to_preorder';
+              iq.updatedBy = actor?.name || 'Demo';
+              iq.updatedAt = ts;
+              return { inquiry: { ...iq }, preorder: po };
+            }
+            throw new Error(`ไม่รองรับคำสั่ง ${act}`);
+          }
+          throw new Error(`ไม่รองรับ endpoint ${endpoint}`);
+        }
+        return { handleAdmin, handleHub };
       }
 
       const demoStore = createDemoStore();
@@ -3278,11 +3913,39 @@
         sops: { items: [], total: 0, query: '', status: 'active', category: 'all', loading: false, loaded: false, error: null },
         review: { mode: 'all', items: [], summary: null, nextCursor: null, loading: false, loaded: false, error: null },
         aliases: { items: [], query: '', loading: false, loaded: false, error: null },
-        members: { view: 'members', query: '', items: [], total: 0, preorders: [], loading: false, loaded: false, error: null, detail: null, detailLoading: false },
-        directoryRequest: null,
-        directoryBalance: null,
-        directoryOffset: 0,
-        directoryNextOffset: null,
+        members: {
+          view: 'all',
+          query: '',
+          statusTag: 'all',
+          customerTag: 'all',
+          preorderStatus: 'open',
+          inquiryStatus: 'all',
+          offset: 0,
+          limit: 20,
+          nextOffset: null,
+          allTotal: 0,
+          total: 0,
+          items: [],
+          followupItems: [],
+          availableTags: [],
+          preorders: [],
+          inquiries: [],
+          lastSyncedAt: null,
+          freshness: 'unknown',
+          loading: false,
+          loaded: false,
+          error: null,
+          detailId: null,
+          detailTab: 'overview',
+          productFilter: 'all',
+          detail: null,
+          detailLoading: false,
+          detailError: null,
+          hubController: null,
+          detailController: null,
+          requestSeq: 0,
+          detailSeq: 0
+        },
         accessGeneration: 0,
         dashboardRequest: 0,
         editingCase: null,
@@ -3452,234 +4115,124 @@
         return run();
       }
 
-      const directoryDateFormat = new Intl.DateTimeFormat('th-TH', {
+      const bkkDateTimeFormat = new Intl.DateTimeFormat('th-TH', {
         timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short'
       });
-      const DIRECTORY_PAGE_SIZE = 20;
+      const MEMBERS_PAGE_SIZE = 20;
 
       function dashboardToken() {
         return window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
       }
 
-      function directoryStatus(status, text = '') {
-        const message = $('#directory-status');
-        message.dataset.state = status;
-        message.textContent = text;
-        $('#directory-results').setAttribute('aria-busy', String(status === 'loading'));
-        $('#directory-retry').hidden = status !== 'error';
+      function closeMemberDetailDrawer() {
+        state.members.detailController?.abort();
+        state.members.detailController = null;
+        state.members.detailId = null;
+        state.members.detail = null;
+        state.members.detailLoading = false;
+        state.members.detailError = null;
+        const drawer = $('#member-detail-drawer');
+        if (drawer && !drawer.hidden) {
+          drawer.hidden = true;
+          if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden) {
+            document.body.classList.remove('modal-open');
+          }
+          state.lastFocused?.focus?.();
+        }
+        const body = $('#md-body');
+        if (body) body.replaceChildren();
+        const badges = $('#md-badges');
+        if (badges) badges.replaceChildren();
+        const title = $('#md-title');
+        if (title) title.textContent = 'ข้อมูลสมาชิก';
+        const sub = $('#md-subtitle');
+        if (sub) sub.textContent = '';
+        const saveBtn = $('#btn-member-profile-save');
+        if (saveBtn) saveBtn.hidden = true;
       }
 
-      function clearDirectory({ clearQuery = true } = {}) {
-        clearDirectoryBalance();
-        state.directoryRequest?.abort();
-        state.directoryRequest = null;
-        state.directoryNextOffset = null;
-        if (clearQuery) $('#directory-search').value = '';
-        const sync = $('#directory-sync');
-        sync.hidden = true;
-        sync.textContent = '';
-        delete sync.dataset.freshness;
-        const cards = $('#directory-cards');
-        cards.hidden = true;
-        cards.replaceChildren();
-        $('#directory-pages').hidden = true;
-        directoryStatus('idle');
+      function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
+        window.clearTimeout(memberSearchTimer);
+        state.members.hubController?.abort();
+        state.members.hubController = null;
+        state.members.requestSeq++;
+        state.members.detailSeq++;
+        closeMemberDetailDrawer();
+        if (clearQuery) {
+          state.members.query = '';
+          const inp = $('#member-search');
+          if (inp) inp.value = '';
+        }
+        state.members.items = [];
+        state.members.followupItems = [];
+        state.members.preorders = [];
+        state.members.inquiries = [];
+        state.members.total = 0;
+        state.members.allTotal = 0;
+        state.members.nextOffset = null;
+        state.members.loaded = false;
+        state.members.loading = false;
+        if (!keepError) state.members.error = null;
+        const container = $('#members-list-container');
+        if (container) container.replaceChildren();
+        const pag = $('#members-pagination');
+        if (pag) pag.hidden = true;
+        const sync = $('#members-sync-note');
+        if (sync) { sync.hidden = true; sync.textContent = ''; }
       }
 
-      const balanceDayFormat = new Intl.DateTimeFormat('th-TH', { timeZone: 'UTC', dateStyle: 'medium' });
-
-      function clearDirectoryBalance() {
-        state.directoryBalance?.controller.abort();
-        if (state.directoryBalance) state.directoryBalance.output.textContent = '';
-        state.directoryBalance = null;
-      }
-
-      async function loadDirectoryBalance(memberCode, output) {
-        clearDirectoryBalance();
-        let token;
-        try { token = dashboardToken(); } catch (_) {}
+      async function membersHubPost(url, endpointKey, payload = {}, { controller = null } = {}) {
+        const generation = state.accessGeneration;
+        if (state.demo) {
+          await new Promise(r => window.setTimeout(r, 90));
+          if (generation !== state.accessGeneration || controller?.signal?.aborted) {
+            throw Object.assign(new Error('aborted'), { aborted: true });
+          }
+          return demoStore.handleHub(endpointKey, payload, state.user);
+        }
+        let token = '';
+        try { token = dashboardToken(); } catch (_) { token = ''; }
         if (!state.user?.id || !token) {
           handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
-          return;
+          throw Object.assign(new Error('unauthorized'), { status: 401 });
         }
-        const controller = new AbortController();
-        const selected = { controller, output };
-        state.directoryBalance = selected;
-        const isCurrent = () => state.directoryBalance === selected;
-        const hasSameToken = () => {
-          try { return dashboardToken() === token; } catch (_) { return false; }
+        const activeController = controller || new AbortController();
+        const timeout = window.setTimeout(() => activeController.abort(), 20000);
+        const hasSameSession = () => {
+          try {
+            return generation === state.accessGeneration && dashboardToken() === token && Boolean(state.user?.id);
+          } catch (_) {
+            return false;
+          }
         };
-        const timeout = window.setTimeout(() => controller.abort(), 15000);
-        output.textContent = 'กำลังตรวจแต้มคงเหลือ…';
         try {
-          const response = await fetch(CASEBOT_STAFF_BALANCE_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-            body: JSON.stringify({ memberCode }),
-            cache: 'no-store',
-            signal: controller.signal
-          });
-          const data = await response.json().catch(() => null);
-          if (!isCurrent()) return;
-          if (!hasSameToken()) { clearDirectoryBalance(); return; }
-          if (response.status === 401) {
-            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
-            return;
-          }
-          if (response.status === 403) {
-            clearDirectory();
-            directoryStatus('denied', 'บัญชีนี้ไม่มีสิทธิ์ดูแต้มสมาชิก');
-            return;
-          }
-          if (!response.ok) throw new Error('balance_request_failed');
-          if (data?.status === 'unknown' && data.balance === null) {
-            output.textContent = 'ยังยืนยันแต้มคงเหลือไม่ได้';
-            return;
-          }
-          const balance = data?.balance;
-          const day = new Date(balance?.sourceDay + 'T00:00:00Z');
-          if (!Number.isFinite(balance?.points) || balance.points < 0 ||
-              typeof balance.stale !== 'boolean' || data.status !== (balance.stale ? 'stale' : 'available') ||
-              !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== balance.sourceDay) {
-            throw new Error('invalid_balance_response');
-          }
-          const fetched = balance.fetchedAt === null ? null : new Date(balance.fetchedAt);
-          if (fetched && !Number.isFinite(fetched.getTime())) throw new Error('invalid_balance_timestamp');
-          const source = fetched
-            ? directoryDateFormat.format(fetched) + ' น. (เวลาไทย)'
-            : 'ข้อมูลวันที่ ' + balanceDayFormat.format(day);
-          const points = balance.points.toLocaleString('th-TH', { maximumFractionDigits: 20 });
-          output.textContent = 'แต้มคงเหลือ ' + points + ' แต้ม · ' + source + (balance.stale ? ' · ข้อมูลล่าช้า' : '');
-        } catch (_) {
-          if (!isCurrent()) return;
-          if (!hasSameToken()) { clearDirectoryBalance(); return; }
-          output.textContent = 'โหลดแต้มคงเหลือไม่สำเร็จ กรุณาลองอีกครั้ง';
-        } finally {
-          window.clearTimeout(timeout);
-        }
-      }
-
-      function renderDirectory(data, offset) {
-        if (!Array.isArray(data?.items)) throw new Error('invalid_directory_response');
-        const syncTime = typeof data.lastSyncedAt === 'string' ? Date.parse(data.lastSyncedAt) : NaN;
-        const sync = $('#directory-sync');
-        if (!['fresh', 'stale'].includes(data.freshness) || !Number.isFinite(syncTime)) {
-          sync.dataset.freshness = 'unknown';
-          sync.textContent = 'ไม่ทราบเวลาอัปเดตจากต้นทาง';
-        } else {
-          const time = directoryDateFormat.format(syncTime);
-          const stale = data.freshness === 'stale';
-          sync.dataset.freshness = stale ? 'stale' : 'fresh';
-          sync.textContent = `${stale ? 'ข้อมูลเก่า · ' : ''}ซิงก์ล่าสุด ${time} น. (เวลาไทย)`;
-        }
-        sync.hidden = false;
-
-        const cards = $('#directory-cards');
-        const results = data.items.map(row => {
-          if (typeof row?.displayName !== 'string' || !row.displayName.trim()
-            || typeof row.memberCode !== 'string' || !row.memberCode.trim()) {
-            throw new Error('invalid_directory_row');
-          }
-          const card = document.createElement('li');
-          const name = document.createElement('h2');
-          name.textContent = row.displayName;
-          card.append(name);
-          if (typeof row.storeName === 'string' && row.storeName.trim()) {
-            const store = document.createElement('p');
-            store.textContent = row.storeName;
-            card.append(store);
-          }
-          const code = document.createElement('p');
-          code.textContent = 'รหัสสมาชิก ';
-          const codeValue = document.createElement('bdi');
-          codeValue.className = 'directory-code';
-          codeValue.textContent = row.memberCode;
-          code.append(codeValue);
-          card.append(code);
-          const balanceButton = document.createElement('button');
-          balanceButton.type = 'button';
-          balanceButton.className = 'btn btn-secondary';
-          balanceButton.textContent = 'ดูแต้มคงเหลือ';
-          balanceButton.setAttribute('aria-label', 'ดูแต้มคงเหลือ ' + row.displayName + ' รหัส ' + row.memberCode);
-          const balanceOutput = document.createElement('p');
-          balanceOutput.setAttribute('role', 'status');
-          balanceButton.addEventListener('click', () => void loadDirectoryBalance(row.memberCode, balanceOutput));
-          card.append(balanceButton, balanceOutput);
-          return card;
-        });
-        cards.replaceChildren(...results);
-        cards.hidden = results.length === 0;
-        state.directoryNextOffset = Number.isSafeInteger(data.nextOffset) && data.nextOffset > offset ? data.nextOffset : null;
-        $('#directory-previous').hidden = offset === 0;
-        $('#directory-next').hidden = state.directoryNextOffset === null;
-        $('#directory-pages').hidden = offset === 0 && state.directoryNextOffset === null;
-        const count = results.length;
-        if (!count) {
-          directoryStatus('empty', 'ไม่พบลูกค้าที่ตรงกับคำค้น ลองใช้ชื่อ ชื่อร้าน หรือรหัสสมาชิก');
-        } else if (offset || state.directoryNextOffset !== null) {
-          directoryStatus('ready', `แสดงรายการ ${(offset + 1).toLocaleString('th-TH')}–${(offset + count).toLocaleString('th-TH')}`);
-        } else {
-          directoryStatus('ready', `พบ ${count.toLocaleString('th-TH')} ราย`);
-        }
-      }
-
-      async function searchDirectory(offset = 0) {
-        const input = $('#directory-search');
-        const query = input.value.trim();
-        if (state.activeTab !== 'directory') return;
-        clearDirectory({ clearQuery: false });
-        if (!query) {
-          directoryStatus('idle', 'พิมพ์ชื่อ ชื่อร้าน หรือรหัสสมาชิกเพื่อค้นหา');
-          input.focus();
-          return;
-        }
-        let token;
-        try { token = dashboardToken(); } catch (_) {}
-        if (!state.user?.id || !token) {
-          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
-          return;
-        }
-        const controller = new AbortController();
-        state.directoryRequest = controller;
-        state.directoryOffset = offset;
-        const isCurrent = () => state.directoryRequest === controller;
-        const hasSameToken = () => {
-          try { return dashboardToken() === token; } catch (_) { return false; }
-        };
-        const timeout = window.setTimeout(() => controller.abort(), 15000);
-        directoryStatus('loading', 'กำลังค้นหารายชื่อลูกค้า…');
-        try {
-          if (state.demo) {
-            directoryStatus('error', 'ต้องเข้าสู่ระบบ Main เพื่อค้นหารายชื่อลูกค้า');
-            return;
-          }
-          const response = await fetch(CASEBOT_DIRECTORY_URL, {
+          const response = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ query, offset, limit: DIRECTORY_PAGE_SIZE }),
+            body: JSON.stringify(payload),
             cache: 'no-store',
-            signal: controller.signal
+            signal: activeController.signal
           });
           const data = await response.json().catch(() => null);
-          if (!isCurrent()) return;
-          if (!hasSameToken()) { clearDirectory(); return; }
-          if (response.status === 401) {
-            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
-          } else if (response.status === 403) {
-            clearDirectory();
-            directoryStatus('denied', 'บัญชีนี้ไม่มีสิทธิ์ค้นรายชื่อลูกค้า');
-          } else if (response.ok) {
-            renderDirectory(data, offset);
-          } else {
-            throw new Error('directory_request_failed');
+          if (!hasSameSession()) {
+            throw Object.assign(new Error('session_changed'), { aborted: true });
           }
-        } catch (_) {
-          if (!isCurrent()) return;
-          clearDirectory({ clearQuery: !hasSameToken() });
-          directoryStatus('error', 'โหลดรายชื่อลูกค้าไม่สำเร็จ กรุณาลองอีกครั้ง');
+          if (response.status === 401) {
+            clearMembersHub({ clearQuery: true });
+            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
+            throw Object.assign(new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่'), { status: 401 });
+          }
+          if (response.status === 403) {
+            clearMembersHub({ clearQuery: false, keepError: true });
+            const msg = data?.message || 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงข้อมูลส่วนนี้';
+            throw Object.assign(new Error(msg), { status: 403, code: data?.error || 'forbidden' });
+          }
+          if (!response.ok) {
+            throw Object.assign(new Error(data?.message || data?.error || 'โหลดข้อมูลไม่สำเร็จ'), { status: response.status });
+          }
+          return data || {};
         } finally {
           window.clearTimeout(timeout);
-          if (isCurrent()) state.directoryRequest = null;
         }
       }
 
@@ -3800,15 +4353,41 @@
       function clearDashboardAccess() {
         state.accessGeneration++;
         state.dashboard = null;
-        clearDirectory();
-        window.clearTimeout(memberSearchTimer);
-        $('#member-search').value = '';
-        $('#members-list-container').replaceChildren();
-        $('#member-modal-body').replaceChildren();
-        $('#member-modal-title').textContent = 'ข้อมูลสมาชิก';
-        $('#member-modal-sub').textContent = '';
+        clearMembersHub({ clearQuery: true });
         $('#drawer-body').replaceChildren();
-        state.members = { view: 'members', query: '', items: [], total: 0, preorders: [], loading: false, loaded: false, error: null, detail: null, detailLoading: false };
+        state.members = {
+          view: 'all',
+          query: '',
+          statusTag: 'all',
+          customerTag: 'all',
+          preorderStatus: 'open',
+          inquiryStatus: 'all',
+          offset: 0,
+          limit: 20,
+          nextOffset: null,
+          allTotal: 0,
+          total: 0,
+          items: [],
+          followupItems: [],
+          availableTags: [],
+          preorders: [],
+          inquiries: [],
+          lastSyncedAt: null,
+          freshness: 'unknown',
+          loading: false,
+          loaded: false,
+          error: null,
+          detailId: null,
+          detailTab: 'overview',
+          productFilter: 'all',
+          detail: null,
+          detailLoading: false,
+          detailError: null,
+          hubController: null,
+          detailController: null,
+          requestSeq: state.members.requestSeq + 1,
+          detailSeq: state.members.detailSeq + 1
+        };
         closeAllModalsAndDrawer();
       }
 
@@ -3829,12 +4408,14 @@
           refreshed: (newToken, newUser) => {
             if (!isDashboardStaff(newUser)) { denyDashboardAccess(); return; }
             if (dashboardAccessKey(newUser) !== dashboardAccessKey(state.user)) clearDashboardAccess();
-            else if (newToken !== state.token && (state.directoryRequest || state.directoryBalance)) clearDirectory();
+            else if (newToken !== state.token && (state.members.hubController || state.members.detailController)) {
+              clearMembersHub({ clearQuery: false });
+            }
             state.token = newToken;
             state.user = newUser;
             renderUserChip();
             syncTabVisibility();
-            if (hasAdminRole(newUser) && state.activeTab !== 'directory') void loadDashboard();
+            if (hasAdminRole(newUser) && state.activeTab !== 'members') void loadDashboard();
           }
         });
       }
@@ -3843,16 +4424,29 @@
         $('#auth-screen').hidden = true;
         $('#app-shell').hidden = false;
         renderUserChip();
+        const urlTab = new URLSearchParams(window.location.search).get('tab');
+        if (urlTab === 'members' || urlTab === 'directory') state.activeTab = 'members';
         syncTabVisibility();
+        if (state.activeTab === 'members' && !state.members.loaded && !state.members.loading) {
+          void loadMembersTab();
+        }
         if (hasAdminRole(state.user)) await loadDashboard();
       }
 
       async function bootstrapAuth() {
         AppVersionGuard.start();
         if (isLocalDemo()) {
+          const p = new URLSearchParams(window.location.search);
+          const roleParam = (p.get('role') || '').trim().toLowerCase();
           state.demo = true;
           state.token = 'demo-token';
-          state.user = { id: 'DEMO01', name: 'ผู้จัดการทดสอบ (Demo)', roles: ['ADMIN', 'MANAGER', 'AKRA'] };
+          if (roleParam === 'staff') {
+            state.user = { id: 'STAFF01', name: 'พนักงานหน้าร้าน (Fixture)', roles: ['STAFF'] };
+          } else if (roleParam === 'manager') {
+            state.user = { id: 'MGR01', name: 'หัวหน้าทีม (Fixture)', roles: ['MANAGER'] };
+          } else {
+            state.user = { id: 'DEMO01', name: 'ผู้จัดการทดสอบ (Demo)', roles: ['ADMIN', 'MANAGER', 'AKRA'] };
+          }
           await enterDashboard();
           return;
         }
@@ -4046,24 +4640,29 @@
       }
 
       function syncTabVisibility() {
+        const isStaff = isDashboardStaff(state.user);
         const isAdmin = hasAdminRole(state.user);
-        $('#nav-tab-directory').hidden = !state.user?.id;
+        $('#nav-tab-members').hidden = !isStaff;
         $$('.cb-nav-item').forEach(btn => {
-          if (btn.dataset.tab !== 'directory') btn.hidden = !isAdmin;
+          if (btn.dataset.tab !== 'members') btn.hidden = !isAdmin;
         });
         $('.cb-sidebar-tip').hidden = !isAdmin;
-        if (!isAdmin && state.user?.id && state.activeTab !== 'directory') {
-          switchTab('directory', $('#app-shell').contains(document.activeElement));
+        if (!isAdmin && isStaff && state.activeTab !== 'members') {
+          switchTab('members', $('#app-shell').contains(document.activeElement));
+        } else if (state.activeTab === 'members') {
+          switchTab('members', false);
         }
         syncDashboardHeader();
         const aiBtn = $('#btn-ai-verify');
         const aiNote = $('#ai-admin-note');
         if (aiBtn) aiBtn.hidden = !isAdmin;
         if (aiNote) aiNote.textContent = isAdmin ? '' : 'เฉพาะ ADMIN / SUPERVISOR / MANAGER สามารถสั่งทดสอบ AI ได้';
+        const preBtn = $('#btn-preorder-create');
+        if (preBtn) preBtn.hidden = !isAdmin;
       }
 
       function syncDashboardHeader() {
-        const showLegacy = state.activeTab !== 'directory' && hasAdminRole(state.user);
+        const showLegacy = state.activeTab !== 'members' && hasAdminRole(state.user);
         $('#dashboard-case-actions').hidden = !showLegacy;
         $('#sync-status-pill').hidden = !showLegacy;
         if (!showLegacy) $('#global-error').hidden = true;
@@ -4071,16 +4670,15 @@
 
       function switchTab(tab, moveFocus = false) {
         if (!state.user?.id) return;
-        if (!hasAdminRole(state.user)) tab = 'directory';
-        if (state.activeTab === 'directory' && tab !== 'directory') clearDirectory();
+        if (tab === 'directory') tab = 'members';
+        if (!hasAdminRole(state.user)) tab = 'members';
         state.activeTab = tab;
         const titles = {
           cases: 'ภาพรวมและเคสทั้งหมด',
-          directory: 'ค้นรายชื่อลูกค้า',
           sops: 'คลัง SOP มาตรฐานการทำงาน',
           line: 'คำสั่ง LINE & การเชื่อมต่อ',
           aliases: 'คำย่อสินค้าสำหรับค้นหาใน DATA',
-          members: 'สมาชิก DATA & รายการฝากสั่ง',
+          members: 'สมาชิกและศูนย์ลูกค้า',
           review: 'คำถามที่บอตยังตอบไม่ได้ & บันทึกคำถาม'
         };
         $('#topbar-title').textContent = titles[tab] || titles.cases;
@@ -4096,14 +4694,14 @@
         syncDashboardHeader();
         const sidebarWasOpen = $('#cb-sidebar').classList.contains('is-open');
         closeMobileSidebar();
-        if (moveFocus && tab === 'directory') $('#directory-search').focus();
+        if (moveFocus && tab === 'members') $('#member-search')?.focus();
         else if (moveFocus && sidebarWasOpen) $('#main-workspace').focus();
-        if (tab === 'cases' && !state.dashboard && !state.loading) void loadDashboard();
-        if (tab === 'sops' && !state.sops.loaded && !state.sops.loading) void loadSops();
+        if (tab === 'cases' && hasAdminRole(state.user) && !state.dashboard && !state.loading) void loadDashboard();
+        if (tab === 'sops' && hasAdminRole(state.user) && !state.sops.loaded && !state.sops.loading) void loadSops();
         if (tab === 'aliases' && hasAdminRole(state.user)) {
           if (!state.aliases.loaded && !state.aliases.loading) void loadAliases();
         }
-        if (tab === 'members' && hasAdminRole(state.user)) {
+        if (tab === 'members' && isDashboardStaff(state.user)) {
           if (!state.members.loaded && !state.members.loading) void loadMembersTab();
         }
         if (tab === 'review' && hasAdminRole(state.user)) {
@@ -4885,6 +5483,8 @@
       function closeAllModalsAndDrawer() {
         $$('.modal-backdrop').forEach(m => { m.hidden = true; });
         $('#detail-drawer').hidden = true;
+        const mDrawer = $('#member-detail-drawer');
+        if (mDrawer) mDrawer.hidden = true;
         document.body.classList.remove('modal-open');
       }
 
@@ -6096,28 +6696,245 @@
         });
       }
 
-      // ===== Members & Pre-orders Tab =====
-      async function loadMembersTab() {
-        if (!hasAdminRole(state.user)) return;
+      // ===== Unified Members Hub =====
+      const MH_SVG = {
+        check: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>',
+        clock: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>',
+        alert: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        pause: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 15V9M14 15V9"/></svg>',
+        spark: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M3 12h4M17 12h4"/></svg>',
+        box: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+        search: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+        trendDown: '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>'
+      };
+
+      function mhStatusMeta(statusCode) {
+        return ({
+          active: { cls: 'active', label: 'ซื้อปกติ', svg: MH_SVG.check },
+          warning: { cls: 'warning', label: 'เริ่มหาย', svg: MH_SVG.clock },
+          overdue: { cls: 'overdue', label: 'หายผิดปกติ', svg: MH_SVG.alert },
+          lapsed_1m: { cls: 'lapsed', label: 'ไม่ซื้อนาน', svg: MH_SVG.pause },
+          lapsed_2m: { cls: 'lapsed', label: 'ไม่ซื้อนาน 2 ด.+', svg: MH_SVG.pause },
+          new_or_sparse: { cls: 'sparse', label: 'ซื้อใหม่/ห่าง', svg: MH_SVG.spark }
+        })[statusCode] || { cls: 'sparse', label: 'ติดตามทั่วไป', svg: MH_SVG.spark };
+      }
+
+      function mhTrendMeta(trendTag) {
+        return ({
+          regular: { cls: 'active', label: 'ซื้อประจำ', svg: MH_SVG.check },
+          dropped: { cls: 'overdue', label: 'เคยสั่งแต่หยุดสั่ง', svg: MH_SVG.alert },
+          declining: { cls: 'warning', label: 'ยอดลดลง', svg: MH_SVG.trendDown },
+          new: { cls: 'sparse', label: 'สินค้าใหม่', svg: MH_SVG.spark }
+        })[trendTag] || { cls: 'lapsed', label: 'ทั่วไป', svg: MH_SVG.box };
+      }
+
+      function mhPreorderMeta(status) {
+        return ({
+          open: { cls: 'preorder', label: 'ค้างรับ', svg: MH_SVG.clock },
+          picked_up: { cls: 'active', label: 'รับของแล้ว', svg: MH_SVG.check },
+          cancelled: { cls: 'overdue', label: 'ยกเลิก', svg: MH_SVG.alert }
+        })[status] || { cls: 'lapsed', label: status || '—', svg: MH_SVG.box };
+      }
+
+      function mhInquiryMeta(status) {
+        return ({
+          open: { cls: 'warning', label: 'รอหาของ', svg: MH_SVG.search },
+          sourced: { cls: 'active', label: 'หาได้แล้ว', svg: MH_SVG.check },
+          converted_to_preorder: { cls: 'preorder', label: 'เปลี่ยนเป็นฝากสั่ง', svg: MH_SVG.clock },
+          closed: { cls: 'lapsed', label: 'ปิดรายการ', svg: MH_SVG.pause }
+        })[status] || { cls: 'lapsed', label: status || '—', svg: MH_SVG.box };
+      }
+
+      function mhRenderPill(meta, extraText = '') {
+        return `<span class="mh-status-pill ${meta.cls}">${meta.svg}<span>${escapeHtml(extraText || meta.label)}</span></span>`;
+      }
+
+      function mhFormatPoints(val) {
+        if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
+        return `${Number(val).toLocaleString('th-TH', { maximumFractionDigits: 2 })} แต้ม`;
+      }
+
+      function mhFormatBahtFromSatang(satang) {
+        if (satang === null || satang === undefined || !Number.isFinite(Number(satang))) return '—';
+        return `${(Number(satang) / 100).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท`;
+      }
+
+      function mhMemberDisplayName(m) {
+        return m?.displayName || m?.name || m?.memberLabel || 'สมาชิก';
+      }
+
+      function mhMemberCode(m) {
+        return m?.memberCode || m?.code || '—';
+      }
+
+      function mhMemberId(m) {
+        return m?.memberId || m?.id || '';
+      }
+
+      function renderMembersToolbar() {
+        const view = state.members.view;
+        const chipsHost = $('#mh-filter-chips');
+        const tagSel = $('#member-tag-filter');
+        const searchInp = $('#member-search');
+        const clearBtn = $('#member-search-clear');
+        if (clearBtn) clearBtn.hidden = !state.members.query;
+
+        if (view === 'all') {
+          if (searchInp) searchInp.placeholder = 'ค้นหาชื่อสมาชิก ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก...';
+          if (tagSel) {
+            tagSel.hidden = false;
+            const tags = [...new Set(['Baker', 'Re-seller', ...(state.members.availableTags || [])])];
+            const prev = state.members.customerTag || 'all';
+            tagSel.innerHTML = '<option value="all">ทุกกลุ่มลูกค้า</option>' +
+              tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+            tagSel.value = tags.includes(prev) ? prev : 'all';
+          }
+          if (chipsHost) {
+            const counts = state.members.counts || {};
+            const defs = [
+              { id: 'all', label: 'ทั้งหมด', count: counts.all },
+              { id: 'active', label: 'ซื้อปกติ', count: counts.active },
+              { id: 'warning', label: 'เริ่มหาย', count: counts.warning },
+              { id: 'overdue', label: 'หายผิดปกติ', count: counts.overdue, danger: true },
+              { id: 'lapsed', label: 'ไม่ซื้อนาน', count: (counts.lapsed_1m ?? 0) + (counts.lapsed_2m ?? 0) || undefined },
+              { id: 'has_preorder', label: 'มีฝากสั่ง', count: counts.withPreorder },
+              { id: 'has_inquiry', label: 'เคยถามหา', count: counts.withInquiry }
+            ];
+            chipsHost.hidden = false;
+            chipsHost.innerHTML = defs.map(d => `
+              <button class="mh-chip ${d.danger ? 'mh-chip-danger' : ''}" type="button" data-mh-status-chip="${d.id}" aria-pressed="${String(state.members.statusTag === d.id)}">
+                <span>${d.label}</span>
+                ${Number.isFinite(d.count) ? `<span class="tabular" style="opacity:.85">(${d.count})</span>` : ''}
+              </button>
+            `).join('');
+          }
+        } else if (view === 'preorders') {
+          if (searchInp) searchInp.placeholder = 'ค้นหารหัสฝากสั่ง ชื่อลูกค้า ชื่อสินค้า หรือรหัส SKU...';
+          if (tagSel) tagSel.hidden = true;
+          if (chipsHost) {
+            const defs = [
+              { id: 'open', label: 'ค้างรับ' },
+              { id: 'closed', label: 'รับของแล้ว / ยกเลิก' },
+              { id: 'all', label: 'ทั้งหมด' }
+            ];
+            chipsHost.hidden = false;
+            chipsHost.innerHTML = defs.map(d => `
+              <button class="mh-chip" type="button" data-mh-preorder-chip="${d.id}" aria-pressed="${String(state.members.preorderStatus === d.id)}">${d.label}</button>
+            `).join('');
+          }
+        } else if (view === 'inquiries') {
+          if (searchInp) searchInp.placeholder = 'ค้นหาสินค้าที่ถามหา สเปค ชื่อลูกค้า หรือหมายเหตุ...';
+          if (tagSel) tagSel.hidden = true;
+          if (chipsHost) {
+            const defs = [
+              { id: 'all', label: 'ทั้งหมด' },
+              { id: 'open', label: 'รอหาของ' },
+              { id: 'sourced', label: 'หาได้แล้ว' },
+              { id: 'converted_to_preorder', label: 'เปลี่ยนเป็นฝากสั่ง' },
+              { id: 'closed', label: 'ปิดรายการ' }
+            ];
+            chipsHost.hidden = false;
+            chipsHost.innerHTML = defs.map(d => `
+              <button class="mh-chip" type="button" data-mh-inquiry-chip="${d.id}" aria-pressed="${String(state.members.inquiryStatus === d.id)}">${d.label}</button>
+            `).join('');
+          }
+        } else if (view === 'followup') {
+          if (searchInp) searchInp.placeholder = 'กรองรายชื่อลูกค้าที่ต้องติดตาม...';
+          if (tagSel) tagSel.hidden = true;
+          if (chipsHost) {
+            chipsHost.hidden = true;
+            chipsHost.replaceChildren();
+          }
+        }
+      }
+
+      async function loadMembersTab({ resetOffset = false } = {}) {
+        if (!isDashboardStaff(state.user)) return;
+        if (resetOffset) state.members.offset = 0;
         const generation = state.accessGeneration;
+        const reqSeq = ++state.members.requestSeq;
+        state.members.hubController?.abort();
+        const controller = new AbortController();
+        state.members.hubController = controller;
         state.members.loading = true;
+        state.members.loadedView = null;
         state.members.error = null;
+        renderMembersToolbar();
         renderMembersList();
+
         try {
-          const [memRes, poRes] = await Promise.all([
-            adminPost('member_search', { query: state.members.query || '' }),
-            adminPost('member_preorder_list', { status: state.members.view === 'all_preorders' ? 'all' : 'open' })
-          ]);
-          if (generation !== state.accessGeneration) return;
-          state.members.items = Array.isArray(memRes?.items) ? memRes.items : [];
-          state.members.total = Number(memRes?.total ?? state.members.items.length);
-          state.members.preorders = Array.isArray(poRes?.items) ? poRes.items : [];
+          const view = state.members.view;
+          if (view === 'inquiries') {
+            const res = await membersHubPost(CASEBOT_MEMBER_INQUIRIES_URL, 'member-inquiries', {
+              action: 'list',
+              status: state.members.inquiryStatus || 'all',
+              query: (state.members.query || '').trim() || undefined,
+              limit: MEMBERS_PAGE_SIZE,
+              offset: state.members.offset
+            }, { controller });
+            if (generation !== state.accessGeneration || reqSeq !== state.members.requestSeq) return;
+            state.members.inquiries = Array.isArray(res?.items) ? res.items : [];
+            state.members.total = Number(res?.total ?? state.members.inquiries.length);
+            state.members.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
+          } else {
+            const hubView = view === 'preorders' ? 'preorders' : view === 'followup' ? 'followup' : 'members';
+            const st = state.members.statusTag || 'all';
+            const payload = hubView === 'preorders'
+              ? {
+                  view: 'preorders',
+                  query: (state.members.query || '').trim(),
+                  preorderStatus: state.members.preorderStatus || 'open',
+                  limit: MEMBERS_PAGE_SIZE,
+                  offset: state.members.offset
+                }
+              : hubView === 'followup'
+              ? {
+                  view: 'followup',
+                  query: (state.members.query || '').trim(),
+                  limit: MEMBERS_PAGE_SIZE,
+                  offset: state.members.offset
+                }
+              : {
+                  view: 'members',
+                  query: (state.members.query || '').trim(),
+                  statusTag: st === 'has_preorder' || st === 'has_inquiry' ? 'all' : (st === 'lapsed' ? 'lapsed_1m' : st),
+                  customerTag: state.members.customerTag && state.members.customerTag !== 'all' ? state.members.customerTag : '',
+                  hasPreorder: st === 'has_preorder' ? true : null,
+                  hasInquiry: st === 'has_inquiry' ? true : null,
+                  limit: MEMBERS_PAGE_SIZE,
+                  offset: state.members.offset
+                };
+            const res = await membersHubPost(CASEBOT_MEMBERS_HUB_URL, 'members-hub', payload, { controller });
+            if (generation !== state.accessGeneration || reqSeq !== state.members.requestSeq) return;
+            if (hubView === 'preorders') {
+              state.members.preorders = Array.isArray(res?.items) ? res.items : [];
+            } else if (hubView === 'followup') {
+              state.members.followupItems = Array.isArray(res?.items) ? res.items : [];
+              if (res?.counts) state.members.counts = res.counts;
+              if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
+            } else {
+              state.members.items = Array.isArray(res?.items) ? res.items : [];
+              if (res?.counts) state.members.counts = res.counts;
+              if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
+              if (Number.isFinite(res?.counts?.all)) state.members.allTotal = res.counts.all;
+              else state.members.allTotal = Number(res?.total ?? state.members.items.length);
+            }
+            state.members.total = Number(res?.total ?? 0);
+            state.members.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
+            state.members.lastSyncedAt = res?.lastSyncedAt || null;
+            state.members.freshness = res?.freshness || 'unknown';
+          }
           state.members.loaded = true;
+          state.members.loadedView = state.members.view;
         } catch (err) {
-          if (generation === state.accessGeneration) state.members.error = err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ (โปรดตรวจสอบว่าติดตั้ง casebot_member_memory SQL แล้ว)';
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation === state.accessGeneration && reqSeq === state.members.requestSeq) {
+            state.members.error = err?.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ';
+          }
         } finally {
-          if (generation === state.accessGeneration) {
+          if (generation === state.accessGeneration && reqSeq === state.members.requestSeq) {
             state.members.loading = false;
+            renderMembersToolbar();
             renderMembersList();
           }
         }
@@ -6126,178 +6943,671 @@
       function renderMembersList() {
         const container = $('#members-list-container');
         if (!container) return;
-        $$('[data-member-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.memberView === state.members.view)));
-        const clearBtn = $('#member-search-clear');
-        if (clearBtn) clearBtn.hidden = !state.members.query;
 
-        const openPreCount = (state.members.preorders || []).filter(p => p.status === 'open').length;
+        $$('[data-member-view]').forEach(b => {
+          b.setAttribute('aria-selected', String(b.dataset.memberView === state.members.view));
+        });
+
+        const counts = state.members.counts || {};
+        if ($('#mh-tab-badge-all')) $('#mh-tab-badge-all').textContent = String(counts.all ?? state.members.allTotal ?? state.members.items.length ?? 0);
+        if ($('#mh-tab-badge-preorders')) $('#mh-tab-badge-preorders').textContent = String(counts.withPreorder ?? (state.members.preorders || []).filter(p => p.status === 'open').length);
+        if ($('#mh-tab-badge-inquiries')) $('#mh-tab-badge-inquiries').textContent = String(counts.withInquiry ?? (state.members.inquiries || []).filter(i => i.status === 'open' || i.status === 'sourced').length);
+        if ($('#mh-tab-badge-followup')) $('#mh-tab-badge-followup').textContent = String(counts.followup ?? (state.members.followupItems || []).length);
+
         const navBadge = $('#nav-badge-members');
-        if (navBadge) navBadge.textContent = state.members.loaded ? (openPreCount > 0 ? String(openPreCount) : String(state.members.total || 0)) : '—';
+        if (navBadge) {
+          const urgent = Number(counts.followup ?? 0);
+          navBadge.textContent = state.members.loaded ? String(urgent > 0 ? urgent : (counts.all ?? state.members.items.length ?? 0)) : '—';
+        }
 
-        if (state.members.loading && !state.members.loaded) {
-          container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดข้อมูลสมาชิกและฝากสั่ง...</p></div>`;
+        const syncNote = $('#members-sync-note');
+        if (syncNote) {
+          if (state.members.lastSyncedAt) {
+            const parsed = Date.parse(state.members.lastSyncedAt);
+            const stale = state.members.freshness === 'stale';
+            syncNote.dataset.freshness = stale ? 'stale' : 'fresh';
+            syncNote.textContent = Number.isFinite(parsed)
+              ? `${stale ? 'ข้อมูลเก่า · ' : ''}ซิงก์ ${bkkDateTimeFormat.format(parsed)} น.`
+              : '';
+            syncNote.hidden = !syncNote.textContent;
+          } else {
+            syncNote.hidden = true;
+          }
+        }
+
+        const pag = $('#members-pagination');
+        if (pag) pag.hidden = true;
+
+        if (state.members.loading && state.members.loadedView !== state.members.view) {
+          container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดข้อมูลสมาชิก...</p></div>`;
           return;
         }
         if (state.members.error) {
-          container.innerHTML = `<div class="empty-state"><div class="form-error-box">${escapeHtml(state.members.error)}</div><button class="btn btn-secondary btn-sm" type="button" data-action="retry-members">ลองอีกครั้ง</button></div>`;
+          container.innerHTML = `<div class="empty-state"><div class="form-error-box">${escapeHtml(state.members.error)}</div><button class="btn btn-secondary mh-btn-touch" type="button" data-action="retry-members">ลองอีกครั้ง</button></div>`;
           return;
         }
 
-        const q = (state.members.query || '').trim().toLowerCase();
-        if (state.members.view === 'preorders' || state.members.view === 'all_preorders') {
-          const list = (state.members.preorders || []).filter(p => !q || `${p.code} ${p.memberLabel} ${p.memberName || ''} ${p.memberCode || ''} ${p.memberPhone || ''} ${p.itemName} ${p.sku || ''}`.toLowerCase().includes(q));
-          $('#members-count-badge').textContent = `${list.length.toLocaleString('th-TH')} รายการ`;
+        const view = state.members.view;
+        const canManagePre = hasAdminRole(state.user);
+
+        if (view === 'preorders') {
+          const list = state.members.preorders || [];
+          $('#members-count-badge').textContent = `${Number(state.members.total || list.length).toLocaleString('th-TH')} รายการ`;
           if (!list.length) {
-            container.innerHTML = `<div class="empty-state"><h3>ยังไม่มีรายการฝากสั่งในมุมมองนี้</h3><p>กดปุ่ม "+ บันทึกฝากสั่ง" หรือพิมพ์ใน LINE เช่น @Case-Bot พี่นนท์ฝากสั่ง แป้งขนมครก 5 ลัง</p></div>`;
+            container.innerHTML = `<div class="empty-state"><h3>ยังไม่มีรายการฝากสั่งในมุมมองนี้</h3><p>กดปุ่ม "+ บันทึกฝากสั่ง" หรือเลือกแท็บ "สินค้าที่ลูกค้าถามหา" เพื่อดูคำขอสินค้า</p></div>`;
             return;
           }
-          container.innerHTML = `<div style="display:grid;gap:10px;padding:16px">` + list.map(po => {
+          container.innerHTML = `<div class="mh-list-stack">` + list.map(po => {
             const qty = [po.quantity, po.unit].filter(Boolean).join(' ');
             const isOpen = po.status === 'open';
-            const statusBadge = isOpen ? '<span class="badge badge-open">ค้างรับ</span>'
-              : po.status === 'cancelled' ? '<span class="badge badge-overdue">ยกเลิก</span>'
-              : '<span class="badge badge-closed">รับของแล้ว</span>';
+            const meta = mhPreorderMeta(po.status);
             return `
-              <div class="review-item">
-                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+              <article class="mh-item-card">
+                <div class="mh-item-top">
                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                    <span class="badge badge-internal">${escapeHtml(po.code)}</span>
-                    ${statusBadge}
-                    <strong>${escapeHtml(po.memberName || po.memberLabel)}</strong>
-                    ${po.memberCode ? `<span style="font-size:12px;color:var(--text-muted)">(${escapeHtml(po.memberCode)})</span>` : ''}
-                    ${po.memberPhone ? `<span style="font-size:12px;color:var(--text-secondary)">· ${escapeHtml(po.memberPhone)}</span>` : ''}
+                    <span class="code-pill tabular">${escapeHtml(po.code)}</span>
+                    ${mhRenderPill(meta)}
+                    <strong>${escapeHtml(po.memberName || po.memberLabel || 'สมาชิก')}</strong>
+                    ${po.memberCode ? `<span class="tabular" style="font-size:12.5px;color:var(--text-muted)">(${escapeHtml(po.memberCode)})</span>` : ''}
                   </div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap">
-                    <button class="btn btn-secondary btn-xs" type="button" data-open-member="${escapeHtml(po.memberId)}">ดูลูกค้า</button>
-                    ${isOpen ? `<button class="btn btn-emerald btn-xs" type="button" data-close-preorder="${escapeHtml(po.code)}">รับของแล้ว</button>` : ''}
+                  <div class="mh-item-actions">
+                    <button class="btn btn-secondary mh-btn-touch" type="button" data-open-member="${escapeHtml(po.memberId)}">ดูรายละเอียด</button>
+                    ${isOpen && canManagePre ? `<button class="btn btn-emerald mh-btn-touch" type="button" data-close-preorder="${escapeHtml(po.code)}">รับของแล้ว</button>` : ''}
                   </div>
                 </div>
-                <div style="font-size:13.5px;font-weight:600;color:var(--text)">${escapeHtml(po.itemName)}${qty ? ` · ${escapeHtml(qty)}` : ''}${po.sku ? ` <code style="font-family:var(--font-mono);font-size:12px">[${escapeHtml(po.sku)}]</code>` : ''}</div>
-                <div style="font-size:12px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap">
-                  <span>สั่งเมื่อ: ${escapeHtml(formatDate(po.orderedAt))}</span>
-                  ${isOpen && po.nextRemindAt ? `<span>แจ้งเตือนรอบถัดไป: ${escapeHtml(formatDate(po.nextRemindAt))} น.</span>` : ''}
+                <div style="font-size:14.5px;font-weight:700;color:var(--text)">
+                  ${escapeHtml(po.itemName)}${qty ? ` · <span class="tabular">${escapeHtml(qty)}</span>` : ''}
+                  ${po.sku ? `<span class="code-pill tabular" style="margin-left:6px">${escapeHtml(po.sku)}</span>` : ''}
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap">
+                  <span class="tabular">สั่งเมื่อ: ${escapeHtml(formatDate(po.orderedAt))}</span>
+                  ${isOpen && po.nextRemindAt ? `<span class="tabular">แจ้งเตือนรอบถัดไป: ${escapeHtml(formatDate(po.nextRemindAt))} น.</span>` : ''}
                   ${po.note ? `<span>หมายเหตุ: ${escapeHtml(po.note)}</span>` : ''}
                 </div>
-              </div>
+              </article>
             `;
           }).join('') + `</div>`;
-          return;
+        } else if (view === 'inquiries') {
+          const list = state.members.inquiries || [];
+          $('#members-count-badge').textContent = `${Number(state.members.total || list.length).toLocaleString('th-TH')} รายการ`;
+          if (!list.length) {
+            container.innerHTML = `<div class="empty-state"><h3>ยังไม่มีรายการสินค้าที่ลูกค้าถามหา</h3><p>กดปุ่ม "+ บันทึกสินค้าถามหา" เพื่อบันทึกสินค้าที่ยังไม่มีในร้าน</p></div>`;
+            return;
+          }
+          container.innerHTML = `<div class="mh-list-stack">` + list.map(iq => {
+            const meta = mhInquiryMeta(iq.status);
+            const isActionable = iq.status === 'open' || iq.status === 'sourced';
+            return `
+              <article class="mh-item-card">
+                <div class="mh-item-top">
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    ${mhRenderPill(meta)}
+                    <strong>${escapeHtml(iq.itemName)}</strong>
+                    ${iq.qtyNote ? `<span class="mh-tag-pill tabular">${escapeHtml(iq.qtyNote)}</span>` : ''}
+                  </div>
+                  <div class="mh-item-actions">
+                    <button class="btn btn-secondary mh-btn-touch" type="button" data-open-member="${escapeHtml(iq.memberId)}">ดูรายละเอียดลูกค้า</button>
+                    ${iq.status === 'open' ? `<button class="btn btn-emerald mh-btn-touch" type="button" data-inq-action="sourced" data-inq-id="${escapeHtml(iq.id)}">หาได้แล้ว</button>` : ''}
+                    ${isActionable ? `<button class="btn btn-primary mh-btn-touch" type="button" data-inq-action="convert_to_preorder" data-inq-id="${escapeHtml(iq.id)}">เปลี่ยนเป็นฝากสั่ง</button>` : ''}
+                    ${isActionable ? `<button class="btn btn-ghost mh-btn-touch" type="button" data-inq-action="close" data-inq-id="${escapeHtml(iq.id)}">ปิดรายการ</button>` : ''}
+                  </div>
+                </div>
+                <div style="font-size:13px;color:var(--text-secondary);display:flex;gap:12px;flex-wrap:wrap">
+                  <span>ลูกค้า: <b>${escapeHtml(iq.memberName || iq.memberLabel || '—')}</b>${iq.memberCode ? ` <span class="tabular">(${escapeHtml(iq.memberCode)})</span>` : ''}</span>
+                  ${iq.specNote ? `<span>สเปค: ${escapeHtml(iq.specNote)}</span>` : ''}
+                </div>
+                <div style="font-size:12.5px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap">
+                  <span class="tabular">อัปเดตล่าสุด: ${escapeHtml(formatDate(iq.updatedAt || iq.createdAt))}</span>
+                  ${iq.notes ? `<span>หมายเหตุ: ${escapeHtml(iq.notes)}</span>` : ''}
+                </div>
+              </article>
+            `;
+          }).join('') + `</div>`;
+        } else if (view === 'followup') {
+          const list = state.members.followupItems || [];
+          $('#members-count-badge').textContent = `${Number(state.members.total || list.length).toLocaleString('th-TH')} ราย`;
+          const overdueCount = counts.overdue ?? list.filter(m => m.cadence?.statusCode === 'overdue').length;
+          const warningCount = counts.warning ?? list.filter(m => m.cadence?.statusCode === 'warning').length;
+          const droppedCount = counts.droppedSku ?? list.filter(m => m.hasDroppedSku).length;
+          const stripHtml = `
+            <div class="mh-followup-strip">
+              <div class="mh-summary-tile danger"><span>หายผิดปกติ (เร่งด่วน)</span><strong>${Number(overdueCount).toLocaleString('th-TH')} ราย</strong></div>
+              <div class="mh-summary-tile warn"><span>เริ่มหาย (ควรทักทาย)</span><strong>${Number(warningCount).toLocaleString('th-TH')} ราย</strong></div>
+              <div class="mh-summary-tile"><span>เคยสั่งแต่หยุดสั่งสินค้า</span><strong>${Number(droppedCount).toLocaleString('th-TH')} ราย</strong></div>
+            </div>
+          `;
+          if (!list.length) {
+            container.innerHTML = stripHtml + `<div class="empty-state"><h3>ยังไม่มีลูกค้าที่ต้องติดตามเร่งด่วน</h3><p>ลูกค้าประจำทุกรายยังซื้อตามรอบปกติ</p></div>`;
+            return;
+          }
+          container.innerHTML = stripHtml + `<div class="mh-list-stack">` + list.map(m => {
+            const id = mhMemberId(m);
+            const name = mhMemberDisplayName(m);
+            const code = mhMemberCode(m);
+            const cad = m.cadence || {};
+            const meta = mhStatusMeta(cad.statusCode);
+            const urgentCls = cad.statusCode === 'overdue' ? 'urgent' : cad.statusCode === 'warning' ? 'warning' : '';
+            const droppedPreview = Array.isArray(m.droppedSkusPreview) ? m.droppedSkusPreview : [];
+            const droppedText = droppedPreview.length
+              ? `เคยสั่งแต่หยุดสั่ง: ${droppedPreview.map(p => p.productName).filter(Boolean).join(', ')}`
+              : '';
+            return `
+              <article class="mh-item-card ${urgentCls}">
+                <div class="mh-item-top">
+                  <div style="min-width:0">
+                    <div class="mh-member-head">
+                      <span class="mh-member-name">${escapeHtml(name)}</span>
+                      ${mhRenderPill(meta)}
+                      ${(m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('')}
+                    </div>
+                    <div class="mh-member-meta">
+                      <span class="code-pill tabular">${escapeHtml(code)}</span>
+                      ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                      <span class="tabular">แต้มคงเหลือ: <b>${escapeHtml(mhFormatPoints(m.pointsBalance))}</b></span>
+                    </div>
+                  </div>
+                  <div class="mh-item-actions">
+                    <button class="btn btn-primary mh-btn-touch" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
+                  </div>
+                </div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--text)">${escapeHtml(cad.statusSummary || 'ติดตามจังหวะการซื้อ')}</div>
+                ${droppedText ? `<div style="font-size:12.5px;color:#9f1239;font-weight:600">${escapeHtml(droppedText)}</div>` : ''}
+              </article>
+            `;
+          }).join('') + `</div>`;
+        } else {
+          const members = state.members.items || [];
+          $('#members-count-badge').textContent = `${Number(state.members.total || members.length).toLocaleString('th-TH')} ราย`;
+          if (!members.length) {
+            container.innerHTML = `<div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p></div>`;
+            return;
+          }
+          const tableRows = members.map(m => {
+            const id = mhMemberId(m);
+            const name = mhMemberDisplayName(m);
+            const code = mhMemberCode(m);
+            const cad = m.cadence || {};
+            const meta = mhStatusMeta(cad.statusCode);
+            const tagsHtml = (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
+            const extraFlags = [
+              (m.openPreorderCount || 0) > 0 ? mhRenderPill(mhPreorderMeta('open'), `ฝากสั่ง ${m.openPreorderCount}`) : '',
+              (m.openInquiryCount || 0) > 0 ? mhRenderPill(mhInquiryMeta('open'), `ถามหา ${m.openInquiryCount}`) : ''
+            ].filter(Boolean).join('');
+            return `
+              <tr>
+                <td>
+                  <div class="mh-member-head">
+                    <span class="mh-member-name">${escapeHtml(name)}</span>
+                    ${mhRenderPill(meta)}
+                    ${tagsHtml}
+                    ${extraFlags}
+                  </div>
+                  <div class="mh-member-meta">
+                    <span class="code-pill tabular">${escapeHtml(code)}</span>
+                    ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                    ${Array.isArray(m.aliases) && m.aliases.length ? `<span>ชื่อเรียก: ${escapeHtml(m.aliases.join(', '))}</span>` : ''}
+                  </div>
+                </td>
+                <td>
+                  <div style="font-weight:600;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติบิล')}</div>
+                  <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px">
+                    ${cad.lastPurchaseDate ? `ซื้อล่าสุด ${escapeHtml(formatIncidentDate(cad.lastPurchaseDate))}` : 'ยังไม่มีข้อมูลวันซื้อล่าสุด'}
+                    ${m.hasDroppedSku ? ` · <span style="color:#9f1239;font-weight:700">หยุดสั่ง ${Number(m.droppedSkuCount || 0)} สินค้า</span>` : ''}
+                  </div>
+                </td>
+                <td>
+                  <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
+                  ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
+                </td>
+                <td>
+                  <button class="btn btn-secondary mh-btn-touch" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          const mobileCards = members.map(m => {
+            const id = mhMemberId(m);
+            const name = mhMemberDisplayName(m);
+            const code = mhMemberCode(m);
+            const cad = m.cadence || {};
+            const meta = mhStatusMeta(cad.statusCode);
+            const isUrgent = cad.statusCode === 'overdue';
+            const tagsHtml = (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
+            return `
+              <article class="mh-card ${isUrgent ? 'is-urgent' : ''}">
+                <div class="mh-member-head">
+                  <span class="mh-member-name">${escapeHtml(name)}</span>
+                  ${mhRenderPill(meta)}
+                </div>
+                <div class="mh-member-meta">
+                  <span class="code-pill tabular">${escapeHtml(code)}</span>
+                  ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                  ${tagsHtml}
+                </div>
+                <div class="mh-card-grid">
+                  <div class="mh-card-stat">
+                    <span>จังหวะการซื้อ</span>
+                    <strong>${escapeHtml(cad.statusSummary || '—')}</strong>
+                  </div>
+                  <div class="mh-card-stat">
+                    <span>แต้มคงเหลือ</span>
+                    <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  ${(m.openPreorderCount || 0) > 0 ? mhRenderPill(mhPreorderMeta('open'), `ฝากสั่ง ${m.openPreorderCount}`) : ''}
+                  ${(m.openInquiryCount || 0) > 0 ? mhRenderPill(mhInquiryMeta('open'), `ถามหา ${m.openInquiryCount}`) : ''}
+                </div>
+                <button class="btn btn-primary mh-btn-touch" style="width:100%" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
+              </article>
+            `;
+          }).join('');
+
+          container.innerHTML = `
+            <div class="mh-desktop-table-wrap">
+              <table class="mh-table">
+                <thead>
+                  <tr>
+                    <th>สมาชิก / ร้าน / สถานะ</th>
+                    <th>จังหวะการซื้อ &amp; ความเคลื่อนไหว</th>
+                    <th>แต้มคงเหลือ</th>
+                    <th>จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+            <div class="mh-mobile-cards">${mobileCards}</div>
+          `;
         }
 
-        const members = state.members.items || [];
-        $('#members-count-badge').textContent = `${Number(state.members.total || members.length).toLocaleString('th-TH')} ราย`;
-        if (!members.length) {
-          container.innerHTML = `<div class="empty-state"><h3>ไม่พบสมาชิกตรงคำค้น</h3><p>ลองค้นหาด้วยชื่อจริง ชื่อเล่น รหัสสมาชิก เบอร์โทร หรือจังหวัด</p></div>`;
-          return;
+        if (pag && (state.members.offset > 0 || state.members.nextOffset !== null)) {
+          pag.hidden = false;
+          const total = Number(state.members.total || 0);
+          const count = (view === 'preorders' ? state.members.preorders : view === 'inquiries' ? state.members.inquiries : view === 'followup' ? state.members.followupItems : state.members.items).length;
+          $('#members-page-info').textContent = `แสดง ${(state.members.offset + 1).toLocaleString('th-TH')}–${(state.members.offset + count).toLocaleString('th-TH')} จาก ${total.toLocaleString('th-TH')}`;
+          $('#members-prev-btn').disabled = state.members.offset <= 0;
+          $('#members-next-btn').disabled = state.members.nextOffset === null;
         }
-        container.innerHTML = `<div style="overflow:auto"><table class="cases-table"><thead><tr>
-          <th>รหัส / ชื่อสมาชิก</th><th>เบอร์โทร / ร้าน</th><th>ชื่อเล่นที่จำไว้</th><th>จังหวัด / ที่อยู่จัดส่ง</th><th>ประวัติ / ฝากสั่ง</th><th>จัดการ</th>
-        </tr></thead><tbody>` + members.map(m => {
-          const aliases = Array.isArray(m.aliases) && m.aliases.length ? m.aliases.join(', ') : '—';
-          const loc = [m.province ? `จ.${m.province}` : '', m.deliveryAddress || m.address || ''].filter(Boolean).join(' · ') || '—';
-          return `<tr>
-            <td><div style="font-weight:700">${escapeHtml(m.name)}</div><div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono)">${escapeHtml(m.code)}</div></td>
-            <td><div>${escapeHtml(m.phone || '—')}</div><div style="font-size:12px;color:var(--text-muted)">${escapeHtml(m.company || '')}</div></td>
-            <td style="font-size:12.5px">${escapeHtml(aliases)}</td>
-            <td style="font-size:12.5px;max-width:260px">${escapeHtml(loc)}${m.carrier ? `<div style="font-size:11.5px;color:var(--blue-text)">🚚 ${escapeHtml(m.carrier)}</div>` : ''}</td>
-            <td style="font-size:12px"><div>สินค้าประจำ ${escapeHtml(m.productCount || 0)} รายการ</div>${(m.openPreorderCount || 0) > 0 ? `<span class="badge badge-open">ฝากสั่งค้าง ${escapeHtml(m.openPreorderCount)}</span>` : '<span style="color:var(--text-muted)">ไม่มีฝากสั่งค้าง</span>'}</td>
-            <td><button class="btn btn-secondary btn-xs" type="button" data-open-member="${escapeHtml(m.id)}">จัดการ / ดูข้อมูล</button></td>
-          </tr>`;
-        }).join('') + `</tbody></table></div>`;
       }
 
-      async function openMemberModal(memberId) {
-        if (!hasAdminRole(state.user)) return;
+      async function openMemberDrawer(memberId, innerTab = null) {
+        if (!isDashboardStaff(state.user) || !memberId) return;
         const generation = state.accessGeneration;
+        const seq = ++state.members.detailSeq;
+        state.members.detailController?.abort();
+        const controller = new AbortController();
+        state.members.detailController = controller;
+        state.members.detailId = memberId;
         state.members.detail = null;
         state.members.detailLoading = true;
-        $('#member-modal-title').textContent = 'กำลังโหลดข้อมูลสมาชิก...';
-        $('#member-modal-sub').textContent = 'กำลังดึงประวัติสินค้า โลเคชั่น เคส และฝากสั่ง';
-        $('#member-modal-body').innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>`;
-        openModal('member-modal');
+        state.members.detailError = null;
+        if (innerTab) state.members.detailTab = innerTab;
+        else if (!['overview', 'products', 'orders_inquiries', 'profile'].includes(state.members.detailTab)) {
+          state.members.detailTab = 'overview';
+        }
+        state.members.productFilter = 'all';
+
+        state.lastFocused = document.activeElement;
+        $('#md-title').textContent = 'กำลังโหลดข้อมูลสมาชิก...';
+        $('#md-subtitle').textContent = 'กำลังตรวจสอบสิทธิ์และดึงข้อมูลล่าสุด';
+        $('#md-badges').replaceChildren();
+        $('#btn-member-profile-save').hidden = true;
+        $('#md-body').innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>`;
+        $('#member-detail-drawer').hidden = false;
+        document.body.classList.add('modal-open');
+        renderMemberDetailTabs();
+
         try {
-          const detail = await adminPost('member_detail', { memberId });
-          if (generation !== state.accessGeneration) return;
+          const detail = await membersHubPost(CASEBOT_MEMBER_DETAIL_URL, 'member-detail', { memberId }, { controller });
+          if (generation !== state.accessGeneration || seq !== state.members.detailSeq) return;
           state.members.detail = detail;
-          renderMemberModal(detail);
+          renderMemberDrawer(detail);
         } catch (err) {
-          if (generation === state.accessGeneration) {
-            $('#member-modal-body').innerHTML = `<div class="form-error-box">${escapeHtml(err.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ')}</div>`;
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation === state.accessGeneration && seq === state.members.detailSeq) {
+            state.members.detailError = err?.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ';
+            $('#md-body').innerHTML = `<div class="form-error-box">${escapeHtml(state.members.detailError)}</div>`;
           }
         } finally {
-          if (generation === state.accessGeneration) state.members.detailLoading = false;
+          if (generation === state.accessGeneration && seq === state.members.detailSeq) {
+            state.members.detailLoading = false;
+          }
         }
       }
 
-      function renderMemberModal(detail) {
+      function renderMemberDetailTabs() {
+        $$('[data-md-tab]').forEach(btn => {
+          btn.setAttribute('aria-selected', String(btn.dataset.mdTab === state.members.detailTab));
+        });
+      }
+
+      function renderMemberDrawer(detail) {
+        if (!detail) return;
         const m = detail.member || {};
         const p = detail.profile || {};
-        const products = detail.products || [];
-        const preorders = detail.preorders || [];
-        const casesList = detail.cases || [];
-        const safeMaps = safeHttpUrl(p.mapsUrl);
-        $('#member-modal-title').textContent = `${m.name || 'สมาชิก'} (${m.code || '—'})`;
-        $('#member-modal-sub').textContent = [m.company, m.phone ? `โทร ${m.phone}` : ''].filter(Boolean).join(' · ') || 'ข้อมูลสมาชิกใน DATA';
+        const cad = detail.cadence || {};
+        const pts = detail.points || {};
+        const perms = detail.permissions || {};
+        const adminSpend = detail.adminSpend && typeof detail.adminSpend === 'object' ? detail.adminSpend : null;
+        const products = Array.isArray(detail.productHistory) ? detail.productHistory : Array.isArray(detail.products) ? detail.products : [];
+        const preorders = Array.isArray(detail.preorders) ? detail.preorders : [];
+        const inquiries = Array.isArray(detail.inquiries) ? detail.inquiries : [];
+        const casesList = Array.isArray(detail.cases) ? detail.cases : [];
 
-        const prodHtml = products.length
-          ? products.map(it => `<div class="conn-row"><span>${escapeHtml(it.productName)}${it.sku ? ` <code>[${escapeHtml(it.sku)}]</code>` : ''}</span><strong>${escapeHtml([it.lastQty, it.unit].filter(Boolean).join(' ') || `${it.orderCount} ครั้ง`)}</strong></div>`).join('')
-          : '<p style="margin:6px 0 0;font-size:12.5px;color:var(--text-muted)">ยังไม่มีประวัติสินค้า (ส่งรูปบิลใน LINE แล้ว Reply พิมพ์ เก็บบิลลูกค้า <ชื่อ> เพื่อเก็บได้ทันที)</p>';
+        const displayName = mhMemberDisplayName(m);
+        const memberCode = mhMemberCode(m);
+        const statusMeta = mhStatusMeta(cad.statusCode);
 
-        const preHtml = preorders.length
-          ? preorders.map(po => `
-            <div class="conn-row">
-              <span><b>${escapeHtml(po.code)}</b> · ${escapeHtml(po.itemName)}${po.quantity ? ` (${escapeHtml([po.quantity, po.unit].filter(Boolean).join(' '))})` : ''}</span>
-              <span style="display:flex;gap:6px;align-items:center">
-                <span class="badge ${po.status === 'open' ? 'badge-open' : 'badge-closed'}">${po.status === 'open' ? 'ค้างรับ' : po.status === 'cancelled' ? 'ยกเลิก' : 'รับแล้ว'}</span>
-                ${po.status === 'open' ? `<button class="btn btn-emerald btn-xs" type="button" data-close-preorder="${escapeHtml(po.code)}">รับของแล้ว</button>` : ''}
-              </span>
+        $('#md-title').textContent = displayName;
+        $('#md-subtitle').textContent = [memberCode, m.storeName, m.memberType, m.priceLevel].filter(Boolean).join(' · ') || 'ข้อมูลสมาชิก';
+        $('#md-badges').innerHTML = mhRenderPill(statusMeta) + (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
+
+        const canEditProfile = Boolean(perms.canEditProfile && hasAdminRole(state.user));
+        const canManagePre = Boolean(perms.canManagePreorders || hasAdminRole(state.user));
+        $('#btn-md-add-preorder').hidden = !canManagePre;
+        $('#btn-member-profile-save').hidden = !(state.members.detailTab === 'profile' && canEditProfile);
+
+        renderMemberDetailTabs();
+        const body = $('#md-body');
+        const tab = state.members.detailTab;
+
+        if (tab === 'overview') {
+          const fetchedTime = pts.balanceFetchedAt ? Date.parse(pts.balanceFetchedAt) : NaN;
+          const fetchedText = Number.isFinite(fetchedTime)
+            ? `อัปเดตเมื่อ ${bkkDateTimeFormat.format(fetchedTime)} น. (เวลาไทย)`
+            : 'ยังไม่พบเวลาซิงก์ยอดแต้มคงเหลือ';
+          const byYear = Array.isArray(pts.byYear) ? pts.byYear : [];
+          const byMonth = Array.isArray(pts.byMonth) ? pts.byMonth : [];
+          const spendByYear = new Map((adminSpend?.byYear || []).map(r => [String(r.year), r.netSatang]));
+          const spendByMonth = new Map((adminSpend?.byMonth || []).map(r => [String(r.month), r.netSatang]));
+          const currentBkkYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(new Date()));
+          const currentBkkMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit' }).format(new Date());
+          const thisYearPts = byYear.find(y => Number(y.year) === currentBkkYear)?.earnedPoints ?? 0;
+          const thisMonthPts = byMonth.find(mo => String(mo.month) === currentBkkMonth)?.earnedPoints ?? 0;
+
+          const monthRows = byMonth.length
+            ? byMonth.map(mo => {
+                const satang = spendByMonth.get(String(mo.month));
+                return `<tr>
+                  <td class="tabular">${escapeHtml(mo.month)}</td>
+                  <td class="num tabular">${Number(mo.bills || 0).toLocaleString('th-TH')}</td>
+                  <td class="num tabular"><b>${Number(mo.earnedPoints || 0).toLocaleString('th-TH')}</b></td>
+                  ${adminSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
+                </tr>`;
+              }).join('')
+            : `<tr><td colspan="${adminSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายเดือน</td></tr>`;
+
+          const yearRows = byYear.length
+            ? byYear.map(y => {
+                const satang = spendByYear.get(String(y.year));
+                return `<tr>
+                  <td class="tabular">${escapeHtml(y.year)}</td>
+                  <td class="num tabular">${Number(y.bills || 0).toLocaleString('th-TH')}</td>
+                  <td class="num tabular"><b>${Number(y.earnedPoints || 0).toLocaleString('th-TH')}</b></td>
+                  ${adminSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
+                </tr>`;
+              }).join('')
+            : `<tr><td colspan="${adminSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายปี</td></tr>`;
+
+          body.innerHTML = `
+            <div class="detail-box">
+              <div class="detail-box-head">
+                <h4>จังหวะการซื้อล่าสุด</h4>
+                ${mhRenderPill(statusMeta)}
+              </div>
+              <p style="font-weight:700;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติการซื้อจากบิล')}</p>
+              <div class="facts-grid">
+                <div class="fact-box"><span>ซื้อล่าสุด</span><strong class="tabular">${escapeHtml(cad.lastPurchaseDate ? formatIncidentDate(cad.lastPurchaseDate) : '—')}</strong></div>
+                <div class="fact-box"><span>จำนวนวันที่ซื้อ</span><strong class="tabular">${Number(cad.distinctShoppingDays || 0).toLocaleString('th-TH')} วัน</strong></div>
+                <div class="fact-box"><span>ความถี่เฉลี่ย</span><strong class="tabular">${cad.typicalGapDays != null ? `ทุก ${cad.typicalGapDays} วัน` : '—'}</strong></div>
+              </div>
             </div>
-          `).join('')
-          : '<p style="margin:6px 0 0;font-size:12.5px;color:var(--text-muted)">ไม่มีรายการฝากสั่ง</p>';
 
-        const caseHtml = casesList.length
-          ? casesList.map(c => `<div class="conn-row"><button class="btn btn-ghost btn-xs" type="button" data-jump-case="${escapeHtml(c.code)}">${escapeHtml(c.code)} · ${escapeHtml(c.title)}</button><span class="badge badge-open">${escapeHtml(STATUS_LABELS[c.status] || c.status)}</span></div>`).join('')
-          : '<p style="margin:6px 0 0;font-size:12.5px;color:var(--text-muted)">ไม่พบเคสที่ระบุชื่อลูกค้ารายนี้</p>';
+            <div class="detail-box">
+              <div class="detail-box-head">
+                <h4>แต้มคงเหลือ &amp; แต้มสะสม (25 บาท = 1 แต้ม)</h4>
+                ${pts.balanceStale ? '<span class="mh-status-pill warning">ข้อมูลแต้มล่าช้า</span>' : ''}
+              </div>
+              <div class="mh-kpi-row">
+                <div class="mh-summary-tile">
+                  <span>แต้มคงเหลือล่าสุด</span>
+                  <strong class="tabular">${escapeHtml(mhFormatPoints(pts.balance))}</strong>
+                </div>
+                <div class="mh-summary-tile">
+                  <span>แต้มสะสมเดือนนี้</span>
+                  <strong class="tabular">${Number(thisMonthPts).toLocaleString('th-TH')} แต้ม</strong>
+                </div>
+                <div class="mh-summary-tile">
+                  <span>แต้มสะสมปีนี้</span>
+                  <strong class="tabular">${Number(thisYearPts).toLocaleString('th-TH')} แต้ม</strong>
+                </div>
+                <div class="mh-summary-tile">
+                  <span>แต้มสะสมรวมทั้งหมด</span>
+                  <strong class="tabular">${Number(pts.totalEarnedPoints || 0).toLocaleString('th-TH')} แต้ม</strong>
+                </div>
+                ${adminSpend ? `
+                <div class="mh-summary-tile">
+                  <span>ยอดซื้อสุทธิรวม (ADMIN)</span>
+                  <strong class="tabular">${escapeHtml(mhFormatBahtFromSatang(adminSpend.totalNetSatang))}</strong>
+                </div>` : ''}
+              </div>
+              <p style="font-size:12.5px;color:var(--text-muted)">${escapeHtml(fetchedText)}${pts.coverageFrom && pts.coverageTo ? ` · ช่วงข้อมูลบิล ${escapeHtml(pts.coverageFrom)} ถึง ${escapeHtml(pts.coverageTo)}` : ''}</p>
+            </div>
 
-        $('#member-modal-body').innerHTML = `
-          <div id="member-profile-error" class="form-error-box" role="alert" hidden></div>
-          <form id="member-profile-form" class="form-grid" novalidate>
-            <label class="field full">
-              <span class="field-label">ชื่อเล่น / ชื่อร้านที่ใช้เรียก (คั่นด้วยเครื่องหมาย ,)</span>
-              <input id="mp-aliases" type="text" value="${escapeHtml((p.aliases || []).join(', '))}" placeholder="เช่น พี่นนท์, ร้านเค้กหน้าตลาด">
-            </label>
-            <label class="field full">
-              <span class="field-label">โลเคชั่น / ที่อยู่จัดส่งต่างจังหวัด</span>
-              <input id="mp-address" type="text" maxlength="500" value="${escapeHtml(p.deliveryAddress || m.address || '')}" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด">
-            </label>
-            <label class="field">
-              <span class="field-label">จังหวัด</span>
-              <input id="mp-province" type="text" maxlength="80" value="${escapeHtml(p.province || '')}" placeholder="เช่น ชลบุรี">
-            </label>
-            <label class="field">
-              <span class="field-label">ขนส่งประจำ / รถส่ง</span>
-              <input id="mp-carrier" type="text" maxlength="120" value="${escapeHtml(p.carrier || '')}" placeholder="เช่น รถคอก / ขนส่ง PL">
-            </label>
-            <label class="field full">
-              <span class="field-label">ลิงก์ Google Maps ${safeMaps ? `<a href="${escapeHtml(safeMaps)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-text);margin-left:6px">เปิดแผนที่ ↗</a>` : ''}</span>
-              <input id="mp-mapsUrl" type="url" maxlength="1000" value="${escapeHtml(p.mapsUrl || '')}" placeholder="https://maps.app.goo.gl/...">
-            </label>
-            <label class="field full">
-              <span class="field-label">หมายเหตุพิเศษของลูกค้า</span>
-              <textarea id="mp-notes" rows="2" maxlength="1000" placeholder="เช่น ขอใบกำกับภาษีทุกครั้ง / ไม่รับของวันอาทิตย์">${escapeHtml(p.notes || '')}</textarea>
-            </label>
-          </form>
-          <div class="detail-box"><h4>🛒 สินค้าที่ใช้ประจำ (${products.length})</h4>${prodHtml}</div>
-          <div class="detail-box"><h4>⏳ ประวัติฝากสั่ง (${preorders.length})</h4>${preHtml}</div>
-          <div class="detail-box"><h4>🗂️ เคสที่เกี่ยวข้อง (${casesList.length})</h4>${caseHtml}</div>
-        `;
-        const form = $('#member-profile-form');
-        if (form) form.addEventListener('submit', handleMemberProfileSave);
+            <div class="detail-box">
+              <h4>สรุปแต้มแยกตามเดือน</h4>
+              <div class="mh-breakdown-wrap">
+                <table class="mh-breakdown-table">
+                  <thead>
+                    <tr>
+                      <th>เดือน</th>
+                      <th class="num">จำนวนบิล</th>
+                      <th class="num">แต้มที่ได้รับ</th>
+                      ${adminSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>${monthRows}</tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="detail-box">
+              <h4>สรุปแต้มแยกตามปี</h4>
+              <div class="mh-breakdown-wrap">
+                <table class="mh-breakdown-table">
+                  <thead>
+                    <tr>
+                      <th>ปี</th>
+                      <th class="num">จำนวนบิล</th>
+                      <th class="num">แต้มที่ได้รับ</th>
+                      ${adminSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>${yearRows}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'products') {
+          const pf = state.members.productFilter || 'all';
+          const filtered = products.filter(it => pf === 'all' || it.trendTag === pf);
+          const countsByTrend = {
+            all: products.length,
+            regular: products.filter(p => p.trendTag === 'regular').length,
+            dropped: products.filter(p => p.trendTag === 'dropped').length,
+            declining: products.filter(p => p.trendTag === 'declining').length
+          };
+          const chipDefs = [
+            { id: 'all', label: `ทั้งหมด (${countsByTrend.all})` },
+            { id: 'regular', label: `ซื้อประจำ (${countsByTrend.regular})` },
+            { id: 'dropped', label: `เคยสั่งแต่หยุดสั่ง (${countsByTrend.dropped})` },
+            { id: 'declining', label: `ยอดลดลง (${countsByTrend.declining})` }
+          ];
+          const prodRows = filtered.length
+            ? filtered.map(it => {
+                const tm = mhTrendMeta(it.trendTag);
+                return `
+                  <article class="mh-item-card">
+                    <div class="mh-item-top">
+                      <div style="min-width:0">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                          <strong>${escapeHtml(it.productName)}</strong>
+                          ${mhRenderPill(tm)}
+                        </div>
+                        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">
+                          ${it.sku ? `<span class="code-pill tabular">${escapeHtml(it.sku)}</span>` : ''}
+                          ${it.unit ? `<span>หน่วย: ${escapeHtml(it.unit)}</span>` : ''}
+                        </div>
+                      </div>
+                      <div style="text-align:right">
+                        <div class="tabular" style="font-weight:800;font-size:14px">${Number(it.totalQty ?? it.lastQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}</div>
+                        <div class="tabular" style="font-size:12px;color:var(--text-muted)">${Number(it.billCount ?? it.orderCount ?? 0).toLocaleString('th-TH')} บิล</div>
+                      </div>
+                    </div>
+                    <div class="tabular" style="font-size:12.5px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap">
+                      <span>ซื้อล่าสุด: ${escapeHtml(it.lastBoughtDate ? formatIncidentDate(it.lastBoughtDate) : '—')}</span>
+                      ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
+                    </div>
+                  </article>
+                `;
+              }).join('')
+            : `<div class="empty-state"><h3>ไม่มีสินค้าในตัวกรองนี้</h3></div>`;
+          body.innerHTML = `
+            <div class="mh-chips-row" role="group" aria-label="กรองประวัติสินค้า">
+              ${chipDefs.map(c => `<button class="mh-chip" type="button" data-md-prod-filter="${c.id}" aria-pressed="${String(pf === c.id)}">${escapeHtml(c.label)}</button>`).join('')}
+            </div>
+            <div style="display:grid;gap:10px">${prodRows}</div>
+          `;
+        } else if (tab === 'orders_inquiries') {
+          const preHtml = preorders.length
+            ? preorders.map(po => {
+                const isOpen = po.status === 'open';
+                const pm = mhPreorderMeta(po.status);
+                const qty = [po.quantity, po.unit].filter(Boolean).join(' ');
+                return `
+                  <div class="mh-item-card">
+                    <div class="mh-item-top">
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <span class="code-pill tabular">${escapeHtml(po.code)}</span>
+                        ${mhRenderPill(pm)}
+                        <strong>${escapeHtml(po.itemName)}${qty ? ` (${escapeHtml(qty)})` : ''}</strong>
+                      </div>
+                      ${isOpen && canManagePre ? `<button class="btn btn-emerald mh-btn-touch" type="button" data-close-preorder="${escapeHtml(po.code)}">รับของแล้ว</button>` : ''}
+                    </div>
+                    <div class="tabular" style="font-size:12px;color:var(--text-muted)">สั่งเมื่อ: ${escapeHtml(formatDate(po.orderedAt))}${po.note ? ` · ${escapeHtml(po.note)}` : ''}</div>
+                  </div>
+                `;
+              }).join('')
+            : '<p style="margin:4px 0 0;font-size:13px;color:var(--text-muted)">ยังไม่มีรายการฝากสั่ง</p>';
+
+          const inqHtml = inquiries.length
+            ? inquiries.map(iq => {
+                const im = mhInquiryMeta(iq.status);
+                const isActionable = iq.status === 'open' || iq.status === 'sourced';
+                return `
+                  <div class="mh-item-card">
+                    <div class="mh-item-top">
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        ${mhRenderPill(im)}
+                        <strong>${escapeHtml(iq.itemName)}</strong>
+                        ${iq.qtyNote ? `<span class="mh-tag-pill tabular">${escapeHtml(iq.qtyNote)}</span>` : ''}
+                      </div>
+                      <div class="mh-item-actions">
+                        ${iq.status === 'open' ? `<button class="btn btn-emerald mh-btn-touch" type="button" data-inq-action="sourced" data-inq-id="${escapeHtml(iq.id)}">หาได้แล้ว</button>` : ''}
+                        ${isActionable ? `<button class="btn btn-primary mh-btn-touch" type="button" data-inq-action="convert_to_preorder" data-inq-id="${escapeHtml(iq.id)}">เปลี่ยนเป็นฝากสั่ง</button>` : ''}
+                        ${isActionable ? `<button class="btn btn-ghost mh-btn-touch" type="button" data-inq-action="close" data-inq-id="${escapeHtml(iq.id)}">ปิดรายการ</button>` : ''}
+                      </div>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--text-muted)">${[iq.specNote, iq.notes].filter(Boolean).map(escapeHtml).join(' · ') || 'ไม่มีหมายเหตุเพิ่มเติม'}</div>
+                  </div>
+                `;
+              }).join('')
+            : '<p style="margin:4px 0 0;font-size:13px;color:var(--text-muted)">ยังไม่มีรายการสินค้าที่ถามหา</p>';
+
+          const caseHtml = casesList.length
+            ? `<div class="detail-box"><h4>เคสที่เกี่ยวข้อง (${casesList.length})</h4>` +
+              casesList.map(c => `<div class="conn-row"><button class="btn btn-ghost mh-btn-touch" type="button" data-jump-case="${escapeHtml(c.code)}">${escapeHtml(c.code)} · ${escapeHtml(c.title)}</button><span class="badge badge-open">${escapeHtml(STATUS_LABELS[c.status] || c.status)}</span></div>`).join('') +
+              `</div>`
+            : '';
+
+          body.innerHTML = `
+            <div class="detail-box">
+              <div class="detail-box-head">
+                <h4>รายการฝากสั่ง (${preorders.length})</h4>
+                ${canManagePre ? `<button class="btn btn-primary mh-btn-touch" type="button" data-action="md-quick-preorder">+ บันทึกฝากสั่ง</button>` : ''}
+              </div>
+              <div style="display:grid;gap:8px">${preHtml}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-box-head">
+                <h4>สินค้าที่ลูกค้าถามหา (${inquiries.length})</h4>
+                <button class="btn btn-navy mh-btn-touch" type="button" data-action="md-quick-inquiry">+ บันทึกสินค้าถามหา</button>
+              </div>
+              <div style="display:grid;gap:8px">${inqHtml}</div>
+            </div>
+            ${caseHtml}
+          `;
+        } else if (tab === 'profile') {
+          const safeMaps = safeHttpUrl(p.mapsUrl);
+          if (canEditProfile) {
+            body.innerHTML = `
+              <div id="member-profile-error" class="form-error-box" role="alert" hidden></div>
+              <form id="member-profile-form" class="form-grid" novalidate>
+                <label class="field full">
+                  <span class="field-label">ชื่อเล่น / ชื่อร้านที่ใช้เรียก (คั่นด้วยเครื่องหมาย ,)</span>
+                  <input id="mp-aliases" type="text" value="${escapeHtml((p.aliases || []).join(', '))}" placeholder="เช่น พี่นนท์, ร้านเค้กหน้าตลาด">
+                </label>
+                <label class="field full">
+                  <span class="field-label">โลเคชั่น / ที่อยู่จัดส่งต่างจังหวัด</span>
+                  <input id="mp-address" type="text" maxlength="500" value="${escapeHtml(p.deliveryAddress || m.address || '')}" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด">
+                </label>
+                <label class="field">
+                  <span class="field-label">จังหวัด</span>
+                  <input id="mp-province" type="text" maxlength="80" value="${escapeHtml(p.province || '')}" placeholder="เช่น ชลบุรี">
+                </label>
+                <label class="field">
+                  <span class="field-label">ขนส่งประจำ / รถส่ง</span>
+                  <input id="mp-carrier" type="text" maxlength="120" value="${escapeHtml(p.carrier || '')}" placeholder="เช่น รถคอก / ขนส่ง PL">
+                </label>
+                <label class="field full">
+                  <span class="field-label">ลิงก์ Google Maps ${safeMaps ? `<a href="${escapeHtml(safeMaps)}" target="_blank" rel="noopener noreferrer" style="color:var(--blue-text);margin-left:6px">เปิดแผนที่</a>` : ''}</span>
+                  <input id="mp-mapsUrl" type="url" maxlength="1000" value="${escapeHtml(p.mapsUrl || '')}" placeholder="https://maps.app.goo.gl/...">
+                </label>
+                <label class="field full">
+                  <span class="field-label">หมายเหตุพิเศษของลูกค้า</span>
+                  <textarea id="mp-notes" rows="3" maxlength="1000" placeholder="เช่น ขอใบกำกับภาษีทุกครั้ง / ไม่รับของวันอาทิตย์">${escapeHtml(p.notes || '')}</textarea>
+                </label>
+              </form>
+            `;
+            const form = $('#member-profile-form');
+            if (form) form.addEventListener('submit', handleMemberProfileSave);
+          } else {
+            body.innerHTML = `
+              <div class="detail-box">
+                <div class="detail-box-head">
+                  <h4>ข้อมูลโปรไฟล์และหมายเหตุจัดส่ง</h4>
+                  <span class="mh-tag-pill">อ่านอย่างเดียว</span>
+                </div>
+                <div class="mh-ro-grid">
+                  <div class="fact-box"><span>ชื่อเล่น / ชื่อเรียก</span><strong>${escapeHtml((p.aliases || []).join(', ') || '—')}</strong></div>
+                  <div class="fact-box"><span>กลุ่มลูกค้า</span><strong>${escapeHtml((m.customerTags || []).join(', ') || '—')}</strong></div>
+                  <div class="fact-box"><span>จังหวัด</span><strong>${escapeHtml(p.province || '—')}</strong></div>
+                  <div class="fact-box"><span>ขนส่งประจำ</span><strong>${escapeHtml(p.carrier || '—')}</strong></div>
+                </div>
+                <div class="fact-box"><span>หมายเหตุพิเศษ</span><strong>${escapeHtml(p.notes || '—')}</strong></div>
+                <p style="font-size:12px;color:var(--text-muted)">เฉพาะ ADMIN / MANAGER / SUPERVISOR ที่แก้ไขโปรไฟล์และดูข้อมูลติดต่อส่วนตัวได้</p>
+              </div>
+            `;
+          }
+        }
       }
 
       async function handleMemberProfileSave(e) {
         e.preventDefault();
-        const memberId = state.members.detail?.member?.id;
+        if (!hasAdminRole(state.user)) return;
+        const memberId = mhMemberId(state.members.detail?.member) || state.members.detailId;
         if (!memberId) return;
         const errEl = $('#member-profile-error');
         if (errEl) errEl.hidden = true;
@@ -6312,7 +7622,7 @@
         try {
           await adminPost('member_upsert_profile', { memberId, aliases, deliveryAddress, province, carrier, mapsUrl, notes });
           toast('บันทึกข้อมูลสมาชิกแล้ว', 'ok');
-          await Promise.all([openMemberModal(memberId), loadMembersTab()]);
+          await Promise.all([openMemberDrawer(memberId, 'profile'), loadMembersTab()]);
         } catch (err) {
           if (errEl) { errEl.textContent = err.message || 'บันทึกไม่สำเร็จ'; errEl.hidden = false; }
         } finally {
@@ -6320,24 +7630,33 @@
         }
       }
 
+      async function ensureMembersOptionsLoaded() {
+        if (state.members.items.length) return state.members.items;
+        try {
+          const res = await membersHubPost(CASEBOT_MEMBERS_HUB_URL, 'members-hub', { view: 'members', query: '', limit: 50, offset: 0 });
+          if (Array.isArray(res?.items) && res.items.length) {
+            state.members.items = res.items;
+            return res.items;
+          }
+        } catch (_) {}
+        return [];
+      }
+
       async function openPreorderModal(preselectedMemberId = '') {
+        if (!hasAdminRole(state.user)) {
+          toast('เฉพาะ ADMIN / MANAGER / SUPERVISOR ที่สร้างฝากสั่งได้', 'warn');
+          return;
+        }
         $('#preorder-error').hidden = true;
         $('#po-itemName').value = '';
         $('#po-qty').value = '';
         $('#po-unit').value = '';
         $('#po-sku').value = '';
         $('#po-note').value = '';
-        if (!state.members.items.length) {
-          try {
-            const res = await adminPost('member_search', { query: '' });
-            state.members.items = Array.isArray(res?.items) ? res.items : [];
-            state.members.total = Number(res?.total ?? state.members.items.length);
-          } catch (_) {}
-        }
+        const list = await ensureMembersOptionsLoaded();
         const sel = $('#po-memberId');
-        const list = state.members.items || [];
-        sel.innerHTML = list.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.code)})</option>`).join('');
-        if (preselectedMemberId && list.some(m => m.id === preselectedMemberId)) sel.value = preselectedMemberId;
+        sel.innerHTML = list.map(m => `<option value="${escapeHtml(mhMemberId(m))}">${escapeHtml(mhMemberDisplayName(m))} (${escapeHtml(mhMemberCode(m))})</option>`).join('');
+        if (preselectedMemberId && list.some(m => mhMemberId(m) === preselectedMemberId)) sel.value = preselectedMemberId;
         openModal('preorder-modal');
       }
 
@@ -6368,12 +7687,90 @@
           const created = await adminPost('member_preorder_create', { memberId, itemName, ...(quantity ? { quantity } : {}), ...(unit ? { unit } : {}), ...(sku ? { sku } : {}), ...(note ? { note } : {}) });
           closeModal('preorder-modal');
           toast(`บันทึกรายการฝากสั่ง ${created.code || ''} แล้ว`, 'ok');
+          if (!$('#member-detail-drawer').hidden && state.members.detailId) {
+            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+          }
           await loadMembersTab();
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกรายการฝากสั่งไม่สำเร็จ';
           errEl.hidden = false;
         } finally {
           btn.disabled = false;
+        }
+      }
+
+      async function openInquiryModal(preselectedMemberId = '') {
+        $('#inquiry-error').hidden = true;
+        $('#inq-itemName').value = '';
+        $('#inq-specNote').value = '';
+        $('#inq-qtyNote').value = '';
+        $('#inq-notes').value = '';
+        const list = await ensureMembersOptionsLoaded();
+        const sel = $('#inq-memberId');
+        sel.innerHTML = list.map(m => `<option value="${escapeHtml(mhMemberId(m))}">${escapeHtml(mhMemberDisplayName(m))} (${escapeHtml(mhMemberCode(m))})</option>`).join('');
+        if (preselectedMemberId && list.some(m => mhMemberId(m) === preselectedMemberId)) sel.value = preselectedMemberId;
+        openModal('inquiry-modal');
+      }
+
+      async function handleInquirySubmit(e) {
+        e.preventDefault();
+        const errEl = $('#inquiry-error');
+        errEl.hidden = true;
+        const memberId = $('#inq-memberId').value;
+        const itemName = $('#inq-itemName').value.trim();
+        const specNote = $('#inq-specNote').value.trim();
+        const qtyNote = $('#inq-qtyNote').value.trim();
+        const notes = $('#inq-notes').value.trim();
+        if (!memberId || !itemName) {
+          errEl.textContent = 'กรุณาเลือกลูกค้าสมาชิกและระบุชื่อสินค้าที่ถามหา';
+          errEl.hidden = false;
+          return;
+        }
+        const btn = $('#btn-inquiry-save');
+        btn.disabled = true;
+        try {
+          await membersHubPost(CASEBOT_MEMBER_INQUIRIES_URL, 'member-inquiries', {
+            action: 'create',
+            memberId,
+            itemName,
+            ...(specNote ? { specNote } : {}),
+            ...(qtyNote ? { qtyNote } : {}),
+            ...(notes ? { notes } : {})
+          });
+          closeModal('inquiry-modal');
+          toast('บันทึกสินค้าที่ลูกค้าถามหาแล้ว', 'ok');
+          if (!$('#member-detail-drawer').hidden && state.members.detailId) {
+            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+          }
+          await loadMembersTab();
+        } catch (err) {
+          if (err?.status === 401) return;
+          errEl.textContent = err.message || 'บันทึกรายการไม่สำเร็จ';
+          errEl.hidden = false;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function handleInquiryAction(id, actionName) {
+        if (!id || !actionName) return;
+        try {
+          await membersHubPost(CASEBOT_MEMBER_INQUIRIES_URL, 'member-inquiries', {
+            action: actionName === 'sourced' ? 'update' : actionName,
+            id,
+            ...(actionName === 'sourced' ? { status: 'sourced' } : {})
+          });
+          const msg = actionName === 'sourced' ? 'อัปเดตสถานะ: หาได้แล้ว'
+            : actionName === 'convert_to_preorder' ? 'เปลี่ยนเป็นรายการฝากสั่งแล้ว'
+            : 'ปิดรายการสินค้าถามหาแล้ว';
+          toast(msg, 'ok');
+          if (!$('#member-detail-drawer').hidden && state.members.detailId) {
+            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+          }
+          await loadMembersTab();
+        } catch (err) {
+          if (err?.status === 401) return;
+          toast(err?.message || 'อัปเดตรายการไม่สำเร็จ', 'err');
         }
       }
 
@@ -6403,25 +7800,7 @@
         $('#btn-open-create').addEventListener('click', () => openCaseModal(null));
         $('#btn-open-record').addEventListener('click', () => openRecordModal('customer'));
 
-        $('#directory-form').addEventListener('submit', event => {
-          event.preventDefault();
-          void searchDirectory();
-        });
-        $('#directory-search').addEventListener('input', () => clearDirectory({ clearQuery: false }));
-        $('#directory-retry').addEventListener('click', () => {
-          $('#directory-search').focus();
-          void searchDirectory(state.directoryOffset);
-        });
-        $('#directory-previous').addEventListener('click', () => {
-          $('#directory-status').focus();
-          void searchDirectory(Math.max(0, state.directoryOffset - DIRECTORY_PAGE_SIZE));
-        });
-        $('#directory-next').addEventListener('click', () => {
-          if (state.directoryNextOffset === null) return;
-          $('#directory-status').focus();
-          void searchDirectory(state.directoryNextOffset);
-        });
-        window.addEventListener('pagehide', () => clearDirectory());
+        window.addEventListener('pagehide', () => clearMembersHub({ clearQuery: true }));
 
         // KPI & Status filters
         $$('[data-kpi-status]').forEach(btn => {
@@ -6536,6 +7915,7 @@
             if (top.id !== 'pwd-modal') closeModal(top.id);
             return;
           }
+          if (!$('#member-detail-drawer').hidden) { closeMemberDetailDrawer(); return; }
           if (!$('#detail-drawer').hidden) { closeCaseDrawer(); return; }
           if ($('#cb-sidebar').classList.contains('is-open')) closeMobileSidebar();
         });
@@ -6739,37 +8119,70 @@
           }
         });
 
-        // Admin Members & Pre-orders events
+        // Unified Members Hub events
         $$('[data-member-view]').forEach(btn => btn.addEventListener('click', () => {
           state.members.view = btn.dataset.memberView;
-          void loadMembersTab();
+          void loadMembersTab({ resetOffset: true });
         }));
         $('#btn-members-refresh').addEventListener('click', () => void loadMembersTab());
         $('#btn-preorder-create').addEventListener('click', () => void openPreorderModal());
+        $('#btn-inquiry-create').addEventListener('click', () => void openInquiryModal());
         $('#preorder-form').addEventListener('submit', handlePreorderSubmit);
-        $('#btn-member-add-preorder').addEventListener('click', () => {
-          const id = state.members.detail?.member?.id || '';
-          closeModal('member-modal');
-          void openPreorderModal(id);
+        $('#inquiry-form').addEventListener('submit', handleInquirySubmit);
+        $('#member-tag-filter').addEventListener('change', e => {
+          state.members.customerTag = e.target.value;
+          void loadMembersTab({ resetOffset: true });
+        });
+        $('#mh-filter-chips').addEventListener('click', e => {
+          const stBtn = e.target.closest('[data-mh-status-chip]');
+          if (stBtn) {
+            state.members.statusTag = stBtn.dataset.mhStatusChip;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const poBtn = e.target.closest('[data-mh-preorder-chip]');
+          if (poBtn) {
+            state.members.preorderStatus = poBtn.dataset.mhPreorderChip;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const iqBtn = e.target.closest('[data-mh-inquiry-chip]');
+          if (iqBtn) {
+            state.members.inquiryStatus = iqBtn.dataset.mhInquiryChip;
+            void loadMembersTab({ resetOffset: true });
+          }
         });
         $('#member-search').addEventListener('input', e => {
           state.members.query = e.target.value;
-          if (state.members.view === 'members') {
-            window.clearTimeout(memberSearchTimer);
-            memberSearchTimer = window.setTimeout(() => void loadMembersTab(), 250);
-          } else {
-            renderMembersList();
-          }
+          $('#member-search-clear').hidden = !state.members.query;
+          window.clearTimeout(memberSearchTimer);
+          memberSearchTimer = window.setTimeout(() => void loadMembersTab({ resetOffset: true }), 250);
         });
         $('#member-search-clear').addEventListener('click', () => {
           state.members.query = '';
           $('#member-search').value = '';
+          $('#member-search-clear').hidden = true;
+          void loadMembersTab({ resetOffset: true });
+        });
+        $('#members-prev-btn').addEventListener('click', () => {
+          state.members.offset = Math.max(0, state.members.offset - MEMBERS_PAGE_SIZE);
+          void loadMembersTab();
+        });
+        $('#members-next-btn').addEventListener('click', () => {
+          if (state.members.nextOffset === null) return;
+          state.members.offset = state.members.nextOffset;
           void loadMembersTab();
         });
         $('#members-list-container').addEventListener('click', async e => {
           if (e.target.closest('[data-action="retry-members"]')) { void loadMembersTab(); return; }
           const openBtn = e.target.closest('[data-open-member]');
-          if (openBtn) { void openMemberModal(openBtn.dataset.openMember); return; }
+          if (openBtn) { void openMemberDrawer(openBtn.dataset.openMember); return; }
+          const inqBtn = e.target.closest('[data-inq-action]');
+          if (inqBtn) {
+            inqBtn.disabled = true;
+            await handleInquiryAction(inqBtn.dataset.inqId, inqBtn.dataset.inqAction);
+            return;
+          }
           const closePoBtn = e.target.closest('[data-close-preorder]');
           if (closePoBtn) {
             closePoBtn.disabled = true;
@@ -6783,11 +8196,57 @@
             }
           }
         });
-        $('#member-modal-body').addEventListener('click', async e => {
+
+        // Member Detail Drawer / Mobile Sheet events
+        $('#btn-close-member-drawer').addEventListener('click', closeMemberDetailDrawer);
+        $('#btn-md-close-foot').addEventListener('click', closeMemberDetailDrawer);
+        $('#btn-md-add-preorder').addEventListener('click', () => {
+          const id = state.members.detailId || '';
+          closeMemberDetailDrawer();
+          void openPreorderModal(id);
+        });
+        $('#btn-md-add-inquiry').addEventListener('click', () => {
+          const id = state.members.detailId || '';
+          closeMemberDetailDrawer();
+          void openInquiryModal(id);
+        });
+        $('#member-detail-drawer').addEventListener('click', async e => {
+          if (e.target === $('#member-detail-drawer')) { closeMemberDetailDrawer(); return; }
+          const tabBtn = e.target.closest('[data-md-tab]');
+          if (tabBtn) {
+            state.members.detailTab = tabBtn.dataset.mdTab;
+            if (state.members.detail) renderMemberDrawer(state.members.detail);
+            return;
+          }
+          const prodFilterBtn = e.target.closest('[data-md-prod-filter]');
+          if (prodFilterBtn) {
+            state.members.productFilter = prodFilterBtn.dataset.mdProdFilter;
+            if (state.members.detail) renderMemberDrawer(state.members.detail);
+            return;
+          }
+          const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'md-quick-preorder') {
+            const id = state.members.detailId || '';
+            closeMemberDetailDrawer();
+            void openPreorderModal(id);
+            return;
+          }
+          if (act === 'md-quick-inquiry') {
+            const id = state.members.detailId || '';
+            closeMemberDetailDrawer();
+            void openInquiryModal(id);
+            return;
+          }
           const jumpCase = e.target.closest('[data-jump-case]');
           if (jumpCase) {
-            closeModal('member-modal');
+            closeMemberDetailDrawer();
             void openCaseDrawer(jumpCase.dataset.jumpCase);
+            return;
+          }
+          const inqBtn = e.target.closest('[data-inq-action]');
+          if (inqBtn) {
+            inqBtn.disabled = true;
+            await handleInquiryAction(inqBtn.dataset.inqId, inqBtn.dataset.inqAction);
             return;
           }
           const closePoBtn = e.target.closest('[data-close-preorder]');
@@ -6796,8 +8255,8 @@
             try {
               await adminPost('member_preorder_close', { code: closePoBtn.dataset.closePreorder, status: 'picked_up' });
               toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
-              const memberId = state.members.detail?.member?.id;
-              if (memberId) await openMemberModal(memberId);
+              const memberId = state.members.detailId;
+              if (memberId) await openMemberDrawer(memberId, state.members.detailTab);
               await loadMembersTab();
             } catch (err) {
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
