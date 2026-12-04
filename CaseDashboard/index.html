@@ -507,6 +507,7 @@
       padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: top;
     }
     .case-table tbody tr {
+      contain: layout style;
       cursor: pointer; transition: background-color .12s ease;
     }
     .case-table tbody tr:hover { background: #f8fafc; }
@@ -536,6 +537,7 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .case-card {
+      content-visibility: auto; contain-intrinsic-size: auto 190px;
       display: flex; flex-direction: column; gap: 10px;
       padding: 16px; border-radius: var(--radius); border: 1px solid var(--border);
       background: var(--surface); box-shadow: var(--shadow-sm);
@@ -804,6 +806,7 @@
     /* ===== SOP Tab ===== */
     .sop-grid { padding: 18px 20px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
     .sop-card {
+      content-visibility: auto; contain-intrinsic-size: auto 175px;
       border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
       padding: 16px; display: flex; flex-direction: column; gap: 10px;
       box-shadow: var(--shadow-sm); cursor: pointer; text-align: left;
@@ -876,6 +879,7 @@
     .review-stat-card.danger span { color: var(--rose-text); }
     .review-stat-card strong { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.2; }
     .review-item {
+      content-visibility: auto; contain-intrinsic-size: auto 180px;
       padding: 16px 20px; border-bottom: 1px solid var(--border); display: grid; gap: 10px;
     }
     .review-item:last-child { border-bottom: 0; }
@@ -888,12 +892,14 @@
       background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border);
     }
     .alias-table-row {
+      content-visibility: auto; contain-intrinsic-size: auto 60px;
       display: grid; grid-template-columns: minmax(130px, 1fr) minmax(170px, 1.5fr) minmax(120px, 1fr) minmax(120px, auto) auto;
       gap: 12px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
     .alias-table-row:last-child { border-bottom: 0; }
     .alias-table-row.head {
+      content-visibility: visible;
       background: var(--bg-soft); font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;
     }
     .alias-meta { font-size: 12px; color: var(--text-muted); display: grid; gap: 2px; }
@@ -1160,6 +1166,13 @@
     .mh-table td {
       padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
     }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    #members-list-container { transition: opacity .12s ease; }
+    #members-list-container.is-refreshing { opacity: .55; pointer-events: none; }
+    .mh-table tbody tr { contain: layout style; }
     .mh-table tbody tr[data-row-member] { cursor: pointer; transition: background-color .12s ease; }
     .mh-table tbody tr[data-row-member]:hover { background: #f8fafc; }
     .mh-table tbody tr[data-row-member].is-overdue:hover { background: #fff9fa; }
@@ -1181,7 +1194,7 @@
       will-change: transform;
     }
     @keyframes mhShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-    .mh-mobile-cards { display: none; padding: 14px; gap: 10px; }
+    .mh-mobile-cards { display: grid; padding: 14px; gap: 10px; }
     .mh-card {
       padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
       box-shadow: var(--shadow-sm); display: grid; gap: 10px; min-width: 0; max-width: 100%;
@@ -1195,6 +1208,7 @@
     .mh-card-stat strong { display: block; font-size: 13.5px; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .mh-list-stack { display: grid; gap: 10px; padding: 16px 22px; }
     .mh-item-card {
+      content-visibility: auto; contain-intrinsic-size: auto 128px;
       padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
       display: grid; gap: 8px; min-width: 0;
     }
@@ -1252,6 +1266,7 @@
     .md-prod-search-bar { display: flex; align-items: center; gap: 8px; }
     .md-products-list { display: grid; gap: 10px; }
     .md-product-card {
+      content-visibility: auto; contain-intrinsic-size: auto 118px;
       cursor: pointer; text-align: left;
       transition: border-color .14s ease, box-shadow .14s ease, transform .12s ease, background-color .14s ease;
     }
@@ -1279,6 +1294,7 @@
     .pb-modal-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .pb-bills-list { display: grid; gap: 10px; }
     .pb-bill-row {
+      content-visibility: auto; contain-intrinsic-size: auto 92px;
       width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface); display: grid; gap: 8px; text-align: left; cursor: pointer;
       transition: border-color .14s ease, box-shadow .14s ease, background-color .14s ease;
@@ -2032,7 +2048,8 @@
               <div id="mh-admin-churn-bar" class="mh-admin-churn-bar" hidden></div>
             </div>
 
-            <div id="members-list-container" aria-live="polite"></div>
+            <div id="members-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+            <div id="members-list-container"></div>
 
             <div id="members-pagination" class="mh-pagination" hidden>
               <span id="members-page-info" class="tabular" style="font-size:13px;color:var(--text-muted)"></span>
@@ -2807,7 +2824,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.05';
+      const CURRENT_VERSION = '20261204.06';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3067,13 +3084,15 @@
       }
 
       function isOverdue(item) {
-        return item && item.status !== 'closed' && item.caseMode !== 'record_only'
-          && Boolean(item.dueAt) && new Date(item.dueAt).getTime() < Date.now();
+        if (!item || item.status === 'closed' || item.caseMode === 'record_only' || !item.dueAt) return false;
+        const dueMs = typeof item._dueMs === 'number' ? item._dueMs : Date.parse(item.dueAt);
+        return Number.isFinite(dueMs) && dueMs < Date.now();
       }
 
       function overdueDaysLabel(item) {
         if (!isOverdue(item)) return '';
-        const diffHours = Math.max(1, Math.floor((Date.now() - new Date(item.dueAt).getTime()) / 3600000));
+        const dueMs = typeof item._dueMs === 'number' ? item._dueMs : Date.parse(item.dueAt);
+        const diffHours = Math.max(1, Math.floor((Date.now() - dueMs) / 3600000));
         if (diffHours < 24) return `เกิน ${diffHours} ชม.`;
         return `เกิน ${Math.floor(diffHours / 24)} วัน`;
       }
@@ -3210,6 +3229,12 @@
       }
 
       // ===== App State =====
+      const mobileMq = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(max-width: 767px)')
+        : { matches: window.innerWidth < 768 };
+      const CASES_WINDOW_STEP = 50;
+      const MEMBER_PRODUCTS_WINDOW_STEP = 40;
+
       const state = {
         token: '',
         user: null,
@@ -3228,15 +3253,20 @@
           category: 'all',
           sort: 'updated_desc'
         },
-        viewMode: window.innerWidth < 768 ? 'cards' : 'table',
+        casesVisibleLimit: CASES_WINDOW_STEP,
+        casesFilterKey: '',
+        casesViewDirty: false,
+        viewMode: mobileMq.matches ? 'cards' : 'table',
         viewModeTouched: false,
         detailCode: null,
         detailData: null,
         detailLoading: false,
         detailError: null,
-        sops: { items: [], total: 0, query: '', status: 'active', category: 'all', loading: false, loaded: false, error: null },
-        review: { mode: 'all', items: [], summary: null, nextCursor: null, loading: false, loaded: false, error: null },
-        aliases: { items: [], query: '', loading: false, loaded: false, error: null },
+        detailController: null,
+        detailSeq: 0,
+        sops: { items: [], total: 0, query: '', status: 'active', category: 'all', loading: false, loaded: false, error: null, controller: null, requestSeq: 0 },
+        review: { mode: 'all', items: [], summary: null, nextCursor: null, loading: false, loaded: false, error: null, controller: null, summaryController: null, requestSeq: 0 },
+        aliases: { items: [], query: '', loading: false, loaded: false, error: null, controller: null, suggestController: null, requestSeq: 0 },
         members: {
           view: 'all',
           query: '',
@@ -3253,6 +3283,7 @@
           allTotal: 0,
           total: 0,
           items: [],
+          optionItems: [],
           followupItems: [],
           availableTags: [],
           preorders: [],
@@ -3263,13 +3294,18 @@
           showAdminSpend: false,
           minMonthlyBaht: null,
           minDaysAbsent: null,
+          lastFetchedChurnKey: '|',
+          toolbarDirty: false,
           loading: false,
           loaded: false,
+          loadedView: null,
           error: null,
           detailId: null,
           detailTab: 'overview',
           productFilter: 'all',
           productSearch: '',
+          productVisibleLimit: MEMBER_PRODUCTS_WINDOW_STEP,
+          productFilterKey: '',
           detail: null,
           detailLoading: false,
           detailError: null,
@@ -3305,6 +3341,7 @@
         },
         accessGeneration: 0,
         dashboardRequest: 0,
+        dashboardController: null,
         editingCase: null,
         closingCase: null,
         closeToken: null,
@@ -3316,6 +3353,10 @@
         sopDetailData: null,
         sopHistoryData: null,
         sopDetailTab: 'content',
+        sopDetailController: null,
+        sopDetailSeq: 0,
+        sopHistoryController: null,
+        sopHistorySeq: 0,
         recordTemplate: 'customer',
         lastFocused: null
       };
@@ -3332,6 +3373,7 @@
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
       let caseSearchTimer = null;
+      let aliasSearchTimer = null;
       let mdProductSearchTimer = null;
       let memberSearchTimer = null;
       let memberChurnTimer = null;
@@ -3402,15 +3444,31 @@
         }
       }
 
-      async function adminPost(action, payload = {}, idempotencyKey = '') {
+      async function adminPost(action, payload = {}, idempotencyKey = '', opts = {}) {
         if (!hasAdminRole(state.user)) {
           throw Object.assign(new Error(CASE_DASHBOARD_FORBIDDEN), { code: 'forbidden', status: 403 });
+        }
+        let idemKey = idempotencyKey;
+        let externalSignal = opts?.signal || null;
+        if (idempotencyKey && typeof idempotencyKey === 'object') {
+          externalSignal = idempotencyKey.signal || null;
+          idemKey = idempotencyKey.idempotencyKey || '';
+        }
+        if (externalSignal?.aborted) {
+          throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
         }
         const accessGeneration = state.accessGeneration;
         if (state.demo) {
           const store = await ensureDemoStore();
           await new Promise(r => window.setTimeout(r, 120));
-          return store.handleAdmin(action, payload, { id: state.user?.id || 'demo', name: state.user?.name || 'Demo' });
+          if (accessGeneration !== state.accessGeneration || externalSignal?.aborted) {
+            throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+          }
+          return store.handleAdmin(action, payload, {
+            id: state.user?.id || 'demo',
+            name: state.user?.name || 'Demo',
+            roles: state.user?.roles || ['ADMIN']
+          });
         }
         const token = window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
         if (!token) {
@@ -3423,11 +3481,18 @@
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         };
-        if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+        if (idemKey) headers['Idempotency-Key'] = idemKey;
         else if (isMutation) headers['Idempotency-Key'] = `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
         const run = async () => {
           const controller = new AbortController();
+          const onExternalAbort = () => controller.abort();
+          if (externalSignal) {
+            if (externalSignal.aborted) {
+              throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+            }
+            externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+          }
           const timer = window.setTimeout(() => controller.abort(), 30000);
           try {
             const res = await fetch(CASEBOT_ADMIN_URL, {
@@ -3448,7 +3513,7 @@
             });
             const data = await res.json().catch(() => null);
             if (accessGeneration !== state.accessGeneration) {
-              throw new Error('เซสชัน AKRA Main เปลี่ยนแล้ว');
+              throw Object.assign(new Error('เซสชัน AKRA Main เปลี่ยนแล้ว'), { name: 'AbortError', aborted: true });
             }
             if (res.status === 401) {
               handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
@@ -3465,8 +3530,14 @@
               throw err;
             }
             return data || {};
+          } catch (err) {
+            if (externalSignal?.aborted || err?.aborted) {
+              throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+            }
+            throw err;
           } finally {
             window.clearTimeout(timer);
+            if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
           }
         };
 
@@ -3547,6 +3618,8 @@
         window.clearTimeout(mdProductSearchTimer);
         state.members.detailError = null;
         state.members.productSearch = '';
+        state.members.productVisibleLimit = MEMBER_PRODUCTS_WINDOW_STEP;
+        state.members.productFilterKey = '';
         const drawer = $('#member-detail-drawer');
         if (drawer && !drawer.hidden) {
           drawer.hidden = true;
@@ -3569,16 +3642,31 @@
 
       const MEMBERS_HUB_CACHE_TTL_MS = 60000;
       const MEMBERS_HUB_REVALIDATE_MS = 20000;
+      const MEMBER_BILL_DETAIL_CACHE_TTL_MS = 600000;
+      const CASE_DETAIL_CACHE_TTL_MS = 30000;
+      const CASE_DETAIL_REVALIDATE_MS = 10000;
+      const SOP_DETAIL_CACHE_TTL_MS = 60000;
+      const SOP_DETAIL_REVALIDATE_MS = 20000;
       const memberHubCache = new Map();
       const memberDetailCache = new Map();
       const memberProductBillsCache = new Map();
       const memberBillDetailCache = new Map();
+      const caseDetailCache = new Map();
+      const sopDetailCache = new Map();
+      const sopHistoryCache = new Map();
+
+      function invalidateAdminDetailCaches() {
+        caseDetailCache.clear();
+        sopDetailCache.clear();
+        sopHistoryCache.clear();
+      }
 
       function invalidateMembersCaches() {
         memberHubCache.clear();
         memberDetailCache.clear();
         memberProductBillsCache.clear();
         memberBillDetailCache.clear();
+        if (state.members) state.members.optionItems = [];
       }
 
       function invalidateMembersAfterMutation(memberId = null) {
@@ -3616,7 +3704,10 @@
         state.members.showAdminSpend = false;
         state.members.minMonthlyBaht = null;
         state.members.minDaysAbsent = null;
+        state.members.lastFetchedChurnKey = '|';
+        state.members.toolbarDirty = false;
         state.members.items = [];
+        state.members.optionItems = [];
         state.members.followupItems = [];
         state.members.preorders = [];
         state.members.inquiries = [];
@@ -3628,7 +3719,13 @@
         state.members.loading = false;
         if (!keepError) state.members.error = null;
         const container = $('#members-list-container');
-        if (container) container.replaceChildren();
+        if (container) {
+          container.classList.remove('is-refreshing');
+          container.removeAttribute('aria-busy');
+          container.replaceChildren();
+        }
+        const liveStatus = $('#members-live-status');
+        if (liveStatus) liveStatus.textContent = '';
         const churnBar = $('#mh-admin-churn-bar');
         if (churnBar) { churnBar.hidden = true; churnBar.replaceChildren(); }
         const pag = $('#members-pagination');
@@ -3636,7 +3733,9 @@
         const sync = $('#members-sync-note');
         if (sync) { sync.hidden = true; sync.textContent = ''; }
         const cov = $('#mh-coverage-bar');
-        if (cov) { cov.hidden = true; cov.replaceChildren(); }
+        if (cov) { cov.hidden = true; cov.dataset.renderKey = ''; cov.replaceChildren(); }
+        const spendBtn = $('#btn-toggle-admin-spend');
+        if (spendBtn) spendBtn.dataset.renderKey = '';
         renderMembersAdminSpendToggle();
       }
 
@@ -3811,8 +3910,39 @@
       }
 
       function clearDashboardAccess() {
+        window.clearTimeout(caseSearchTimer);
+        window.clearTimeout(aliasSearchTimer);
         state.accessGeneration++;
+        state.dashboardController?.abort();
+        state.dashboardController = null;
+        state.dashboardRequest++;
+        state.detailController?.abort();
+        state.detailController = null;
+        state.detailSeq++;
+        state.sops.controller?.abort();
+        state.sops.controller = null;
+        state.sops.requestSeq++;
+        state.sopDetailController?.abort();
+        state.sopDetailController = null;
+        state.sopDetailSeq++;
+        state.sopHistoryController?.abort();
+        state.sopHistoryController = null;
+        state.sopHistorySeq++;
+        state.aliases.controller?.abort();
+        state.aliases.controller = null;
+        state.aliases.suggestController?.abort();
+        state.aliases.suggestController = null;
+        state.aliases.requestSeq++;
+        state.review.controller?.abort();
+        state.review.controller = null;
+        state.review.summaryController?.abort();
+        state.review.summaryController = null;
+        state.review.requestSeq++;
+        invalidateAdminDetailCaches();
         state.dashboard = null;
+        state.casesVisibleLimit = CASES_WINDOW_STEP;
+        state.casesFilterKey = '';
+        state.casesViewDirty = false;
         clearMembersHub({ clearQuery: true });
         $('#drawer-body').replaceChildren();
         state.members = {
@@ -3820,6 +3950,9 @@
           query: '',
           statusTag: 'all',
           customerTag: 'all',
+          sortBy: 'default',
+          sortDir: 'asc',
+          openHeaderFilter: null,
           preorderStatus: 'open',
           inquiryStatus: 'all',
           offset: 0,
@@ -3828,6 +3961,7 @@
           allTotal: 0,
           total: 0,
           items: [],
+          optionItems: [],
           followupItems: [],
           availableTags: [],
           preorders: [],
@@ -3838,13 +3972,18 @@
           showAdminSpend: false,
           minMonthlyBaht: null,
           minDaysAbsent: null,
+          lastFetchedChurnKey: '|',
+          toolbarDirty: false,
           loading: false,
           loaded: false,
+          loadedView: null,
           error: null,
           detailId: null,
           detailTab: 'overview',
           productFilter: 'all',
           productSearch: '',
+          productVisibleLimit: MEMBER_PRODUCTS_WINDOW_STEP,
+          productFilterKey: '',
           detail: null,
           detailLoading: false,
           detailError: null,
@@ -3890,17 +4029,115 @@
         });
       }
 
-      async function enterDashboard() {
+      const BOOT_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+      function readCachedUserHint() {
+        try {
+          const raw = safeStorage.getItem('akra_user_data');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function validateBootVerifiedSession(vs) {
+        if (!vs || typeof vs !== 'object') return null;
+        if (vs.mustChangePassword !== false) return null;
+        if (typeof vs.id !== 'string' || !vs.id.trim()) return null;
+        if (typeof vs.identityId !== 'string' || !BOOT_UUID_RE.test(vs.identityId.trim())) return null;
+        if (!Number.isSafeInteger(vs.sessionVersion) || vs.sessionVersion < 1) return null;
+        if (typeof vs.authorizationRevision !== 'string' || !vs.authorizationRevision.trim()) return null;
+        if (!Array.isArray(vs.roles) || !vs.roles.some(r => typeof r === 'string' && r.trim())) return null;
+        const roles = vs.roles.map(r => String(r).trim()).filter(Boolean);
+        const user = {
+          id: vs.id.trim(),
+          name: typeof vs.name === 'string' && vs.name.trim() ? vs.name.trim() : vs.id.trim(),
+          roles,
+          identityId: vs.identityId.trim(),
+          sessionVersion: vs.sessionVersion,
+          authorizationRevision: vs.authorizationRevision.trim(),
+          mustChangePassword: false,
+          active: true,
+          isActive: true
+        };
+        return isDashboardStaff(user) ? user : null;
+      }
+
+      async function tryFastBootWithToken(token) {
+        if (!token) return null;
+        const bootStamp = !window.AkraModule?.embedded && window.AkraModule?.sessionStamp
+          ? window.AkraModule.sessionStamp()
+          : null;
+        const urlTab = new URLSearchParams(window.location.search).get('tab');
+        const wantsMembersTab = urlTab === 'members' || urlTab === 'directory';
+        const cachedHint = readCachedUserHint();
+        const hintIsStaffOnly = Boolean(cachedHint && isDashboardStaff(cachedHint) && !hasAdminRole(cachedHint));
+        const bootTarget = (wantsMembersTab || hintIsStaffOnly) ? 'members' : 'dashboard';
+
+        const defaultHubPayload = {
+          view: 'members',
+          query: '',
+          statusTag: 'all',
+          customerTag: '',
+          hasPreorder: null,
+          hasInquiry: null,
+          sortBy: 'default',
+          sortDir: 'asc',
+          limit: MEMBERS_PAGE_SIZE,
+          offset: 0
+        };
+        const url = bootTarget === 'members' ? CASEBOT_MEMBERS_HUB_URL : CASEBOT_ADMIN_URL;
+        const body = bootTarget === 'members'
+          ? defaultHubPayload
+          : { action: 'dashboard', payload: {} };
+
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 15000);
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(body),
+            cache: 'no-store',
+            signal: controller.signal
+          });
+          if (!res.ok) return null;
+          const data = await res.json().catch(() => null);
+          if (!data || typeof data !== 'object') return null;
+          if (!window.AkraModule?.embedded) {
+            if (window.AkraModule?.isMainSignedOut?.()) return null;
+            if (bootStamp !== null && window.AkraModule?.sessionStamp?.() !== bootStamp) return null;
+          }
+          const user = validateBootVerifiedSession(data.verifiedSession);
+          if (!user) return null;
+          if (bootTarget === 'dashboard' && !hasAdminRole(user)) return null;
+          return { bootTarget, user, data, defaultHubPayload };
+        } catch (_) {
+          return null;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
+      async function enterDashboard({ hydratedDashboard = false, hydratedMembers = false } = {}) {
         $('#auth-screen').hidden = true;
         $('#app-shell').hidden = false;
         renderUserChip();
         const urlTab = new URLSearchParams(window.location.search).get('tab');
         if (urlTab === 'members' || urlTab === 'directory') state.activeTab = 'members';
         syncTabVisibility();
-        if (state.activeTab === 'members' && !state.members.loaded && !state.members.loading) {
+        if (hydratedDashboard && state.dashboard && hasAdminRole(state.user)) {
+          renderDashboard();
+        }
+        if (state.activeTab === 'members' && !hydratedMembers && !state.members.loaded && !state.members.loading) {
           void loadMembersTab();
         }
-        if (hasAdminRole(state.user) && state.activeTab !== 'members') await loadDashboard();
+        if (hasAdminRole(state.user) && state.activeTab !== 'members' && !hydratedDashboard) {
+          await loadDashboard();
+        }
       }
 
       async function bootstrapAuth() {
@@ -3948,6 +4185,29 @@
         $('#login-form').hidden = true;
 
         try {
+          const fastBoot = await tryFastBootWithToken(token);
+          if (fastBoot) {
+            state.token = token;
+            state.user = fastBoot.user;
+            if (!window.AkraModule?.embedded) {
+              persistAkraSession(token, fastBoot.user);
+            }
+            startSessionWatcher(fastBoot.user, token);
+            if (fastBoot.bootTarget === 'members') {
+              state.activeTab = 'members';
+              const cacheKey = `members-hub:${JSON.stringify(fastBoot.defaultHubPayload)}`;
+              mhCacheSet(memberHubCache, 50, cacheKey, fastBoot.data);
+              applyMembersHubResponse('all', fastBoot.data);
+              state.members.lastFetchedChurnKey = '|';
+              state.members.error = null;
+              await enterDashboard({ hydratedMembers: true });
+            } else {
+              applyDashboardData(fastBoot.data);
+              await enterDashboard({ hydratedDashboard: true });
+            }
+            return;
+          }
+
           const user = window.AkraModule?.verifySession
             ? await window.AkraModule.verifySession('', token)
             : (await authApiPost({ action: 'verifyToken', appId: '', token })).user;
@@ -4143,6 +4403,9 @@
               closeMemberDetailDrawer();
             }
           }
+          if (Array.isArray(state.members.optionItems) && state.members.optionItems.length) {
+            state.members.optionItems = [];
+          }
           if (Array.isArray(state.members.items)) {
             state.members.items = state.members.items.map(it => {
               if (!it || !Object.hasOwn(it, 'adminMetrics')) return it;
@@ -4158,9 +4421,14 @@
             });
           }
         }
-        renderMembersAdminSpendToggle();
-        renderMembersToolbar();
-        if (state.members.loaded) renderMembersList();
+        if (state.activeTab === 'members') {
+          state.members.toolbarDirty = false;
+          renderMembersAdminSpendToggle();
+          renderMembersToolbar();
+          if (state.members.loaded) renderMembersList();
+        } else {
+          state.members.toolbarDirty = true;
+        }
       }
 
       function syncDashboardHeader() {
@@ -4198,12 +4466,24 @@
         closeMobileSidebar();
         if (moveFocus && tab === 'members') $('#member-search')?.focus();
         else if (moveFocus && sidebarWasOpen) $('#main-workspace').focus();
-        if (tab === 'cases' && hasAdminRole(state.user) && !state.dashboard && !state.loading) void loadDashboard();
+        if (tab === 'cases' && hasAdminRole(state.user)) {
+          if (!state.dashboard && !state.loading) void loadDashboard();
+          else if (state.casesViewDirty && state.dashboard) {
+            state.casesViewDirty = false;
+            renderCasesPanel({ preserveWindow: true });
+          }
+        }
         if (tab === 'sops' && hasAdminRole(state.user) && !state.sops.loaded && !state.sops.loading) void loadSops();
         if (tab === 'aliases' && hasAdminRole(state.user)) {
           if (!state.aliases.loaded && !state.aliases.loading) void loadAliases();
         }
         if (tab === 'members' && isDashboardStaff(state.user)) {
+          if (state.members.toolbarDirty) {
+            state.members.toolbarDirty = false;
+            renderMembersAdminSpendToggle();
+            renderMembersToolbar();
+            if (state.members.loaded && !state.members.loading) renderMembersList();
+          }
           if (!state.members.loaded && !state.members.loading) void loadMembersTab();
         }
         if (tab === 'review' && hasAdminRole(state.user)) {
@@ -4226,10 +4506,43 @@
       }
 
       // ===== Load & Render Dashboard =====
+      function prepareCasesForFilter(cases) {
+        if (!Array.isArray(cases)) return;
+        for (let i = 0; i < cases.length; i++) {
+          const item = cases[i];
+          if (!item || typeof item !== 'object') continue;
+          const peopleNames = Array.isArray(item.people) && item.people.length
+            ? item.people.map(p => p?.name).filter(Boolean).join(' ')
+            : '';
+          item._searchText = [
+            item.code, item.title, item.description, item.ownerName, item.warehouse,
+            item.category, item.customerName, item.product, item.referenceCode, item.billRef,
+            item.cashierName, item.pickerName, item.checkerName, item.rootCause, item.summary,
+            item.resolution, item.prevention, item.waitingOn, peopleNames
+          ].filter(Boolean).join(' ').toLocaleLowerCase('th');
+          const uMs = item.updatedAt ? Date.parse(item.updatedAt) : 0;
+          item._updatedMs = Number.isFinite(uMs) ? uMs : 0;
+          const dMs = item.dueAt ? Date.parse(item.dueAt) : NaN;
+          item._dueMs = Number.isFinite(dMs) ? dMs : null;
+        }
+      }
+
+      function applyDashboardData(data) {
+        if (data && Array.isArray(data.cases)) {
+          prepareCasesForFilter(data.cases);
+        }
+        state.dashboard = data;
+        state.refreshedAt = new Date().toISOString();
+        state.error = null;
+      }
+
       async function loadDashboard() {
         if (!hasAdminRole(state.user)) return;
         const generation = state.accessGeneration;
         const request = ++state.dashboardRequest;
+        state.dashboardController?.abort();
+        const controller = new AbortController();
+        state.dashboardController = controller;
         const isCurrent = () => generation === state.accessGeneration && request === state.dashboardRequest;
         state.loading = true;
         $('#refresh-icon').classList.add('spin');
@@ -4237,7 +4550,7 @@
         if (!state.dashboard) renderCasesPanel();
 
         try {
-          const data = await adminPost('dashboard', {});
+          const data = await adminPost('dashboard', {}, '', { signal: controller.signal });
           if (!isCurrent()) return;
           if (data.currentUser && typeof data.currentUser === 'object') {
             const rawCurrentId = String(data.currentUser.id || '').replace(/^akra:/, '');
@@ -4256,18 +4569,18 @@
             syncTabVisibility();
           }
           if (!hasAdminRole(state.user)) return;
-          state.dashboard = data;
-          state.refreshedAt = new Date().toISOString();
-          state.error = null;
+          applyDashboardData(data);
           renderDashboard();
         } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
           if (!isCurrent() || state.activeTab === 'directory') return;
           state.error = err.message || 'โหลดข้อมูลไม่สำเร็จ';
           $('#global-error-msg').textContent = state.error;
           $('#global-error').hidden = false;
           renderCasesPanel();
         } finally {
-          if (request === state.dashboardRequest) {
+          if (isCurrent()) {
+            if (state.dashboardController === controller) state.dashboardController = null;
             state.loading = false;
             $('#refresh-icon').classList.remove('spin');
           }
@@ -4397,48 +4710,81 @@
         const cases = state.dashboard?.cases || [];
         const f = state.filters;
         const q = f.query.trim().toLocaleLowerCase('th');
+        const nowMs = Date.now();
+        const itemOverdue = (item) => Boolean(
+          item && item.status !== 'closed' && item.caseMode !== 'record_only'
+          && typeof item._dueMs === 'number' && item._dueMs < nowMs
+        );
 
         const list = cases.filter(item => {
-          if (f.status === 'overdue' && !isOverdue(item)) return false;
+          if (f.status === 'overdue' && !(typeof item._dueMs === 'number' ? itemOverdue(item) : isOverdue(item))) return false;
           if (f.status !== 'all' && f.status !== 'overdue' && item.status !== f.status) return false;
           if (f.caseType !== 'all' && (item.caseType || 'internal') !== f.caseType) return false;
           if (f.caseMode !== 'all' && (item.caseMode || 'follow_up') !== f.caseMode) return false;
           if (f.warehouse !== 'all' && item.warehouse !== f.warehouse) return false;
           if (f.category !== 'all' && item.category !== f.category) return false;
           if (q) {
-            const peopleNames = (item.people || []).map(p => p.name).join(' ');
-            const hay = [
-              item.code, item.title, item.description, item.ownerName, item.warehouse,
-              item.category, item.customerName, item.product, item.referenceCode, item.billRef,
-              item.cashierName, item.pickerName, item.checkerName, item.rootCause, item.summary,
-              item.resolution, item.prevention, item.waitingOn, peopleNames
-            ].filter(Boolean).join(' ').toLocaleLowerCase('th');
+            const hay = typeof item._searchText === 'string'
+              ? item._searchText
+              : [
+                  item.code, item.title, item.description, item.ownerName, item.warehouse,
+                  item.category, item.customerName, item.product, item.referenceCode, item.billRef,
+                  item.cashierName, item.pickerName, item.checkerName, item.rootCause, item.summary,
+                  item.resolution, item.prevention, item.waitingOn,
+                  (item.people || []).map(p => p.name).join(' ')
+                ].filter(Boolean).join(' ').toLocaleLowerCase('th');
             if (!hay.includes(q)) return false;
           }
           return true;
         });
 
         list.sort((a, b) => {
+          const aUp = typeof a._updatedMs === 'number' ? a._updatedMs : (a.updatedAt ? Date.parse(a.updatedAt) || 0 : 0);
+          const bUp = typeof b._updatedMs === 'number' ? b._updatedMs : (b.updatedAt ? Date.parse(b.updatedAt) || 0 : 0);
           if (f.sort === 'due_asc') {
-            const ao = isOverdue(a) ? 0 : (a.status !== 'closed' && a.dueAt) ? 1 : a.status !== 'closed' ? 2 : 3;
-            const bo = isOverdue(b) ? 0 : (b.status !== 'closed' && b.dueAt) ? 1 : b.status !== 'closed' ? 2 : 3;
+            const aDue = typeof a._dueMs === 'number' ? a._dueMs : (a.dueAt ? Date.parse(a.dueAt) : NaN);
+            const bDue = typeof b._dueMs === 'number' ? b._dueMs : (b.dueAt ? Date.parse(b.dueAt) : NaN);
+            const aHasDue = Number.isFinite(aDue);
+            const bHasDue = Number.isFinite(bDue);
+            const ao = (a.status !== 'closed' && a.caseMode !== 'record_only' && aHasDue && aDue < nowMs) ? 0
+              : (a.status !== 'closed' && aHasDue) ? 1
+              : a.status !== 'closed' ? 2 : 3;
+            const bo = (b.status !== 'closed' && b.caseMode !== 'record_only' && bHasDue && bDue < nowMs) ? 0
+              : (b.status !== 'closed' && bHasDue) ? 1
+              : b.status !== 'closed' ? 2 : 3;
             if (ao !== bo) return ao - bo;
-            if (a.dueAt && b.dueAt) return new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime();
-            return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+            if (aHasDue && bHasDue) return aDue - bDue;
+            return bUp - aUp;
           }
           if (f.sort === 'code_desc') return String(b.code).localeCompare(String(a.code), 'en', { numeric: true });
           if (f.sort === 'code_asc') return String(a.code).localeCompare(String(b.code), 'en', { numeric: true });
-          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+          return bUp - aUp;
         });
 
         return list;
       }
 
-      function renderCasesPanel() {
+      function renderCasesMoreBarHtml(remaining) {
+        if (remaining <= 0) return '';
+        const nextChunk = Math.min(CASES_WINDOW_STEP, remaining);
+        return `
+          <div id="cases-window-more" style="padding:14px 20px;text-align:center;border-top:1px solid var(--border);background:var(--bg-soft)">
+            <button class="btn btn-secondary btn-sm" type="button" data-action="cases-show-more">
+              แสดงเพิ่มอีก ${nextChunk.toLocaleString('th-TH')} รายการ (เหลือ ${remaining.toLocaleString('th-TH')})
+            </button>
+          </div>`;
+      }
+
+      function renderCasesPanel({ preserveWindow = false } = {}) {
         const container = $('#cases-list-container');
         const allCases = state.dashboard?.cases || [];
         const filtered = getFilteredCases();
         const f = state.filters;
+        const filterKey = JSON.stringify([f.query, f.status, f.caseType, f.caseMode, f.warehouse, f.category, f.sort]);
+        if (!preserveWindow && filterKey !== state.casesFilterKey) {
+          state.casesFilterKey = filterKey;
+          state.casesVisibleLimit = CASES_WINDOW_STEP;
+        }
         const hasFilters = Boolean(f.query.trim() || f.status !== 'all' || f.caseType !== 'all' || f.caseMode !== 'all' || f.warehouse !== 'all' || f.category !== 'all');
 
         $('#btn-clear-filters').hidden = !hasFilters;
@@ -4465,10 +4811,14 @@
           return;
         }
 
-        $('#case-footer-summary').textContent = `แสดง ${filtered.length.toLocaleString('th-TH')} จาก ${allCases.length.toLocaleString('th-TH')} เคส`;
+        const visible = filtered.slice(0, state.casesVisibleLimit);
+        const remaining = Math.max(0, filtered.length - visible.length);
+        $('#case-footer-summary').textContent = remaining > 0
+          ? `แสดง ${visible.length.toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} เคส (ทั้งหมด ${allCases.length.toLocaleString('th-TH')} เคส)`
+          : `แสดง ${filtered.length.toLocaleString('th-TH')} จาก ${allCases.length.toLocaleString('th-TH')} เคส`;
 
         if (state.viewMode === 'cards') {
-          container.innerHTML = `<div class="cards-grid">${filtered.map(item => renderCaseCardHtml(item)).join('')}</div>`;
+          container.innerHTML = `<div class="cards-grid">${visible.map(item => renderCaseCardHtml(item)).join('')}</div>${renderCasesMoreBarHtml(remaining)}`;
           return;
         }
 
@@ -4485,9 +4835,44 @@
                   <th scope="col" style="text-align:right">ดูข้อมูล</th>
                 </tr>
               </thead>
-              <tbody>${filtered.map(item => renderCaseRowHtml(item)).join('')}</tbody>
+              <tbody>${visible.map(item => renderCaseRowHtml(item)).join('')}</tbody>
             </table>
-          </div>`;
+          </div>${renderCasesMoreBarHtml(remaining)}`;
+      }
+
+      function showMoreCases() {
+        const container = $('#cases-list-container');
+        const allCases = state.dashboard?.cases || [];
+        const filtered = getFilteredCases();
+        const prevLimit = state.casesVisibleLimit;
+        state.casesVisibleLimit = prevLimit + CASES_WINDOW_STEP;
+        const added = filtered.slice(prevLimit, state.casesVisibleLimit);
+        const shownCount = Math.min(filtered.length, state.casesVisibleLimit);
+        const remaining = Math.max(0, filtered.length - shownCount);
+        const host = state.viewMode === 'cards'
+          ? container?.querySelector('.cards-grid')
+          : container?.querySelector('.case-table tbody');
+        if (host && added.length) {
+          const chunkHtml = state.viewMode === 'cards'
+            ? added.map(item => renderCaseCardHtml(item)).join('')
+            : added.map(item => renderCaseRowHtml(item)).join('');
+          host.insertAdjacentHTML('beforeend', chunkHtml);
+          const moreWrap = $('#cases-window-more');
+          if (remaining > 0 && moreWrap) {
+            const btn = moreWrap.querySelector('[data-action="cases-show-more"]');
+            if (btn) {
+              btn.textContent = `แสดงเพิ่มอีก ${Math.min(CASES_WINDOW_STEP, remaining).toLocaleString('th-TH')} รายการ (เหลือ ${remaining.toLocaleString('th-TH')})`;
+            }
+          } else {
+            moreWrap?.remove();
+          }
+          $('#case-footer-summary').textContent = remaining > 0
+            ? `แสดง ${shownCount.toLocaleString('th-TH')} จาก ${filtered.length.toLocaleString('th-TH')} เคส (ทั้งหมด ${allCases.length.toLocaleString('th-TH')} เคส)`
+            : `แสดง ${filtered.length.toLocaleString('th-TH')} จาก ${allCases.length.toLocaleString('th-TH')} เคส`;
+          if (state.detailCode) syncSelectedCaseHighlight(state.detailCode);
+          return;
+        }
+        renderCasesPanel({ preserveWindow: true });
       }
 
       function renderCaseBadgesHtml(item) {
@@ -4638,33 +5023,60 @@
         });
       }
 
-      async function openCaseDrawer(code) {
+      async function openCaseDrawer(code, { forceRefresh = false } = {}) {
         if (!code) return;
+        const generation = state.accessGeneration;
+        const seq = ++state.detailSeq;
+        state.detailController?.abort();
+        const controller = new AbortController();
+        state.detailController = controller;
+
         state.lastFocused = document.activeElement;
         state.detailCode = code;
-        state.detailData = null;
-        state.detailLoading = true;
         state.detailError = null;
         $('#detail-drawer').hidden = false;
         document.body.classList.add('modal-open');
         syncSelectedCaseHighlight(code);
-        renderDrawer();
-        $('.drawer-panel')?.focus();
+
+        const cached = !forceRefresh ? caseDetailCache.get(code) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+        if (cached && cacheAge < CASE_DETAIL_CACHE_TTL_MS) {
+          state.detailData = cached.data;
+          state.detailLoading = false;
+          renderDrawer();
+          $('.drawer-panel')?.focus();
+          if (cacheAge < CASE_DETAIL_REVALIDATE_MS) {
+            if (state.detailController === controller) state.detailController = null;
+            return;
+          }
+        } else {
+          state.detailData = null;
+          state.detailLoading = true;
+          renderDrawer();
+          $('.drawer-panel')?.focus();
+        }
 
         try {
-          const res = await adminPost('case_detail', { code });
-          if (state.detailCode !== code) return;
-          state.detailData = {
+          const res = await adminPost('case_detail', { code }, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || seq !== state.detailSeq || state.detailCode !== code) return;
+          const detailData = {
             case: res.case,
             updates: Array.isArray(res.updates) ? res.updates : [],
             people: Array.isArray(res.people) ? res.people : (res.case?.people || []),
             evidence: Array.isArray(res.evidence) ? res.evidence : []
           };
+          mhCacheSet(caseDetailCache, 30, code, detailData);
+          state.detailData = detailData;
+          state.detailError = null;
         } catch (err) {
-          if (state.detailCode !== code) return;
-          state.detailError = err.message || 'โหลดรายละเอียดเคสไม่สำเร็จ';
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.detailSeq || state.detailCode !== code) return;
+          if (!cached) {
+            state.detailError = err.message || 'โหลดรายละเอียดเคสไม่สำเร็จ';
+          }
         } finally {
-          if (state.detailCode === code) {
+          if (generation === state.accessGeneration && seq === state.detailSeq && state.detailCode === code) {
+            if (state.detailController === controller) state.detailController = null;
             state.detailLoading = false;
             renderDrawer();
           }
@@ -4673,9 +5085,13 @@
 
       function closeCaseDrawer() {
         if ($('#detail-drawer').hidden) return;
+        state.detailController?.abort();
+        state.detailController = null;
+        state.detailSeq++;
         $('#detail-drawer').hidden = true;
         state.detailCode = null;
         state.detailData = null;
+        state.detailLoading = false;
         document.body.classList.remove('modal-open');
         syncSelectedCaseHighlight(null);
         state.lastFocused?.focus?.();
@@ -4959,8 +5375,9 @@
         btn.textContent = 'กำลังบันทึก...';
         try {
           await adminPost('update_case', payload);
+          caseDetailCache.delete(c.code);
           toast(`อัปเดต ${c.code} แล้ว`, 'ok');
-          await Promise.all([loadDashboard(), openCaseDrawer(c.code)]);
+          await Promise.all([loadDashboard(), openCaseDrawer(c.code, { forceRefresh: true })]);
         } catch (err) {
           errEl.textContent = err.message || 'อัปเดตไม่สำเร็จ';
           errEl.hidden = false;
@@ -5194,9 +5611,10 @@
           const res = await adminPost(orig ? 'update_case' : 'create_case', payload, makeIdempotencyKey(intents.caseForm, payload));
           const saved = res?.case;
           if (!saved?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณาโหลดรายการล่าสุดก่อนลองส่งซ้ำ');
+          caseDetailCache.delete(saved.code);
           closeModal('case-modal');
           toast(orig ? `อัปเดต ${saved.code} แล้ว` : `เปิดเคส ${saved.code} แล้ว`, 'ok');
-          await Promise.all([loadDashboard(), openCaseDrawer(saved.code)]);
+          await Promise.all([loadDashboard(), openCaseDrawer(saved.code, { forceRefresh: true })]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกข้อมูลไม่สำเร็จ';
           errEl.hidden = false;
@@ -5335,9 +5753,10 @@
           const res = await adminPost('create_case', payload, makeIdempotencyKey(intents.recordForm, payload));
           const saved = res?.case;
           if (!saved?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณาโหลดรายการล่าสุดก่อนลองส่งซ้ำ');
+          caseDetailCache.delete(saved.code);
           closeModal('record-modal');
           toast(`บันทึกเคสปิดจบ ${saved.code} แล้ว`, 'ok');
-          await Promise.all([loadDashboard(), openCaseDrawer(saved.code)]);
+          await Promise.all([loadDashboard(), openCaseDrawer(saved.code, { forceRefresh: true })]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกเคสปิดจบไม่สำเร็จ';
           errEl.hidden = false;
@@ -5442,11 +5861,12 @@
           btn.disabled = false;
           state.closingCase = null;
           state.closeToken = null;
+          caseDetailCache.delete(c.code);
           closeModal('close-modal');
           toast(`ยืนยันปิดเคส ${res.case.code} แล้ว`, 'ok');
           await Promise.all([
             loadDashboard(),
-            ...(state.detailCode === c.code ? [openCaseDrawer(c.code)] : [])
+            ...(state.detailCode === c.code ? [openCaseDrawer(c.code, { forceRefresh: true })] : [])
           ]);
         } catch (err) {
           errEl.textContent = err.message || 'ยืนยันปิดเคสไม่สำเร็จ';
@@ -5461,20 +5881,31 @@
 
       // ===== Tab 2: SOP Library =====
       async function loadSops() {
+        const generation = state.accessGeneration;
+        const seq = ++state.sops.requestSeq;
+        state.sops.controller?.abort();
+        const controller = new AbortController();
+        state.sops.controller = controller;
         state.sops.loading = true;
         state.sops.error = null;
         renderSopGrid();
         try {
           const q = state.sops.query.trim();
-          const res = await adminPost(q ? 'sop_search' : 'sop_list', { query: q, status: state.sops.status });
+          const res = await adminPost(q ? 'sop_search' : 'sop_list', { query: q, status: state.sops.status }, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || seq !== state.sops.requestSeq) return;
           state.sops.items = Array.isArray(res.items) ? res.items : [];
           state.sops.total = Number(res.total ?? state.sops.items.length);
           state.sops.loaded = true;
         } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.sops.requestSeq) return;
           state.sops.error = err.message || 'โหลดคลัง SOP ไม่สำเร็จ';
         } finally {
-          state.sops.loading = false;
-          renderSopGrid();
+          if (generation === state.accessGeneration && seq === state.sops.requestSeq) {
+            if (state.sops.controller === controller) state.sops.controller = null;
+            state.sops.loading = false;
+            renderSopGrid();
+          }
         }
       }
 
@@ -5539,35 +5970,87 @@
         }).join('')}</div>`;
       }
 
-      async function openSopDetail(code) {
+      async function openSopDetail(code, { forceRefresh = false } = {}) {
+        const generation = state.accessGeneration;
+        const seq = ++state.sopDetailSeq;
+        state.sopDetailController?.abort();
+        const controller = new AbortController();
+        state.sopDetailController = controller;
+        state.sopHistoryController?.abort();
+        state.sopHistoryController = null;
+        state.sopHistorySeq++;
+
         state.sopDetailCode = code;
         state.sopDetailTab = 'content';
-        state.sopDetailData = null;
         state.sopHistoryData = null;
-        $('#sop-detail-title').textContent = code;
-        $('#sop-detail-sub').textContent = 'กำลังโหลด...';
-        $('#sop-detail-body').innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>`;
-        $('#sop-detail-foot').innerHTML = `<button class="btn btn-secondary btn-sm" type="button" data-close-modal="sop-detail-modal">ปิดหน้าต่าง</button>`;
-        openModal('sop-detail-modal');
+
+        const cached = !forceRefresh ? sopDetailCache.get(code) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+        if (cached && cacheAge < SOP_DETAIL_CACHE_TTL_MS) {
+          state.sopDetailData = cached.data;
+          openModal('sop-detail-modal');
+          renderSopDetailModal();
+          if (cacheAge < SOP_DETAIL_REVALIDATE_MS) {
+            if (state.sopDetailController === controller) state.sopDetailController = null;
+            return;
+          }
+        } else {
+          state.sopDetailData = null;
+          $('#sop-detail-title').textContent = code;
+          $('#sop-detail-sub').textContent = 'กำลังโหลด...';
+          $('#sop-detail-body').innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>`;
+          $('#sop-detail-foot').innerHTML = `<button class="btn btn-secondary btn-sm" type="button" data-close-modal="sop-detail-modal">ปิดหน้าต่าง</button>`;
+          openModal('sop-detail-modal');
+        }
+
         try {
-          const res = await adminPost('sop_detail', { code });
-          if (state.sopDetailCode !== code) return;
+          const res = await adminPost('sop_detail', { code }, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || seq !== state.sopDetailSeq || state.sopDetailCode !== code) return;
+          if (res?.sop) mhCacheSet(sopDetailCache, 30, code, res.sop);
           state.sopDetailData = res.sop;
           renderSopDetailModal();
         } catch (err) {
-          if (state.sopDetailCode !== code) return;
-          $('#sop-detail-body').innerHTML = `<div class="form-error-box">${escapeHtml(err.message || 'โหลด SOP ไม่สำเร็จ')}</div>`;
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.sopDetailSeq || state.sopDetailCode !== code) return;
+          if (!cached) {
+            $('#sop-detail-body').innerHTML = `<div class="form-error-box">${escapeHtml(err.message || 'โหลด SOP ไม่สำเร็จ')}</div>`;
+          }
+        } finally {
+          if (state.sopDetailController === controller) state.sopDetailController = null;
         }
       }
 
-      async function loadSopHistory(code) {
+      async function loadSopHistory(code, { forceRefresh = false } = {}) {
+        const generation = state.accessGeneration;
+        const seq = ++state.sopHistorySeq;
+        state.sopHistoryController?.abort();
+        const controller = new AbortController();
+        state.sopHistoryController = controller;
+
+        const cached = !forceRefresh ? sopHistoryCache.get(code) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+        if (cached && cacheAge < SOP_DETAIL_CACHE_TTL_MS) {
+          state.sopHistoryData = cached.data;
+          renderSopDetailModal();
+          if (cacheAge < SOP_DETAIL_REVALIDATE_MS) {
+            if (state.sopHistoryController === controller) state.sopHistoryController = null;
+            return;
+          }
+        }
+
         try {
-          const res = await adminPost('sop_history', { code });
-          if (state.sopDetailCode !== code) return;
-          state.sopHistoryData = res.revisions || [];
+          const res = await adminPost('sop_history', { code }, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || seq !== state.sopHistorySeq || state.sopDetailCode !== code) return;
+          const revs = Array.isArray(res.revisions) ? res.revisions : [];
+          mhCacheSet(sopHistoryCache, 30, code, revs);
+          state.sopHistoryData = revs;
           renderSopDetailModal();
         } catch (err) {
-          toast(err.message || 'โหลดประวัติ SOP ไม่สำเร็จ', 'err');
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.sopHistorySeq || state.sopDetailCode !== code) return;
+          if (!cached) toast(err.message || 'โหลดประวัติ SOP ไม่สำเร็จ', 'err');
+        } finally {
+          if (state.sopHistoryController === controller) state.sopHistoryController = null;
         }
       }
 
@@ -5690,9 +6173,11 @@
         try {
           const res = await adminPost(base ? 'sop_update' : 'sop_create', payload, makeIdempotencyKey(intents.sopForm, payload));
           if (!res?.sop?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณารีเฟรชคลัง SOP แล้วตรวจผล');
+          sopDetailCache.delete(res.sop.code);
+          sopHistoryCache.delete(res.sop.code);
           closeModal('sop-form-modal');
           toast(base ? `อัปเดต ${res.sop.code} (v${res.sop.version}) แล้ว` : `เพิ่ม ${res.sop.code} แล้ว`, 'ok');
-          await Promise.all([loadSops(), openSopDetail(res.sop.code)]);
+          await Promise.all([loadSops(), openSopDetail(res.sop.code, { forceRefresh: true })]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึก SOP ไม่สำเร็จ';
           errEl.hidden = false;
@@ -5711,6 +6196,9 @@
         try {
           const payload = { code: sop.code, expectedVersion: sop.version, archived };
           const res = await adminPost('sop_archive', payload, makeIdempotencyKey(intents.sopArchive, payload));
+          sopDetailCache.delete(sop.code);
+          sopHistoryCache.delete(sop.code);
+          if (res?.sop) mhCacheSet(sopDetailCache, 30, sop.code, res.sop);
           state.sopDetailData = res.sop;
           toast(archived ? `เก็บ ${sop.code} เข้าคลังแล้ว` : `นำ ${sop.code} กลับมาใช้แล้ว`, 'ok');
           renderSopDetailModal();
@@ -5793,13 +6281,17 @@
 
       let aliasReviewRequest = 0;
       async function loadAliasSuggestions() {
+        const generation = state.accessGeneration;
         const version = ++aliasReviewRequest;
+        state.aliases.suggestController?.abort();
+        const controller = new AbortController();
+        state.aliases.suggestController = controller;
         const container = $('#alias-proposals');
         if (state.demo) { container.textContent = 'เข้าสู่ระบบเพื่อดูข้อเสนอจากกลุ่ม Test case'; return; }
         container.textContent = 'กำลังโหลดข้อเสนอ…';
         try {
-          const result = await adminPost('list_alias_suggestions');
-          if (version !== aliasReviewRequest) return;
+          const result = await adminPost('list_alias_suggestions', {}, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || version !== aliasReviewRequest) return;
           container.replaceChildren();
           if (!result.items?.length) {
             container.textContent = 'ยังไม่มีคำย่อรอตรวจ';
@@ -5832,24 +6324,40 @@
             container.append(row);
           }
         } catch (err) {
-          if (version === aliasReviewRequest) container.textContent = 'โหลดข้อเสนอไม่สำเร็จ กรุณากดรีเฟรชคำย่อ';
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation === state.accessGeneration && version === aliasReviewRequest) {
+            container.textContent = 'โหลดข้อเสนอไม่สำเร็จ กรุณากดรีเฟรชคำย่อ';
+          }
+        } finally {
+          if (state.aliases.suggestController === controller) state.aliases.suggestController = null;
         }
       }
 
       async function loadAliases() {
+        const generation = state.accessGeneration;
+        const seq = ++state.aliases.requestSeq;
+        state.aliases.controller?.abort();
+        const controller = new AbortController();
+        state.aliases.controller = controller;
         void loadAliasSuggestions();
         state.aliases.loading = true;
         state.aliases.error = null;
         renderAliasesList();
         try {
-          const res = await adminPost('list_product_aliases', {});
+          const res = await adminPost('list_product_aliases', {}, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration || seq !== state.aliases.requestSeq) return;
           state.aliases.items = Array.isArray(res.items) ? res.items : [];
           state.aliases.loaded = true;
         } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.aliases.requestSeq) return;
           state.aliases.error = err.message || 'โหลดคำย่อสินค้าไม่สำเร็จ';
         } finally {
-          state.aliases.loading = false;
-          renderAliasesList();
+          if (generation === state.accessGeneration && seq === state.aliases.requestSeq) {
+            if (state.aliases.controller === controller) state.aliases.controller = null;
+            state.aliases.loading = false;
+            renderAliasesList();
+          }
         }
       }
 
@@ -6027,12 +6535,19 @@
       }
 
       async function loadReviewSummary() {
+        const generation = state.accessGeneration;
+        state.review.summaryController?.abort();
+        const controller = new AbortController();
+        state.review.summaryController = controller;
         try {
-          const res = await adminPost('unanswered_review_summary', { limit: 50 });
+          const res = await adminPost('unanswered_review_summary', { limit: 50 }, '', { signal: controller.signal });
+          if (generation !== state.accessGeneration) return;
           state.review.summary = res;
           renderReviewSummaryStrip();
         } catch (_) {
           // Summary strip is supplementary; list view handles primary errors.
+        } finally {
+          if (state.review.summaryController === controller) state.review.summaryController = null;
         }
       }
 
@@ -6044,36 +6559,138 @@
         await Promise.all([loadReviews(), loadReviewSummary()]);
       }
 
+      function renderReviewItemHtml(it, idx) {
+        const unans = isAnswerUnanswered(it.answer);
+        const routes = { deterministic: 'คำสั่งตรง', voice: 'ข้อความเสียง', thai_planner: 'คำถามหลายเรื่อง' };
+        const tools = { product: 'สินค้า', warehouse: 'คลัง', sop: 'คู่มือ', case: 'เคส', transcribe: 'ถอดเสียง' };
+        const reasons = { voice_unavailable: 'เปิดหรือถอดคลิปไม่ได้', review_requested: 'รอตรวจคำตอบ' };
+        const diagnostic = [
+          Object.hasOwn(routes, it.route) ? routes[it.route] : '',
+          Array.isArray(it.toolCalls) ? it.toolCalls.filter(name => Object.hasOwn(tools, name)).map(name => tools[name]).join(', ') : '',
+          Number.isInteger(it.latencyMs) && it.latencyMs >= 0 ? it.latencyMs.toLocaleString('th-TH') + ' มิลลิวินาที' : '',
+          Object.hasOwn(reasons, it.fallbackReason) ? reasons[it.fallbackReason] : '',
+        ].filter(Boolean).join(' · ');
+        return `
+          <div class="review-item ${it.marked ? 'is-marked' : ''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <span style="font-size:12px;color:var(--text-muted)">${escapeHtml(formatLongDate(it.createdAt))}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                ${unans ? '<span class="badge badge-overdue">บอตยังตอบไม่ได้</span>' : '<span class="badge badge-closed">ตอบแล้ว</span>'}
+                ${it.marked ? '<span class="badge badge-open">★ ปักหมุดแล้ว</span>' : ''}
+              </div>
+            </div>
+            <strong style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(it.question)}</strong>
+            ${diagnostic ? `<p style="margin:0;font-size:12px;color:var(--text-muted)">${escapeHtml(diagnostic)}</p>` : ''}
+            <details class="orig-details" ${unans ? 'open' : ''}>
+              <summary><span>คำตอบของ Case-Bot</span></summary>
+              <div class="orig-body">${escapeHtml(it.answer)}</div>
+            </details>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-xs btn-star ${it.marked ? 'is-marked' : ''}" type="button" data-review-mark="${escapeHtml(it.id)}" data-marked="${String(!it.marked)}">
+                ${it.marked ? '★ เลิกปักหมุด' : '☆ ปักหมุด'}
+              </button>
+              <button class="btn btn-secondary btn-xs" type="button" data-prefill-review-idx="${idx}">
+                + สร้างคำย่อจากคำถามนี้
+              </button>
+              <button class="btn btn-danger-soft btn-xs" type="button" data-review-clear="${escapeHtml(it.id)}">ลบรายการ</button>
+            </div>
+          </div>
+        `;
+      }
+
       async function loadReviews(appendBefore = null) {
+        const generation = state.accessGeneration;
+        const seq = ++state.review.requestSeq;
+        const requestedMode = state.review.mode;
+        state.review.controller?.abort();
+        const controller = new AbortController();
+        state.review.controller = controller;
         state.review.loading = true;
         state.review.error = null;
-        if (!appendBefore) renderReviewList();
+        if (appendBefore) {
+          const moreBtn = $('#btn-review-more');
+          if (moreBtn) {
+            moreBtn.disabled = true;
+            moreBtn.textContent = 'กำลังโหลด...';
+          }
+        } else {
+          renderReviewList();
+        }
+        let appendedInPlace = false;
         try {
-          if (state.review.mode === 'unanswered') {
+          if (requestedMode === 'unanswered') {
             const res = await adminPost('unanswered_review_summary', {
               ...(appendBefore ? { before: appendBefore } : {}),
               limit: 50
-            });
+            }, '', { signal: controller.signal });
+            if (generation !== state.accessGeneration || seq !== state.review.requestSeq) return;
             state.review.summary = res;
             state.review.nextCursor = res.nextCursor || null;
             state.review.loaded = true;
           } else {
             const res = await adminPost('question_review_list', {
-              markedOnly: state.review.mode === 'marked',
+              markedOnly: requestedMode === 'marked',
               ...(appendBefore ? { before: appendBefore } : {}),
               limit: 30
-            });
+            }, '', { signal: controller.signal });
+            if (generation !== state.accessGeneration || seq !== state.review.requestSeq) return;
             const incoming = Array.isArray(res.items) ? res.items : [];
+            const prevLen = state.review.items.length;
             state.review.items = appendBefore ? [...state.review.items, ...incoming] : incoming;
             state.review.nextCursor = res.nextCursor || null;
             state.review.loaded = true;
+
+            if (appendBefore) {
+              const container = $('#review-list-container');
+              const existingItems = container?.querySelector('.review-item');
+              if (container && existingItems) {
+                const newValid = incoming
+                  .map((item, i) => ({ item, index: prevLen + i }))
+                  .filter(({ item }) => typeof item?.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim());
+                const chunkHtml = newValid.map(({ item, index }) => renderReviewItemHtml(item, index)).join('');
+                const moreWrap = $('#review-more-wrap');
+                if (chunkHtml) {
+                  if (moreWrap) moreWrap.insertAdjacentHTML('beforebegin', chunkHtml);
+                  else container.insertAdjacentHTML('beforeend', chunkHtml);
+                }
+                if (state.review.nextCursor) {
+                  const btn = $('#btn-review-more');
+                  if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = 'โหลดรายการก่อนหน้า';
+                  }
+                } else {
+                  moreWrap?.remove();
+                }
+                const totalValid = state.review.items.filter(item =>
+                  typeof item?.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim()
+                ).length;
+                $('#review-summary-badge').textContent = `${totalValid.toLocaleString('th-TH')} รายการ`;
+                appendedInPlace = true;
+              }
+            }
           }
         } catch (err) {
-          state.review.error = err.message || 'โหลดบันทึกคำถามไม่สำเร็จ';
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (generation !== state.accessGeneration || seq !== state.review.requestSeq) return;
+          if (appendBefore) {
+            const moreBtn = $('#btn-review-more');
+            if (moreBtn) {
+              moreBtn.disabled = false;
+              moreBtn.textContent = 'โหลดรายการก่อนหน้า';
+            }
+            toast(err.message || 'โหลดบันทึกคำถามเพิ่มเติมไม่สำเร็จ', 'err');
+            appendedInPlace = true;
+          } else {
+            state.review.error = err.message || 'โหลดบันทึกคำถามไม่สำเร็จ';
+          }
         } finally {
-          state.review.loading = false;
-          renderReviewSummaryStrip();
-          renderReviewList();
+          if (generation === state.accessGeneration && seq === state.review.requestSeq) {
+            if (state.review.controller === controller) state.review.controller = null;
+            state.review.loading = false;
+            renderReviewSummaryStrip();
+            if (!appendedInPlace) renderReviewList();
+          }
         }
       }
 
@@ -6159,45 +6776,8 @@
           return;
         }
 
-        container.innerHTML = items.map(({ item: it, index: idx }) => {
-          const unans = isAnswerUnanswered(it.answer);
-          const routes = { deterministic: 'คำสั่งตรง', voice: 'ข้อความเสียง', thai_planner: 'คำถามหลายเรื่อง' };
-          const tools = { product: 'สินค้า', warehouse: 'คลัง', sop: 'คู่มือ', case: 'เคส', transcribe: 'ถอดเสียง' };
-          const reasons = { voice_unavailable: 'เปิดหรือถอดคลิปไม่ได้', review_requested: 'รอตรวจคำตอบ' };
-          const diagnostic = [
-            Object.hasOwn(routes, it.route) ? routes[it.route] : '',
-            Array.isArray(it.toolCalls) ? it.toolCalls.filter(name => Object.hasOwn(tools, name)).map(name => tools[name]).join(', ') : '',
-            Number.isInteger(it.latencyMs) && it.latencyMs >= 0 ? it.latencyMs.toLocaleString('th-TH') + ' มิลลิวินาที' : '',
-            Object.hasOwn(reasons, it.fallbackReason) ? reasons[it.fallbackReason] : '',
-          ].filter(Boolean).join(' · ');
-          return `
-            <div class="review-item ${it.marked ? 'is-marked' : ''}">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                <span style="font-size:12px;color:var(--text-muted)">${escapeHtml(formatLongDate(it.createdAt))}</span>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-                  ${unans ? '<span class="badge badge-overdue">บอตยังตอบไม่ได้</span>' : '<span class="badge badge-closed">ตอบแล้ว</span>'}
-                  ${it.marked ? '<span class="badge badge-open">★ ปักหมุดแล้ว</span>' : ''}
-                </div>
-              </div>
-              <strong style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(it.question)}</strong>
-              ${diagnostic ? `<p style="margin:0;font-size:12px;color:var(--text-muted)">${escapeHtml(diagnostic)}</p>` : ''}
-              <details class="orig-details" ${unans ? 'open' : ''}>
-                <summary><span>คำตอบของ Case-Bot</span></summary>
-                <div class="orig-body">${escapeHtml(it.answer)}</div>
-              </details>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-                <button class="btn btn-xs btn-star ${it.marked ? 'is-marked' : ''}" type="button" data-review-mark="${escapeHtml(it.id)}" data-marked="${String(!it.marked)}">
-                  ${it.marked ? '★ เลิกปักหมุด' : '☆ ปักหมุด'}
-                </button>
-                <button class="btn btn-secondary btn-xs" type="button" data-prefill-review-idx="${idx}">
-                  + สร้างคำย่อจากคำถามนี้
-                </button>
-                <button class="btn btn-danger-soft btn-xs" type="button" data-review-clear="${escapeHtml(it.id)}">ลบรายการ</button>
-              </div>
-            </div>
-          `;
-        }).join('') + (state.review.nextCursor ? `
-          <div style="padding:16px;text-align:center;border-top:1px solid var(--border);background:var(--bg-soft)">
+        container.innerHTML = items.map(({ item: it, index: idx }) => renderReviewItemHtml(it, idx)).join('') + (state.review.nextCursor ? `
+          <div id="review-more-wrap" style="padding:16px;text-align:center;border-top:1px solid var(--border);background:var(--bg-soft)">
             <button id="btn-review-more" class="btn btn-secondary btn-sm" type="button" ${state.review.loading ? 'disabled' : ''}>${state.review.loading ? 'กำลังโหลด...' : 'โหลดรายการก่อนหน้า'}</button>
           </div>` : '');
       }
@@ -6270,9 +6850,13 @@
         if (!canToggle) {
           state.members.showAdminSpend = false;
           btn.setAttribute('aria-pressed', 'false');
+          btn.dataset.renderKey = 'hidden';
           return;
         }
         const on = state.members.showAdminSpend === true;
+        const nextKey = on ? 'on' : 'off';
+        if (btn.dataset.renderKey === nextKey) return;
+        btn.dataset.renderKey = nextKey;
         btn.setAttribute('aria-pressed', String(on));
         btn.innerHTML = on
           ? `<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>ซ่อนยอดเงิน (฿)</span>`
@@ -6303,9 +6887,14 @@
         const cov = state.members.dataCoverage;
         if (!cov) {
           bar.hidden = true;
+          bar.dataset.renderKey = '';
           bar.replaceChildren();
           return;
         }
+        const stale = cov.pointsBalanceStale === true || state.members.freshness === 'stale';
+        const covKey = `${cov.billsFrom || ''}|${cov.billsTo || ''}|${cov.billsCount || 0}|${cov.pointsHistoryFrom || ''}|${cov.pointsHistoryTo || ''}|${cov.billsSyncedAt || ''}|${cov.pointsBalanceAt || ''}|${stale ? 1 : 0}`;
+        if (!bar.hidden && bar.dataset.renderKey === covKey) return;
+        bar.dataset.renderKey = covKey;
         const billsRange = cov.billsFrom && cov.billsTo
           ? `${mhFormatThaiDate(cov.billsFrom)} – ${mhFormatThaiDate(cov.billsTo)}`
           : 'ยังไม่มีข้อมูลบิล';
@@ -6314,7 +6903,6 @@
           : 'ยังไม่มีประวัติแต้ม';
         const billsSync = cov.billsSyncedAt ? mhFormatThaiDateTime(cov.billsSyncedAt) : '—';
         const ptsSync = cov.pointsBalanceAt ? mhFormatThaiDateTime(cov.pointsBalanceAt) : '—';
-        const stale = cov.pointsBalanceStale === true || state.members.freshness === 'stale';
         bar.hidden = false;
         bar.innerHTML = `
           <div class="mh-coverage-items">
@@ -6468,6 +7056,60 @@
         state.members.loadedView = state.members.view;
       }
 
+      function syncChurnBarControls() {
+        const churnBar = $('#mh-admin-churn-bar');
+        if (!churnBar) return;
+        const showChurn = isExactAdminUser(state.user) && state.members.view === 'all';
+        if (!showChurn) {
+          churnBar.hidden = true;
+          churnBar.replaceChildren();
+          return;
+        }
+        churnBar.hidden = false;
+        const minBaht = state.members.minMonthlyBaht;
+        const minDays = state.members.minDaysAbsent;
+        if (!churnBar.querySelector('#mh-min-baht-input')) {
+          churnBar.innerHTML = `
+            <span class="mh-admin-churn-label">ยอดซื้อสูง / เสี่ยงหาย (ADMIN)</span>
+            <div class="mh-admin-churn-presets" role="group" aria-label="ตัวกรองยอดซื้อเฉลี่ยต่อเดือน">
+              <button class="mh-chip" type="button" data-mh-min-baht="" aria-pressed="true">ทั้งหมด</button>
+              <button class="mh-chip" type="button" data-mh-min-baht="20000" aria-pressed="false">≥ ฿20,000/เดือน</button>
+              <button class="mh-chip" type="button" data-mh-min-baht="50000" aria-pressed="false">≥ ฿50,000/เดือน</button>
+              <button class="mh-chip mh-chip-danger" type="button" data-mh-min-days="30" aria-pressed="false">หาย ≥ 30 วัน</button>
+            </div>
+            <div class="mh-admin-churn-inputs">
+              <label class="mh-admin-num-field">
+                <span>ขั้นต่ำ/เดือน (฿)</span>
+                <input id="mh-min-baht-input" class="mh-admin-num-input" type="number" min="1" max="100000000" step="1000" inputmode="numeric" placeholder="เช่น 20000" aria-label="ยอดซื้อเฉลี่ยต่อเดือนขั้นต่ำ (บาท)">
+              </label>
+              <label class="mh-admin-num-field">
+                <span>หายอย่างน้อย (วัน)</span>
+                <input id="mh-min-days-input" class="mh-admin-num-input days" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="เช่น ≥ 30" aria-label="จำนวนวันที่ไม่ซื้ออย่างน้อย (วัน)">
+              </label>
+              <button class="btn btn-ghost btn-xs" type="button" data-mh-churn-reset="1" hidden>ล้างตัวกรองยอดสูง</button>
+            </div>
+          `;
+        }
+        churnBar.querySelectorAll('[data-mh-min-baht]').forEach(btn => {
+          const raw = btn.dataset.mhMinBaht;
+          const target = raw ? Number(raw) : null;
+          const pressed = target === null ? minBaht == null : minBaht === target;
+          btn.setAttribute('aria-pressed', String(pressed));
+        });
+        const daysBtn = churnBar.querySelector('[data-mh-min-days="30"]');
+        if (daysBtn) daysBtn.setAttribute('aria-pressed', String(minDays === 30));
+        const bahtInp = churnBar.querySelector('#mh-min-baht-input');
+        if (bahtInp && document.activeElement !== bahtInp) {
+          bahtInp.value = minBaht != null ? String(minBaht) : '';
+        }
+        const daysInp = churnBar.querySelector('#mh-min-days-input');
+        if (daysInp && document.activeElement !== daysInp) {
+          daysInp.value = minDays != null ? String(minDays) : '';
+        }
+        const resetBtn = churnBar.querySelector('[data-mh-churn-reset]');
+        if (resetBtn) resetBtn.hidden = minBaht == null && minDays == null;
+      }
+
       function renderMembersToolbar() {
         const view = state.members.view;
         const chipsHost = $('#mh-filter-chips');
@@ -6554,58 +7196,7 @@
           }
         }
 
-        const churnBar = $('#mh-admin-churn-bar');
-        if (churnBar) {
-          const showChurn = isExactAdminUser(state.user) && view === 'all';
-          if (!showChurn) {
-            churnBar.hidden = true;
-            churnBar.replaceChildren();
-          } else {
-            churnBar.hidden = false;
-            const minBaht = state.members.minMonthlyBaht;
-            const minDays = state.members.minDaysAbsent;
-            if (!churnBar.querySelector('#mh-min-baht-input')) {
-              churnBar.innerHTML = `
-                <span class="mh-admin-churn-label">ยอดซื้อสูง / เสี่ยงหาย (ADMIN)</span>
-                <div class="mh-admin-churn-presets" role="group" aria-label="ตัวกรองยอดซื้อเฉลี่ยต่อเดือน">
-                  <button class="mh-chip" type="button" data-mh-min-baht="" aria-pressed="true">ทั้งหมด</button>
-                  <button class="mh-chip" type="button" data-mh-min-baht="20000" aria-pressed="false">≥ ฿20,000/เดือน</button>
-                  <button class="mh-chip" type="button" data-mh-min-baht="50000" aria-pressed="false">≥ ฿50,000/เดือน</button>
-                  <button class="mh-chip mh-chip-danger" type="button" data-mh-min-days="30" aria-pressed="false">หาย ≥ 30 วัน</button>
-                </div>
-                <div class="mh-admin-churn-inputs">
-                  <label class="mh-admin-num-field">
-                    <span>ขั้นต่ำ/เดือน (฿)</span>
-                    <input id="mh-min-baht-input" class="mh-admin-num-input" type="number" min="1" max="100000000" step="1000" inputmode="numeric" placeholder="เช่น 20000" aria-label="ยอดซื้อเฉลี่ยต่อเดือนขั้นต่ำ (บาท)">
-                  </label>
-                  <label class="mh-admin-num-field">
-                    <span>หายอย่างน้อย (วัน)</span>
-                    <input id="mh-min-days-input" class="mh-admin-num-input days" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="เช่น ≥ 30" aria-label="จำนวนวันที่ไม่ซื้ออย่างน้อย (วัน)">
-                  </label>
-                  <button class="btn btn-ghost btn-xs" type="button" data-mh-churn-reset="1" hidden>ล้างตัวกรองยอดสูง</button>
-                </div>
-              `;
-            }
-            churnBar.querySelectorAll('[data-mh-min-baht]').forEach(btn => {
-              const raw = btn.dataset.mhMinBaht;
-              const target = raw ? Number(raw) : null;
-              const pressed = target === null ? minBaht == null : minBaht === target;
-              btn.setAttribute('aria-pressed', String(pressed));
-            });
-            const daysBtn = churnBar.querySelector('[data-mh-min-days="30"]');
-            if (daysBtn) daysBtn.setAttribute('aria-pressed', String(minDays === 30));
-            const bahtInp = churnBar.querySelector('#mh-min-baht-input');
-            if (bahtInp && document.activeElement !== bahtInp) {
-              bahtInp.value = minBaht != null ? String(minBaht) : '';
-            }
-            const daysInp = churnBar.querySelector('#mh-min-days-input');
-            if (daysInp && document.activeElement !== daysInp) {
-              daysInp.value = minDays != null ? String(minDays) : '';
-            }
-            const resetBtn = churnBar.querySelector('[data-mh-churn-reset]');
-            if (resetBtn) resetBtn.hidden = minBaht == null && minDays == null;
-          }
-        }
+        syncChurnBarControls();
       }
 
       async function loadMembersTab({ resetOffset = false, forceRefresh = false } = {}) {
@@ -6664,18 +7255,22 @@
               payload.minDaysAbsent = Math.min(3650, Math.round(minDays));
             }
           }
+          state.members.lastFetchedChurnKey = `${payload.minMonthlyBaht ?? ''}|${payload.minDaysAbsent ?? ''}`;
         }
 
         const cacheKey = `${endpointKey}:${JSON.stringify(payload)}`;
         if (forceRefresh) {
           invalidateMembersCaches();
         }
+        const container = $('#members-list-container');
         const cached = !forceRefresh ? memberHubCache.get(cacheKey) : null;
         const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
         if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
           applyMembersHubResponse(view, cached.data);
           state.members.loading = false;
           state.members.error = null;
+          container?.classList.remove('is-refreshing');
+          container?.removeAttribute('aria-busy');
           renderMembersToolbar();
           renderMembersList();
           if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
@@ -6687,12 +7282,22 @@
         const controller = new AbortController();
         state.members.hubController = controller;
         const silentBg = Boolean(cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS);
+        const canDimExisting = !silentBg && state.members.loadedView === view
+          && Boolean(container && container.children.length && !container.querySelector('.mh-skeleton-wrap'));
         if (!silentBg) {
           state.members.loading = true;
-          state.members.loadedView = null;
           state.members.error = null;
-          renderMembersToolbar();
-          renderMembersList();
+          if (canDimExisting) {
+            container.classList.add('is-refreshing');
+            container.setAttribute('aria-busy', 'true');
+            renderMembersToolbar();
+          } else {
+            state.members.loadedView = null;
+            container?.classList.remove('is-refreshing');
+            container?.removeAttribute('aria-busy');
+            renderMembersToolbar();
+            renderMembersList();
+          }
         }
 
         try {
@@ -6712,6 +7317,8 @@
         } finally {
           if (generation === state.accessGeneration && reqSeq === state.members.requestSeq) {
             state.members.loading = false;
+            container?.classList.remove('is-refreshing');
+            container?.removeAttribute('aria-busy');
             renderMembersToolbar();
             renderMembersList();
           }
@@ -6862,9 +7469,34 @@
         `;
       }
 
+      function syncMembersHeaderPopover() {
+        const container = $('#members-list-container');
+        if (!container) return;
+        container.querySelectorAll('.mh-col-popover').forEach(el => el.remove());
+        const openCol = state.members.openHeaderFilter;
+        container.querySelectorAll('[data-mh-col-filter]').forEach(btn => {
+          btn.setAttribute('aria-expanded', String(btn.dataset.mhColFilter === openCol));
+        });
+        if (!openCol) return;
+        const btn = container.querySelector(`[data-mh-col-filter="${openCol}"]`);
+        const th = btn?.closest('th');
+        if (!th) return;
+        const popHtml = mhRenderColPopover(openCol);
+        if (popHtml) th.insertAdjacentHTML('beforeend', popHtml);
+      }
+
+      function updateMembersLiveStatus(text) {
+        const el = $('#members-live-status');
+        if (el && el.textContent !== text) el.textContent = text;
+      }
+
       function renderMembersList() {
         const container = $('#members-list-container');
         if (!container) return;
+        if (!state.members.loading) {
+          container.classList.remove('is-refreshing');
+          container.removeAttribute('aria-busy');
+        }
 
         renderMembersAdminSpendToggle();
         renderMembersCoverageBar();
@@ -6900,6 +7532,7 @@
         }
         if (state.members.error) {
           container.innerHTML = `<div class="empty-state"><div class="form-error-box">${escapeHtml(state.members.error)}</div><button class="btn btn-secondary mh-btn-touch" type="button" data-action="retry-members">ลองอีกครั้ง</button></div>`;
+          updateMembersLiveStatus(state.members.error);
           return;
         }
 
@@ -7063,31 +7696,19 @@
             || (state.members.customerTag && state.members.customerTag !== 'all')
             || (isExactAdminUser(state.user) && (state.members.minMonthlyBaht != null || state.members.minDaysAbsent != null))
           );
-          const tableRows = members.length
-            ? members.map(m => {
-                const id = mhMemberId(m);
-                const name = mhMemberDisplayName(m);
-                const code = mhMemberCode(m);
-                const cad = m.cadence || {};
-                const meta = mhStatusMeta(cad.statusCode);
-                const tagsInline = (m.customerTags || []).join(' · ');
-                const extraFlags = [
-                  (m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : '',
-                  (m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''
-                ].filter(Boolean).join('');
-                const am = showAdminMetrics && m?.adminMetrics && typeof m.adminMetrics === 'object' ? m.adminMetrics : null;
-                const adminCell = showAdminMetrics
-                  ? `<td class="num">
-                      ${am ? `<div class="mh-admin-metrics-cell tabular" data-admin-metrics-row="1">
-                        <div><span style="color:var(--text-muted)">เฉลี่ย/เดือน:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.avgMonthlyNetSatang90d))}</b></div>
-                        <div><span style="color:var(--text-muted)">เดือนนี้:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.currentMonthNetSatang))}</b></div>
-                        <div style="display:inline-flex;align-items:center;gap:5px"><span style="color:var(--text-muted)">MoM %:</span>${mhRenderMomBadge(am.momMtdDeltaPct)}</div>
-                      </div>` : '<span style="color:var(--text-muted)">—</span>'}
-                    </td>`
-                  : '';
-                return `
-                  <tr data-row-member="${escapeHtml(id)}" class="${cad.statusCode === 'overdue' ? 'is-overdue' : ''}">
-                    <td>
+
+          if (mobileMq.matches) {
+            const mobileCards = members.length
+              ? members.map(m => {
+                  const id = mhMemberId(m);
+                  const name = mhMemberDisplayName(m);
+                  const code = mhMemberCode(m);
+                  const cad = m.cadence || {};
+                  const meta = mhStatusMeta(cad.statusCode);
+                  const isUrgent = cad.statusCode === 'overdue';
+                  const tagsInline = (m.customerTags || []).join(' · ');
+                  return `
+                    <article class="mh-card mh-member-card ${isUrgent ? 'is-urgent' : ''}">
                       <div class="mh-member-head">
                         <span class="mh-member-name">${escapeHtml(name)}</span>
                         ${mhRenderDotBadge(meta)}
@@ -7096,86 +7717,110 @@
                         <span class="code-pill tabular">${escapeHtml(code)}</span>
                         ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
                         ${tagsInline ? `<span style="color:var(--text-secondary);font-weight:600">${escapeHtml(tagsInline)}</span>` : ''}
-                        ${Array.isArray(m.aliases) && m.aliases.length ? `<span>ชื่อเรียก: ${escapeHtml(m.aliases.join(', '))}</span>` : ''}
-                        ${extraFlags}
                       </div>
-                    </td>
-                    <td>
-                      <div style="font-weight:600;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติบิล')}</div>
-                      <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px">
-                        ${cad.lastPurchaseDate ? `ซื้อล่าสุด ${escapeHtml(mhFormatThaiDate(cad.lastPurchaseDate))}` : 'ยังไม่มีข้อมูลวันซื้อล่าสุด'}
-                        ${m.hasDroppedSku ? ` · <span style="color:#be123c;font-weight:600">หยุดสั่ง ${Number(m.droppedSkuCount || 0)} สินค้า</span>` : ''}
+                      <div class="mh-card-grid">
+                        <div class="mh-card-stat">
+                          <span>จังหวะการซื้อ</span>
+                          <strong>${escapeHtml(cad.statusSummary || '—')}</strong>
+                        </div>
+                        <div class="mh-card-stat">
+                          <span>แต้มคงเหลือ</span>
+                          <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
+                        </div>
                       </div>
-                    </td>
-                    <td class="num">
-                      <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
-                      ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
-                    </td>
-                    ${adminCell}
-                    <td class="num">
-                      <button class="btn btn-ghost btn-sm" type="button" data-open-member="${escapeHtml(id)}" style="color:var(--text-secondary)">รายละเอียด ›</button>
-                    </td>
-                  </tr>
-                `;
-              }).join('')
-            : `<tr><td colspan="${showAdminMetrics ? 5 : 4}"><div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div></td></tr>`;
+                      ${renderCardAdminMetrics(m)}
+                      <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        ${(m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : ''}
+                        ${(m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''}
+                      </div>
+                      <button class="btn btn-secondary mh-btn-touch" style="width:100%" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
+                    </article>
+                  `;
+                }).join('')
+              : `<div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary mh-btn-touch" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div>`;
 
-          const mobileCards = members.length
-            ? members.map(m => {
-                const id = mhMemberId(m);
-                const name = mhMemberDisplayName(m);
-                const code = mhMemberCode(m);
-                const cad = m.cadence || {};
-                const meta = mhStatusMeta(cad.statusCode);
-                const isUrgent = cad.statusCode === 'overdue';
-                const tagsInline = (m.customerTags || []).join(' · ');
-                return `
-                  <article class="mh-card mh-member-card ${isUrgent ? 'is-urgent' : ''}">
-                    <div class="mh-member-head">
-                      <span class="mh-member-name">${escapeHtml(name)}</span>
-                      ${mhRenderDotBadge(meta)}
-                    </div>
-                    <div class="mh-member-meta">
-                      <span class="code-pill tabular">${escapeHtml(code)}</span>
-                      ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
-                      ${tagsInline ? `<span style="color:var(--text-secondary);font-weight:600">${escapeHtml(tagsInline)}</span>` : ''}
-                    </div>
-                    <div class="mh-card-grid">
-                      <div class="mh-card-stat">
-                        <span>จังหวะการซื้อ</span>
-                        <strong>${escapeHtml(cad.statusSummary || '—')}</strong>
-                      </div>
-                      <div class="mh-card-stat">
-                        <span>แต้มคงเหลือ</span>
-                        <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
-                      </div>
-                    </div>
-                    ${renderCardAdminMetrics(m)}
-                    <div style="display:flex;gap:6px;flex-wrap:wrap">
-                      ${(m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : ''}
-                      ${(m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''}
-                    </div>
-                    <button class="btn btn-secondary mh-btn-touch" style="width:100%" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
-                  </article>
-                `;
-              }).join('')
-            : `<div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary mh-btn-touch" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div>`;
+            container.innerHTML = `<div class="mh-mobile-cards">${mobileCards}</div>`;
+          } else {
+            const tableRows = members.length
+              ? members.map(m => {
+                  const id = mhMemberId(m);
+                  const name = mhMemberDisplayName(m);
+                  const code = mhMemberCode(m);
+                  const cad = m.cadence || {};
+                  const meta = mhStatusMeta(cad.statusCode);
+                  const tagsInline = (m.customerTags || []).join(' · ');
+                  const extraFlags = [
+                    (m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : '',
+                    (m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''
+                  ].filter(Boolean).join('');
+                  const am = showAdminMetrics && m?.adminMetrics && typeof m.adminMetrics === 'object' ? m.adminMetrics : null;
+                  const adminCell = showAdminMetrics
+                    ? `<td class="num">
+                        ${am ? `<div class="mh-admin-metrics-cell tabular" data-admin-metrics-row="1">
+                          <div><span style="color:var(--text-muted)">เฉลี่ย/เดือน:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.avgMonthlyNetSatang90d))}</b></div>
+                          <div><span style="color:var(--text-muted)">เดือนนี้:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.currentMonthNetSatang))}</b></div>
+                          <div style="display:inline-flex;align-items:center;gap:5px"><span style="color:var(--text-muted)">MoM %:</span>${mhRenderMomBadge(am.momMtdDeltaPct)}</div>
+                        </div>` : '<span style="color:var(--text-muted)">—</span>'}
+                      </td>`
+                    : '';
+                  return `
+                    <tr data-row-member="${escapeHtml(id)}" class="${cad.statusCode === 'overdue' ? 'is-overdue' : ''}">
+                      <td>
+                        <div class="mh-member-head">
+                          <span class="mh-member-name">${escapeHtml(name)}</span>
+                          ${mhRenderDotBadge(meta)}
+                        </div>
+                        <div class="mh-member-meta">
+                          <span class="code-pill tabular">${escapeHtml(code)}</span>
+                          ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                          ${tagsInline ? `<span style="color:var(--text-secondary);font-weight:600">${escapeHtml(tagsInline)}</span>` : ''}
+                          ${Array.isArray(m.aliases) && m.aliases.length ? `<span>ชื่อเรียก: ${escapeHtml(m.aliases.join(', '))}</span>` : ''}
+                          ${extraFlags}
+                        </div>
+                      </td>
+                      <td>
+                        <div style="font-weight:600;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติบิล')}</div>
+                        <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px">
+                          ${cad.lastPurchaseDate ? `ซื้อล่าสุด ${escapeHtml(mhFormatThaiDate(cad.lastPurchaseDate))}` : 'ยังไม่มีข้อมูลวันซื้อล่าสุด'}
+                          ${m.hasDroppedSku ? ` · <span style="color:#be123c;font-weight:600">หยุดสั่ง ${Number(m.droppedSkuCount || 0)} สินค้า</span>` : ''}
+                        </div>
+                      </td>
+                      <td class="num">
+                        <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
+                        ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
+                      </td>
+                      ${adminCell}
+                      <td class="num">
+                        <button class="btn btn-ghost btn-sm" type="button" data-open-member="${escapeHtml(id)}" style="color:var(--text-secondary)">รายละเอียด ›</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')
+              : `<tr><td colspan="${showAdminMetrics ? 5 : 4}"><div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div></td></tr>`;
 
-          container.innerHTML = `
-            <div class="mh-desktop-table-wrap">
-              <table class="mh-table">
-                ${mhRenderDesktopHeader(showAdminMetrics)}
-                <tbody>${tableRows}</tbody>
-              </table>
-            </div>
-            <div class="mh-mobile-cards">${mobileCards}</div>
-          `;
+            container.innerHTML = `
+              <div class="mh-desktop-table-wrap">
+                <table class="mh-table">
+                  ${mhRenderDesktopHeader(showAdminMetrics)}
+                  <tbody>${tableRows}</tbody>
+                </table>
+              </div>
+            `;
+          }
         }
+
+        const total = Number(state.members.total || 0);
+        const count = (view === 'preorders' ? state.members.preorders : view === 'inquiries' ? state.members.inquiries : view === 'followup' ? state.members.followupItems : state.members.items).length;
+        updateMembersLiveStatus(
+          count > 0
+            ? (state.members.offset > 0
+                ? `แสดง ${(state.members.offset + 1).toLocaleString('th-TH')}–${(state.members.offset + count).toLocaleString('th-TH')} จาก ${Math.max(total, count).toLocaleString('th-TH')} รายการ`
+                : `แสดง ${count.toLocaleString('th-TH')} จาก ${Math.max(total, count).toLocaleString('th-TH')} รายการ`)
+            : 'ไม่พบรายการที่ตรงเงื่อนไข'
+        );
 
         if (pag && (state.members.offset > 0 || state.members.nextOffset !== null)) {
           pag.hidden = false;
-          const total = Number(state.members.total || 0);
-          const count = (view === 'preorders' ? state.members.preorders : view === 'inquiries' ? state.members.inquiries : view === 'followup' ? state.members.followupItems : state.members.items).length;
           $('#members-page-info').textContent = `แสดง ${(state.members.offset + 1).toLocaleString('th-TH')}–${(state.members.offset + count).toLocaleString('th-TH')} จาก ${total.toLocaleString('th-TH')}`;
           $('#members-prev-btn').disabled = state.members.offset <= 0;
           $('#members-next-btn').disabled = state.members.nextOffset === null;
@@ -7199,6 +7844,8 @@
         if (!isSameMember || !forceRefresh) {
           state.members.productFilter = 'all';
           state.members.productSearch = '';
+          state.members.productVisibleLimit = MEMBER_PRODUCTS_WINDOW_STEP;
+          state.members.productFilterKey = '';
         }
         state.lastFocused = document.activeElement;
 
@@ -7610,27 +8257,73 @@
         return Boolean(targetName && itemName && targetName === itemName);
       }
 
-      function renderMemberProductsContent(products) {
+      function renderMemberProductCardHtml(it) {
+        const tm = mhTrendMeta(it.trendTag);
+        return `
+          <article class="mh-item-card md-product-card" data-open-product-bills="1" data-sku="${escapeHtml(it.sku || '')}" data-product-name="${escapeHtml(it.productName || '')}" data-unit="${escapeHtml(it.unit || '')}" role="button" tabindex="0" aria-label="ดูบิลที่สั่ง ${escapeHtml(it.productName || '')}">
+            <div class="mh-item-top">
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong>${escapeHtml(it.productName)}</strong>
+                  ${mhRenderPill(tm)}
+                </div>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:3px">
+                  ${it.sku ? `<span class="code-pill tabular">${escapeHtml(it.sku)}</span>` : ''}
+                  ${it.unit ? `<span>หน่วย: ${escapeHtml(it.unit)}</span>` : ''}
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div class="tabular" style="font-weight:800;font-size:14px">${Number(it.totalQty ?? it.lastQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}</div>
+                <div class="tabular" style="font-size:12px;color:var(--text-muted)">${Number(it.billCount ?? it.orderCount ?? 0).toLocaleString('th-TH')} บิล</div>
+              </div>
+            </div>
+            <div class="md-prod-foot tabular">
+              <div style="display:flex;gap:14px;flex-wrap:wrap">
+                <span>ซื้อล่าสุด: ${escapeHtml(mhFormatThaiDate(it.lastBoughtDate))}</span>
+                ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
+              </div>
+              <span class="md-prod-bills-hint">ดูบิลที่สั่ง ›</span>
+            </div>
+          </article>
+        `;
+      }
+
+      function computeMemberProductsFiltered(products) {
+        const list = Array.isArray(products) ? products : [];
+        const rawQuery = String(state.members.productSearch || '');
+        const q = rawQuery.trim().toLowerCase();
+        const pf = state.members.productFilter || 'all';
+        const countsByTrend = { all: 0, regular: 0, dropped: 0, declining: 0 };
+        const filtered = [];
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          if (q) {
+            const hay = `${it.productName || ''} ${it.sku || ''}`.toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          countsByTrend.all++;
+          if (it.trendTag === 'regular') countsByTrend.regular++;
+          else if (it.trendTag === 'dropped') countsByTrend.dropped++;
+          else if (it.trendTag === 'declining') countsByTrend.declining++;
+          if (pf === 'all' || it.trendTag === pf) filtered.push(it);
+        }
+        return { rawQuery, q, pf, countsByTrend, filtered };
+      }
+
+      function renderMemberProductsContent(products, { preserveWindow = false } = {}) {
         const chipsHost = $('#md-products-chips');
         const listHost = $('#md-products-list');
         const clearBtn = $('#md-product-search-clear');
         if (!chipsHost || !listHost) return;
-        const list = Array.isArray(products) ? products : [];
-        const rawQuery = String(state.members.productSearch || '');
-        const q = rawQuery.trim().toLowerCase();
+        const { rawQuery, q, pf, countsByTrend, filtered } = computeMemberProductsFiltered(products);
         if (clearBtn) clearBtn.hidden = !rawQuery;
 
-        const searched = q
-          ? list.filter(it => `${it.productName || ''} ${it.sku || ''}`.toLowerCase().includes(q))
-          : list;
+        const filterKey = `${state.members.detailId || ''}|${q}|${pf}`;
+        if (!preserveWindow && filterKey !== state.members.productFilterKey) {
+          state.members.productFilterKey = filterKey;
+          state.members.productVisibleLimit = MEMBER_PRODUCTS_WINDOW_STEP;
+        }
 
-        const countsByTrend = {
-          all: searched.length,
-          regular: searched.filter(p => p.trendTag === 'regular').length,
-          dropped: searched.filter(p => p.trendTag === 'dropped').length,
-          declining: searched.filter(p => p.trendTag === 'declining').length
-        };
-        const pf = state.members.productFilter || 'all';
         const chipDefs = [
           { id: 'all', label: `ทั้งหมด (${countsByTrend.all})` },
           { id: 'regular', label: `ซื้อประจำ (${countsByTrend.regular})` },
@@ -7639,39 +8332,40 @@
         ];
         chipsHost.innerHTML = chipDefs.map(c => `<button class="mh-chip" type="button" data-md-prod-filter="${c.id}" aria-pressed="${String(pf === c.id)}">${escapeHtml(c.label)}</button>`).join('');
 
-        const filtered = searched.filter(it => pf === 'all' || it.trendTag === pf);
-        listHost.innerHTML = filtered.length
-          ? filtered.map(it => {
-              const tm = mhTrendMeta(it.trendTag);
-              return `
-                <article class="mh-item-card md-product-card" data-open-product-bills="1" data-sku="${escapeHtml(it.sku || '')}" data-product-name="${escapeHtml(it.productName || '')}" data-unit="${escapeHtml(it.unit || '')}" role="button" tabindex="0" aria-label="ดูบิลที่สั่ง ${escapeHtml(it.productName || '')}">
-                  <div class="mh-item-top">
-                    <div style="min-width:0">
-                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                        <strong>${escapeHtml(it.productName)}</strong>
-                        ${mhRenderPill(tm)}
-                      </div>
-                      <div style="font-size:12px;color:var(--text-muted);margin-top:3px">
-                        ${it.sku ? `<span class="code-pill tabular">${escapeHtml(it.sku)}</span>` : ''}
-                        ${it.unit ? `<span>หน่วย: ${escapeHtml(it.unit)}</span>` : ''}
-                      </div>
-                    </div>
-                    <div style="text-align:right">
-                      <div class="tabular" style="font-weight:800;font-size:14px">${Number(it.totalQty ?? it.lastQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}</div>
-                      <div class="tabular" style="font-size:12px;color:var(--text-muted)">${Number(it.billCount ?? it.orderCount ?? 0).toLocaleString('th-TH')} บิล</div>
-                    </div>
-                  </div>
-                  <div class="md-prod-foot tabular">
-                    <div style="display:flex;gap:14px;flex-wrap:wrap">
-                      <span>ซื้อล่าสุด: ${escapeHtml(mhFormatThaiDate(it.lastBoughtDate))}</span>
-                      ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
-                    </div>
-                    <span class="md-prod-bills-hint">ดูบิลที่สั่ง ›</span>
-                  </div>
-                </article>
-              `;
-            }).join('')
-          : `<div class="empty-state"><h3>${q ? 'ไม่พบสินค้าที่ตรงกับคำค้นหา' : 'ไม่มีสินค้าในตัวกรองนี้'}</h3>${q ? '<button class="btn btn-secondary btn-sm" type="button" data-action="clear-md-product-search">ล้างคำค้นหา</button>' : ''}</div>`;
+        if (!filtered.length) {
+          listHost.innerHTML = `<div class="empty-state"><h3>${q ? 'ไม่พบสินค้าที่ตรงกับคำค้นหา' : 'ไม่มีสินค้าในตัวกรองนี้'}</h3>${q ? '<button class="btn btn-secondary btn-sm" type="button" data-action="clear-md-product-search">ล้างคำค้นหา</button>' : ''}</div>`;
+          return;
+        }
+        const visible = filtered.slice(0, state.members.productVisibleLimit);
+        const remaining = Math.max(0, filtered.length - visible.length);
+        const moreHtml = remaining > 0
+          ? `<div id="md-products-more-wrap" style="text-align:center;padding-top:4px"><button class="btn btn-secondary btn-sm" type="button" data-action="md-products-show-more">แสดงสินค้าเพิ่มอีก ${Math.min(MEMBER_PRODUCTS_WINDOW_STEP, remaining).toLocaleString('th-TH')} รายการ (เหลือ ${remaining.toLocaleString('th-TH')})</button></div>`
+          : '';
+        listHost.innerHTML = visible.map(it => renderMemberProductCardHtml(it)).join('') + moreHtml;
+      }
+
+      function showMoreMemberProducts(products) {
+        const listHost = $('#md-products-list');
+        if (!listHost) return;
+        const { filtered } = computeMemberProductsFiltered(products);
+        const prevLimit = state.members.productVisibleLimit;
+        state.members.productVisibleLimit = prevLimit + MEMBER_PRODUCTS_WINDOW_STEP;
+        const added = filtered.slice(prevLimit, state.members.productVisibleLimit);
+        const remaining = Math.max(0, filtered.length - state.members.productVisibleLimit);
+        const moreWrap = $('#md-products-more-wrap');
+        if (added.length && moreWrap) {
+          moreWrap.insertAdjacentHTML('beforebegin', added.map(it => renderMemberProductCardHtml(it)).join(''));
+          if (remaining > 0) {
+            const btn = moreWrap.querySelector('[data-action="md-products-show-more"]');
+            if (btn) {
+              btn.textContent = `แสดงสินค้าเพิ่มอีก ${Math.min(MEMBER_PRODUCTS_WINDOW_STEP, remaining).toLocaleString('th-TH')} รายการ (เหลือ ${remaining.toLocaleString('th-TH')})`;
+            }
+          } else {
+            moreWrap.remove();
+          }
+          return;
+        }
+        renderMemberProductsContent(products, { preserveWindow: true });
       }
 
       async function openProductBillsModal({ sku = null, productName = '', unit = null } = {}) {
@@ -7713,6 +8407,34 @@
         await loadProductBillsList({ offset: 0, append: false });
       }
 
+      function renderProductBillRowHtml(b, pb, showSpend) {
+        const billTime = b.soldAt ? mhFormatThaiDateTime(b.soldAt) : mhFormatThaiDate(b.soldDateBkk);
+        const qtyLabel = `${Number(b.itemQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(b.itemUnit || pb.unit || '')}`.trim();
+        const totalLines = Number(b.totalLines ?? b.lineCount ?? 0);
+        const pts = Number(b.earnedPoints ?? 0).toLocaleString('th-TH');
+        return `
+          <div class="pb-bill-row" data-open-bill-detail="${escapeHtml(b.billCode)}" role="button" tabindex="0" aria-label="ดูรายละเอียดบิล ${escapeHtml(b.billCode)}">
+            <div class="pb-bill-row-top">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="code-pill tabular">${escapeHtml(b.billCode)}</span>
+                <span class="tabular" style="font-size:12.5px;color:var(--text-secondary);font-weight:600">${escapeHtml(billTime)}</span>
+              </div>
+              <div style="text-align:right">
+                <div class="pb-bill-qty tabular">${qtyLabel}</div>
+                ${showSpend ? `<div class="pb-bill-amount tabular">${escapeHtml(mhFormatBahtFromSatang(b.netSatang))}</div>` : ''}
+              </div>
+            </div>
+            <div class="pb-bill-row-meta tabular">
+              <div class="pb-bill-row-stats">
+                <span>ทั้งบิล ${totalLines.toLocaleString('th-TH')} รายการ</span>
+                <span>แต้มจากบิล ${pts} แต้ม</span>
+              </div>
+              <span class="md-prod-bills-hint">ดูทั้งบิล ›</span>
+            </div>
+          </div>
+        `;
+      }
+
       async function loadProductBillsList({ offset = 0, append = false, forceRefresh = false } = {}) {
         const pb = state.members.productBills;
         if (!pb?.open || !pb.memberId) return;
@@ -7737,6 +8459,14 @@
           pb.error = null;
           renderProductBillsModal();
           if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+        } else if (append) {
+          pb.loading = true;
+          pb.error = null;
+          const moreBtn = $('#pb-modal-body')?.querySelector('[data-action="pb-load-more"]');
+          if (moreBtn) {
+            moreBtn.disabled = true;
+            moreBtn.textContent = 'กำลังโหลดเพิ่ม...';
+          }
         } else {
           pb.loading = true;
           pb.error = null;
@@ -7755,6 +8485,7 @@
           const res = await membersHubPost(CASEBOT_MEMBER_PRODUCT_BILLS_URL, 'member-product-bills', payload, { controller });
           if (generation !== state.accessGeneration || seq !== state.members.pbListSeq || !state.members.productBills.open) return;
           const incoming = Array.isArray(res?.items) ? res.items : [];
+          let addedRows = [];
           if (!append && offset === 0) {
             mhCacheSet(memberProductBillsCache, 40, cacheKey, res);
             pb.items = incoming;
@@ -7765,6 +8496,7 @@
               if (!seen.has(row.billCode)) {
                 seen.add(row.billCode);
                 merged.push(row);
+                addedRows.push(row);
               }
             }
             pb.items = merged;
@@ -7775,13 +8507,50 @@
           if (typeof res?.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = res.canViewAdminSpend;
           pb.loading = false;
           pb.error = null;
+
+          if (append && pb.view === 'list') {
+            const listEl = $('#pb-modal-body')?.querySelector('.pb-bills-list');
+            if (listEl) {
+              const showSpend = Boolean(isExactAdminUser(state.user) && pb.canViewAdminSpend && state.members.showAdminSpend === true);
+              if (addedRows.length) {
+                listEl.insertAdjacentHTML('beforeend', addedRows.map(b => renderProductBillRowHtml(b, pb, showSpend)).join(''));
+              }
+              const moreBtn = $('#pb-modal-body')?.querySelector('[data-action="pb-load-more"]');
+              if (pb.nextOffset !== null) {
+                if (moreBtn) {
+                  moreBtn.disabled = false;
+                  moreBtn.textContent = 'โหลดบิลเพิ่ม';
+                }
+              } else if (moreBtn) {
+                moreBtn.parentElement?.remove();
+              }
+              const footSummary = $('#pb-modal-foot')?.querySelector('[data-pb-foot-summary]');
+              if (footSummary) {
+                footSummary.textContent = `แสดง ${pb.items.length.toLocaleString('th-TH')} จาก ${pb.total.toLocaleString('th-TH')} บิล`;
+              }
+              const totalPill = $('#pb-modal-head')?.querySelector('[data-pb-total-pill]');
+              if (totalPill && pb.total > 0) {
+                totalPill.textContent = `${Number(pb.total).toLocaleString('th-TH')} บิล`;
+              }
+              return;
+            }
+          }
           renderProductBillsModal();
         } catch (err) {
           if (err?.aborted || err?.name === 'AbortError') return;
           if (!cached && generation === state.accessGeneration && seq === state.members.pbListSeq && state.members.productBills.open) {
             pb.loading = false;
             pb.error = err?.message || 'โหลดรายการบิลไม่สำเร็จ';
-            renderProductBillsModal();
+            if (append && pb.view === 'list') {
+              const moreBtn = $('#pb-modal-body')?.querySelector('[data-action="pb-load-more"]');
+              if (moreBtn) {
+                moreBtn.disabled = false;
+                moreBtn.textContent = 'โหลดบิลเพิ่ม';
+              }
+              toast(pb.error, 'err');
+            } else {
+              renderProductBillsModal();
+            }
           }
         }
       }
@@ -7805,12 +8574,12 @@
         const cached = !forceRefresh ? memberBillDetailCache.get(cacheKey) : null;
         const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
 
-        if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
+        if (cached && cacheAge < MEMBER_BILL_DETAIL_CACHE_TTL_MS) {
           pb.billDetail = cached.data.bill || cached.data;
           if (typeof cached.data.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = cached.data.canViewAdminSpend;
           pb.detailLoading = false;
           renderProductBillsModal();
-          if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+          return;
         } else {
           pb.billDetail = null;
           pb.detailLoading = true;
@@ -7946,7 +8715,7 @@
             <div class="pb-modal-head-main">
               <div class="pb-modal-head-top">
                 ${pb.sku ? `<span class="code-pill tabular">${escapeHtml(pb.sku)}</span>` : ''}
-                ${pb.total > 0 ? `<span class="mh-tag-pill tabular">${Number(pb.total).toLocaleString('th-TH')} บิล</span>` : ''}
+                ${pb.total > 0 ? `<span class="mh-tag-pill tabular" data-pb-total-pill="1">${Number(pb.total).toLocaleString('th-TH')} บิล</span>` : ''}
               </div>
               <h2 id="pb-modal-title">${escapeHtml(pb.productName || 'รายการบิลที่สั่งซื้อ')}</h2>
               <p>${escapeHtml(pb.memberLabel || 'สมาชิก')}</p>
@@ -7968,33 +8737,7 @@
         } else if (!pb.items.length) {
           body.innerHTML = `<div class="empty-state"><h3>ไม่พบบิลที่สั่งซื้อสินค้านี้</h3><p>อาจเป็นรายการที่ยังไม่มีข้อมูลหัวบิลหรือถูกยกเลิกแล้ว</p></div>`;
         } else {
-          const cardsHtml = pb.items.map(b => {
-            const billTime = b.soldAt ? mhFormatThaiDateTime(b.soldAt) : mhFormatThaiDate(b.soldDateBkk);
-            const qtyLabel = `${Number(b.itemQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(b.itemUnit || pb.unit || '')}`.trim();
-            const totalLines = Number(b.totalLines ?? b.lineCount ?? 0);
-            const pts = Number(b.earnedPoints ?? 0).toLocaleString('th-TH');
-            return `
-              <div class="pb-bill-row" data-open-bill-detail="${escapeHtml(b.billCode)}" role="button" tabindex="0" aria-label="ดูรายละเอียดบิล ${escapeHtml(b.billCode)}">
-                <div class="pb-bill-row-top">
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                    <span class="code-pill tabular">${escapeHtml(b.billCode)}</span>
-                    <span class="tabular" style="font-size:12.5px;color:var(--text-secondary);font-weight:600">${escapeHtml(billTime)}</span>
-                  </div>
-                  <div style="text-align:right">
-                    <div class="pb-bill-qty tabular">${qtyLabel}</div>
-                    ${showSpend ? `<div class="pb-bill-amount tabular">${escapeHtml(mhFormatBahtFromSatang(b.netSatang))}</div>` : ''}
-                  </div>
-                </div>
-                <div class="pb-bill-row-meta tabular">
-                  <div class="pb-bill-row-stats">
-                    <span>ทั้งบิล ${totalLines.toLocaleString('th-TH')} รายการ</span>
-                    <span>แต้มจากบิล ${pts} แต้ม</span>
-                  </div>
-                  <span class="md-prod-bills-hint">ดูทั้งบิล ›</span>
-                </div>
-              </div>
-            `;
-          }).join('');
+          const cardsHtml = pb.items.map(b => renderProductBillRowHtml(b, pb, showSpend)).join('');
 
           const loadMoreHtml = pb.nextOffset !== null
             ? `<div style="text-align:center;padding-top:4px"><button class="btn btn-secondary btn-sm" type="button" data-action="pb-load-more" ${pb.loading ? 'disabled' : ''}>${pb.loading ? 'กำลังโหลดเพิ่ม...' : 'โหลดบิลเพิ่ม'}</button></div>`
@@ -8008,7 +8751,7 @@
         }
 
         foot.innerHTML = `
-          <span class="tabular" style="font-size:12px;color:var(--text-muted)">${pb.items.length ? `แสดง ${pb.items.length.toLocaleString('th-TH')} จาก ${pb.total.toLocaleString('th-TH')} บิล` : 'คลิกที่บิลเพื่อดูรายการสินค้าทั้งหมดในบิล'}</span>
+          <span class="tabular" data-pb-foot-summary="1" style="font-size:12px;color:var(--text-muted)">${pb.items.length ? `แสดง ${pb.items.length.toLocaleString('th-TH')} จาก ${pb.total.toLocaleString('th-TH')} บิล` : 'คลิกที่บิลเพื่อดูรายการสินค้าทั้งหมดในบิล'}</span>
           <button class="btn btn-secondary mh-btn-touch" type="button" data-close-modal="product-bills-modal">ปิด</button>
         `;
       }
@@ -8041,15 +8784,17 @@
       }
 
       async function ensureMembersOptionsLoaded() {
-        if (state.members.items.length) return state.members.items;
+        if (Array.isArray(state.members.optionItems) && state.members.optionItems.length) {
+          return state.members.optionItems;
+        }
         try {
           const res = await membersHubPost(CASEBOT_MEMBERS_HUB_URL, 'members-hub', { view: 'members', query: '', limit: 50, offset: 0 });
           if (Array.isArray(res?.items) && res.items.length) {
-            state.members.items = res.items;
-            return res.items;
+            state.members.optionItems = sanitizeMemberItemsForRole(res.items);
+            return state.members.optionItems;
           }
         } catch (_) {}
-        return [];
+        return Array.isArray(state.members.items) ? state.members.items : [];
       }
 
       async function openPreorderModal(preselectedMemberId = '') {
@@ -8216,7 +8961,10 @@
         $('#btn-open-create').addEventListener('click', () => openCaseModal(null));
         $('#btn-open-record').addEventListener('click', () => openRecordModal('customer'));
 
-        window.addEventListener('pagehide', () => clearMembersHub({ clearQuery: true }));
+        window.addEventListener('pagehide', () => {
+          clearMembersHub({ clearQuery: true });
+          invalidateAdminDetailCaches();
+        });
 
         // KPI & Status filters
         $$('[data-kpi-status]').forEach(btn => {
@@ -8289,6 +9037,7 @@
           if (actionBtn) {
             if (actionBtn.dataset.action === 'clear-filters') $('#btn-clear-filters').click();
             if (actionBtn.dataset.action === 'retry-load') void loadDashboard();
+            if (actionBtn.dataset.action === 'cases-show-more') showMoreCases();
             return;
           }
           const row = e.target.closest('[data-open-case]');
@@ -8345,8 +9094,10 @@
             return;
           }
           if (state.members.openHeaderFilter) {
+            const prevCol = state.members.openHeaderFilter;
             state.members.openHeaderFilter = null;
-            renderMembersList();
+            syncMembersHeaderPopover();
+            $('#members-list-container')?.querySelector(`[data-mh-col-filter="${prevCol}"]`)?.focus?.();
             return;
           }
           if (!$('#member-detail-drawer').hidden) { closeMemberDetailDrawer(); return; }
@@ -8468,9 +9219,16 @@
         $('#btn-alias-create').addEventListener('click', () => openAliasModal());
         $('#alias-search').addEventListener('input', e => {
           state.aliases.query = e.target.value;
-          renderAliasesList();
+          $('#alias-search-clear').hidden = !state.aliases.query;
+          window.clearTimeout(aliasSearchTimer);
+          if (!state.aliases.query) {
+            renderAliasesList();
+            return;
+          }
+          aliasSearchTimer = window.setTimeout(() => renderAliasesList(), 120);
         });
         $('#alias-search-clear').addEventListener('click', () => {
+          window.clearTimeout(aliasSearchTimer);
           state.aliases.query = '';
           $('#alias-search').value = '';
           renderAliasesList();
@@ -8479,6 +9237,7 @@
           const act = e.target.closest('[data-action]')?.dataset?.action;
           if (act === 'retry-aliases') { void loadAliases(); return; }
           if (act === 'clear-alias-search') {
+            window.clearTimeout(aliasSearchTimer);
             state.aliases.query = '';
             $('#alias-search').value = '';
             renderAliasesList();
@@ -8649,7 +9408,7 @@
           if (!isExactAdminUser(state.user)) return;
           if (!e.target.closest('#mh-min-baht-input, #mh-min-days-input')) return;
           syncAdminChurnInputsToState();
-          renderMembersToolbar();
+          syncChurnBarControls();
           window.clearTimeout(memberChurnTimer);
           memberChurnTimer = window.setTimeout(() => void loadMembersTab({ resetOffset: true }), 260);
         });
@@ -8658,6 +9417,9 @@
           if (!e.target.closest('#mh-min-baht-input, #mh-min-days-input')) return;
           window.clearTimeout(memberChurnTimer);
           syncAdminChurnInputsToState();
+          syncChurnBarControls();
+          const churnKey = `${state.members.minMonthlyBaht ?? ''}|${state.members.minDaysAbsent ?? ''}`;
+          if (churnKey === state.members.lastFetchedChurnKey) return;
           void loadMembersTab({ resetOffset: true });
         });
         $('#mh-admin-churn-bar').addEventListener('keydown', e => {
@@ -8693,7 +9455,7 @@
           if (!state.members.openHeaderFilter) return;
           if (e.target.closest('.mh-col-popover') || e.target.closest('[data-mh-col-filter]')) return;
           state.members.openHeaderFilter = null;
-          renderMembersList();
+          syncMembersHeaderPopover();
         });
         $('#members-list-container').addEventListener('click', async e => {
           const sortBtn = e.target.closest('[data-mh-sort]');
@@ -8724,7 +9486,7 @@
           if (colFilterBtn) {
             const target = colFilterBtn.dataset.mhColFilter;
             state.members.openHeaderFilter = state.members.openHeaderFilter === target ? null : target;
-            renderMembersList();
+            syncMembersHeaderPopover();
             return;
           }
           const popStatusBtn = e.target.closest('[data-mh-pop-status]');
@@ -8890,6 +9652,15 @@
             return;
           }
           const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'md-products-show-more') {
+            const prods = Array.isArray(state.members.detail?.productHistory)
+              ? state.members.detail.productHistory
+              : Array.isArray(state.members.detail?.products)
+              ? state.members.detail.products
+              : [];
+            showMoreMemberProducts(prods);
+            return;
+          }
           if (act === 'toggle-admin-spend') {
             toggleAdminSpendVisibility();
             return;
@@ -8943,6 +9714,15 @@
             return;
           }
           const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'md-products-show-more') {
+            const prods = Array.isArray(state.members.detail?.productHistory)
+              ? state.members.detail.productHistory
+              : Array.isArray(state.members.detail?.products)
+              ? state.members.detail.products
+              : [];
+            showMoreMemberProducts(prods);
+            return;
+          }
           if (act === 'toggle-admin-spend') {
             toggleAdminSpendVisibility();
             return;
@@ -8990,15 +9770,32 @@
           }
         });
 
-        window.addEventListener('resize', () => {
+        const handleBreakpointChange = (e) => {
+          const isMobile = typeof e?.matches === 'boolean' ? e.matches : mobileMq.matches;
           if (!state.viewModeTouched) {
-            const next = window.innerWidth < 768 ? 'cards' : 'table';
+            const next = isMobile ? 'cards' : 'table';
             if (next !== state.viewMode) {
               state.viewMode = next;
-              renderCasesPanel();
+              if (state.activeTab === 'cases' && state.dashboard) {
+                state.casesViewDirty = false;
+                renderCasesPanel({ preserveWindow: true });
+              } else if (state.dashboard) {
+                state.casesViewDirty = true;
+              }
             }
           }
-        });
+          if (state.activeTab === 'members' && state.members.loaded && state.members.view === 'all') {
+            state.members.openHeaderFilter = null;
+            renderMembersList();
+          } else if (state.members.loaded) {
+            state.members.toolbarDirty = true;
+          }
+        };
+        if (typeof mobileMq.addEventListener === 'function') {
+          mobileMq.addEventListener('change', handleBreakpointChange);
+        } else if (typeof mobileMq.addListener === 'function') {
+          mobileMq.addListener(handleBreakpointChange);
+        }
       }
 
       // ===== Init =====

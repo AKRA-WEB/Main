@@ -502,10 +502,33 @@
       return { open, in_progress, closed, overdue };
     }
 
-    function handleAdmin(action, payload = {}, actor = { id: 'demo', name: 'Demo' }) {
+    function buildDemoVerifiedSession(actor = {}) {
+      const roles = Array.isArray(actor?.roles) && actor.roles.length
+        ? actor.roles.map(r => String(r).trim()).filter(Boolean)
+        : ['ADMIN'];
+      return {
+        id: String(actor?.id || 'DEMO01'),
+        name: String(actor?.name || 'Demo'),
+        roles,
+        identityId: '00000000-0000-4000-8000-000000000001',
+        sessionVersion: 1,
+        authorizationRevision: 'demo-rev-1',
+        mustChangePassword: false,
+        isAdmin: roles.map(r => r.toUpperCase()).includes('ADMIN')
+      };
+    }
+
+    function handleAdmin(action, payload = {}, actor = { id: 'demo', name: 'Demo', roles: ['ADMIN'] }) {
       const ts = new Date().toISOString();
       if (action === 'dashboard') {
-        return { cases: [...cases], metrics: computeMetrics(), system: { ...system }, warehouses: [...WAREHOUSE_OPTIONS], people: [] };
+        return {
+          cases: [...cases],
+          metrics: computeMetrics(),
+          system: { ...system },
+          warehouses: [...WAREHOUSE_OPTIONS],
+          people: [],
+          verifiedSession: buildDemoVerifiedSession(actor)
+        };
       }
       if (action === 'case_detail') {
         const c = cases.find(x => x.code === payload.code);
@@ -894,7 +917,8 @@
             offset,
             nextOffset: offset + limit < filtered.length ? offset + limit : null,
             items: slice,
-            dataCoverage: demoCoverage
+            dataCoverage: demoCoverage,
+            verifiedSession: buildDemoVerifiedSession(actor)
           };
         }
 
@@ -989,7 +1013,8 @@
           items: filtered.slice(offset, offset + limit),
           lastSyncedAt: ts,
           freshness: 'fresh',
-          dataCoverage: demoCoverage
+          dataCoverage: demoCoverage,
+          verifiedSession: buildDemoVerifiedSession(actor)
         };
       }
 
