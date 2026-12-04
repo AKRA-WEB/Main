@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://hgxrrskztbpejirrdpbq.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="js/akra-shell-bridge.js"></script>
   <style>
     :root {
@@ -54,7 +54,7 @@
       --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
       --radius: 14px;
       --radius-sm: 10px;
-      --font: "Plus Jakarta Sans", "Noto Sans Thai", "Leelawadee UI", system-ui, -apple-system, sans-serif;
+      --font: "Plus Jakarta Sans", "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", system-ui, -apple-system, sans-serif;
       --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
       --sidebar-w: 256px;
     }
@@ -69,7 +69,8 @@
       color: var(--text);
       font-family: var(--font);
       font-size: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
+      letter-spacing: 0.005em;
       -webkit-font-smoothing: antialiased;
     }
     body.modal-open { overflow: hidden; }
@@ -952,88 +953,132 @@
     /* ===== Unified Members Hub (Desktop 1280px+ & Mobile 390px) ===== */
     .tabular { font-variant-numeric: tabular-nums; }
     .cb-main, .cb-workspace { min-width: 0; max-width: 100%; }
-    .mh-shell { display: grid; gap: 16px; min-width: 0; max-width: 100%; }
-    .mh-panel { overflow: visible; min-width: 0; max-width: 100%; }
+    .mh-shell { display: grid; gap: 14px; min-width: 0; max-width: 100%; }
+    .mh-panel { overflow: visible; min-width: 0; max-width: 100%; border-color: #dbe2ea; }
     .mh-panel-head {
-      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .mh-panel-title-group { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .mh-count-text {
+      font-size: 13px; font-weight: 600; color: var(--text-muted);
+      padding: 2px 9px; border-radius: 7px; background: var(--bg); border: 1px solid var(--border);
     }
     .mh-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mh-btn-touch { min-height: 44px; padding: 0 14px; }
-    .mh-btn-icon-touch { min-width: 44px; min-height: 44px; padding: 0; }
-    .mh-sync-note {
+    .mh-btn-touch { min-height: 40px; padding: 0 14px; font-weight: 600; }
+    .mh-btn-icon-touch { min-width: 40px; min-height: 40px; padding: 0; }
+    .mh-spend-toggle {
+      min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
-      background: var(--bg-soft); color: var(--text-secondary); border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text-secondary); border: 1px solid var(--border-strong);
+      transition: background-color .15s ease, border-color .15s ease, color .15s ease;
     }
-    .mh-sync-note[data-freshness="stale"] {
-      background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border);
+    .mh-spend-toggle:hover { background: #f1f5f9; border-color: #94a3b8; color: var(--text); }
+    .mh-spend-toggle[aria-pressed="true"] {
+      background: #fffbeb; color: #92400e; border-color: #f59e0b;
+    }
+    .mh-coverage-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap;
+      padding: 9px 22px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .mh-coverage-items { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+    .mh-cov-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .mh-cov-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; flex: 0 0 auto; }
+    .mh-cov-dot.points { background: #2563eb; }
+    .mh-cov-dot.stale { background: #d97706; }
+    .mh-cov-label { color: var(--text-muted); font-weight: 500; }
+    .mh-cov-val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .mh-cov-sub { color: var(--text-muted); font-size: 11.5px; }
+    .mh-cov-stale-tag {
+      padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border);
     }
     .mh-subtabs {
-      display: flex; align-items: stretch; gap: 6px; padding: 10px 20px 0;
-      border-bottom: 1px solid var(--border); background: var(--bg-soft);
+      display: flex; align-items: stretch; gap: 4px; padding: 8px 22px 0;
+      border-bottom: 1px solid var(--border); background: #f8fafc;
       overflow-x: auto; scrollbar-width: none;
     }
     .mh-subtabs::-webkit-scrollbar { display: none; }
     .mh-subtab {
       display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
-      min-height: 44px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent;
-      border-radius: 10px 10px 0 0; background: transparent; color: var(--text-secondary);
-      font-size: 13.5px; font-weight: 700; white-space: nowrap;
+      min-height: 42px; padding: 8px 14px; border: 0; border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0; background: transparent; color: var(--text-muted);
+      font-size: 13.5px; font-weight: 600; white-space: nowrap;
       transition: background-color .14s ease, color .14s ease, border-color .14s ease;
     }
-    .mh-subtab:hover { background: rgba(15, 23, 42, .04); color: var(--text); }
+    .mh-subtab:hover { background: rgba(15, 23, 42, .035); color: var(--text); }
     .mh-subtab[aria-selected="true"] {
-      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent);
+      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent); font-weight: 700;
     }
     .mh-subtab-badge {
-      padding: 2px 7px; border-radius: 99px; font-size: 11.5px; font-weight: 700;
-      background: #e2e8f0; color: var(--navy); font-variant-numeric: tabular-nums;
+      padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      background: #e2e8f0; color: var(--text-secondary); font-variant-numeric: tabular-nums;
     }
     .mh-subtab[aria-selected="true"] .mh-subtab-badge {
       background: var(--accent-soft); color: var(--accent-hover);
     }
     .mh-toolbar {
-      padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border);
-      display: grid; gap: 12px; min-width: 0;
+      padding: 13px 22px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: grid; gap: 10px; min-width: 0;
     }
     .mh-search-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
     .mh-search-wrap { flex: 1 1 280px; min-width: 0; position: relative; display: flex; align-items: center; }
     .mh-search-wrap .icon-search { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; }
     .mh-search-input {
-      width: 100%; min-width: 0; min-height: 44px; padding: 8px 46px 8px 38px;
-      border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface);
-      font-size: 14px;
+      width: 100%; min-width: 0; min-height: 40px; padding: 8px 42px 8px 36px;
+      border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-soft);
+      font-size: 13.5px; transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease;
     }
-    .mh-search-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(234, 88, 12, .14); }
+    .mh-search-input:focus {
+      background: var(--surface); border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(234, 88, 12, .12);
+    }
     .mh-search-clear {
-      position: absolute; right: 2px; width: 44px; height: 44px; border-radius: 8px;
+      position: absolute; right: 2px; width: 38px; height: 38px; border-radius: 7px;
       border: 0; background: transparent; color: var(--text-muted); display: grid; place-items: center;
     }
     .mh-search-clear:hover { background: var(--bg); color: var(--text); }
     .mh-select {
-      min-height: 44px; padding: 8px 12px; border-radius: 10px;
+      min-height: 40px; padding: 7px 12px; border-radius: 9px;
       border: 1px solid var(--border-strong); background: var(--surface);
-      font-size: 13.5px; font-weight: 600; color: var(--text); max-width: 240px;
+      font-size: 13px; font-weight: 600; color: var(--text); max-width: 230px;
     }
-    .mh-chips-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .mh-mobile-sort-wrap { display: none; }
+    .mh-chips-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
     .mh-chip {
       display: inline-flex; align-items: center; gap: 6px;
-      min-height: 44px; padding: 6px 14px; border-radius: 99px;
-      border: 1px solid var(--border-strong); background: var(--surface);
-      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      min-height: 34px; padding: 5px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-soft);
+      font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
       transition: border-color .14s ease, background-color .14s ease, color .14s ease;
     }
-    .mh-chip:hover { border-color: #64748b; color: var(--text); }
+    .mh-chip:hover { border-color: var(--border-strong); background: #f1f5f9; color: var(--text); }
     .mh-chip[aria-pressed="true"] {
       background: var(--navy); border-color: var(--navy); color: #fff;
     }
     .mh-chip.mh-chip-danger[aria-pressed="true"] {
       background: #be123c; border-color: #be123c; color: #fff;
     }
+    .mh-dot-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid transparent; white-space: nowrap; line-height: 1.45;
+    }
+    .mh-dot-badge::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: currentColor;
+    }
+    .mh-dot-badge.active { background: #ecfdf5; color: #047857; border-color: #d1fae5; }
+    .mh-dot-badge.warning { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .mh-dot-badge.overdue { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .mh-dot-badge.lapsed { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+    .mh-dot-badge.sparse { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
+    .mh-dot-badge.preorder { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .mh-dot-badge.inquiry { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
     .mh-status-pill {
       display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 600;
       border: 1px solid transparent; white-space: nowrap;
     }
     .mh-status-pill.active { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
@@ -1045,95 +1090,160 @@
     .mh-status-pill.inquiry { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
     .mh-tag-pill {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
-      background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; white-space: nowrap;
+      padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; white-space: nowrap;
     }
-    .mh-desktop-table-wrap { width: 100%; overflow-x: auto; }
+    .mh-flag-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; white-space: nowrap;
+    }
+    .mh-flag-link.inquiry { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .mh-desktop-table-wrap { width: 100%; overflow: visible; }
     .mh-table { width: 100%; border-collapse: collapse; text-align: left; }
     .mh-table th {
-      padding: 12px 16px; font-size: 12px; font-weight: 700; color: var(--text-muted);
-      background: var(--bg-soft); border-bottom: 1px solid var(--border); white-space: nowrap;
+      position: relative; padding: 10px 16px; font-size: 12px; font-weight: 600; color: var(--text-muted);
+      background: #f8fafc; border-bottom: 1px solid var(--border); white-space: nowrap; user-select: none;
     }
+    .mh-table th.num, .mh-table td.num { text-align: right; }
+    .mh-th-inner { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+    .mh-table th.num .mh-th-inner { justify-content: flex-end; width: 100%; }
+    .mh-th-sort-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 7px; margin: -4px -5px; border: 0; border-radius: 6px;
+      background: transparent; color: inherit; font: inherit; font-weight: 600;
+      transition: background-color .12s ease, color .12s ease;
+    }
+    .mh-th-sort-btn:hover { background: #e2e8f0; color: var(--text); }
+    .mh-th-sort-btn[data-active="true"] { color: var(--accent-hover); background: #fff7ed; }
+    .mh-th-filter-btn {
+      position: relative; display: inline-grid; place-items: center;
+      width: 26px; height: 26px; border: 1px solid transparent; border-radius: 6px;
+      background: transparent; color: var(--text-muted);
+      transition: background-color .12s ease, color .12s ease, border-color .12s ease;
+    }
+    .mh-th-filter-btn:hover { background: #e2e8f0; color: var(--text); }
+    .mh-th-filter-btn[data-filtered="true"] {
+      color: var(--accent-hover); background: #fff7ed; border-color: #fed7aa;
+    }
+    .mh-th-filter-btn[data-filtered="true"]::after {
+      content: ""; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px;
+      border-radius: 50%; background: var(--accent);
+    }
+    .mh-col-popover {
+      position: absolute; top: calc(100% + 4px); left: 12px; z-index: 45;
+      min-width: 230px; max-width: 280px; padding: 10px;
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 11px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); text-align: left;
+      display: grid; gap: 6px; font-weight: 500; white-space: normal;
+    }
+    .mh-col-popover.align-right { left: auto; right: 12px; }
+    .mh-pop-title {
+      font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 2px 6px;
+      text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .mh-pop-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+      padding: 7px 9px; border: 0; border-radius: 7px; background: transparent;
+      color: var(--text-secondary); font-size: 12.5px; font-weight: 600; text-align: left;
+    }
+    .mh-pop-opt:hover { background: var(--bg); color: var(--text); }
+    .mh-pop-opt[aria-checked="true"] { background: #fff7ed; color: var(--accent-hover); }
+    .mh-pop-divider { height: 1px; background: var(--border); margin: 2px 0; }
     .mh-table td {
-      padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
+      padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle;
     }
-    .mh-table tbody tr { transition: background-color .12s ease; }
-    .mh-table tbody tr:hover { background: #f8fafc; }
+    .mh-table tbody tr[data-row-member] { cursor: pointer; transition: background-color .12s ease; }
+    .mh-table tbody tr[data-row-member]:hover { background: #f8fafc; }
+    .mh-table tbody tr[data-row-member].is-overdue:hover { background: #fff9fa; }
     .mh-member-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mh-member-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
-    .mh-member-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--text-muted); }
-    .mh-points-val { font-size: 15px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
-    .mh-mobile-cards { display: none; padding: 14px; gap: 12px; }
+    .mh-member-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .mh-member-meta { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--text-muted); }
+    .mh-points-val { font-size: 14.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mh-skeleton-wrap { padding: 14px 22px; display: grid; gap: 10px; }
+    .mh-skeleton-row {
+      height: 54px; border-radius: 10px;
+      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+      background-size: 200% 100%; animation: mhShimmer 1.3s ease-in-out infinite;
+    }
+    @keyframes mhShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .mh-mobile-cards { display: none; padding: 14px; gap: 10px; }
     .mh-card {
-      padding: 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+      padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
       box-shadow: var(--shadow-sm); display: grid; gap: 10px; min-width: 0; max-width: 100%;
     }
-    .mh-card.is-urgent { border-left: 4px solid #be123c; }
+    .mh-card.is-urgent { border-left: 3px solid #be123c; }
     .mh-card-grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-      padding: 10px 12px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--border);
     }
-    .mh-card-stat span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
-    .mh-card-stat strong { display: block; font-size: 14px; color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .mh-list-stack { display: grid; gap: 12px; padding: 16px 20px; }
+    .mh-card-stat span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .mh-card-stat strong { display: block; font-size: 13.5px; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .mh-list-stack { display: grid; gap: 10px; padding: 16px 22px; }
     .mh-item-card {
-      padding: 15px 16px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface);
-      display: grid; gap: 10px; min-width: 0;
+      padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      display: grid; gap: 8px; min-width: 0;
     }
-    .mh-item-card.urgent { border-left: 4px solid #be123c; background: #fffcfd; }
-    .mh-item-card.warning { border-left: 4px solid #d97706; background: #fffdf7; }
+    .mh-item-card.urgent { border-left: 3px solid #be123c; background: #fffcfd; }
+    .mh-item-card.warning { border-left: 3px solid #d97706; background: #fffdf7; }
     .mh-item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .mh-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .mh-followup-strip {
       display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr));
-      padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg-soft);
+      padding: 14px 22px; border-bottom: 1px solid var(--border); background: var(--bg-soft);
     }
     .mh-summary-tile {
-      padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
       display: grid; gap: 2px;
     }
-    .mh-summary-tile span { font-size: 12px; font-weight: 700; color: var(--text-muted); }
-    .mh-summary-tile strong { font-size: 20px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+    .mh-summary-tile span { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .mh-summary-tile strong { font-size: 19px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
     .mh-summary-tile.danger { background: #fff1f2; border-color: #fecdd3; }
     .mh-summary-tile.danger span, .mh-summary-tile.danger strong { color: #9f1239; }
     .mh-summary-tile.warn { background: #fffbeb; border-color: #fde68a; }
     .mh-summary-tile.warn span, .mh-summary-tile.warn strong { color: #92400e; }
     .mh-pagination {
-      padding: 12px 20px; border-top: 1px solid var(--border); background: var(--bg-soft);
+      padding: 12px 22px; border-top: 1px solid var(--border); background: var(--bg-soft);
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border-radius: 0 0 var(--radius) var(--radius);
     }
     /* Member Detail Drawer / Full-screen Mobile Sheet */
     .mh-drawer-panel { width: min(760px, 100vw); }
     .mh-drawer-tabs {
-      display: flex; gap: 6px; padding: 10px 22px 0; border-bottom: 1px solid var(--border);
+      display: flex; gap: 4px; padding: 8px 22px 0; border-bottom: 1px solid var(--border);
       background: var(--bg-soft); overflow-x: auto; scrollbar-width: none; flex: 0 0 auto;
     }
     .mh-drawer-tabs::-webkit-scrollbar { display: none; }
     .mh-drawer-tab {
       display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
-      min-height: 44px; padding: 8px 13px; border: 0; border-bottom: 3px solid transparent;
-      border-radius: 10px 10px 0 0; background: transparent; color: var(--text-secondary);
-      font-size: 13px; font-weight: 700; white-space: nowrap;
+      min-height: 42px; padding: 8px 13px; border: 0; border-bottom: 2px solid transparent;
+      border-radius: 8px 8px 0 0; background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 600; white-space: nowrap;
     }
     .mh-drawer-tab[aria-selected="true"] {
-      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent);
+      background: var(--surface); color: var(--accent-hover); border-bottom-color: var(--accent); font-weight: 700;
     }
     .mh-kpi-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
     .mh-breakdown-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
     .mh-breakdown-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
     .mh-breakdown-table th {
-      padding: 9px 12px; text-align: left; font-size: 12px; font-weight: 700;
+      padding: 9px 12px; text-align: left; font-size: 12px; font-weight: 600;
       color: var(--text-muted); background: var(--bg-soft); border-bottom: 1px solid var(--border);
     }
     .mh-breakdown-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
     .mh-breakdown-table tr:last-child td { border-bottom: 0; }
     .mh-breakdown-table th.num, .mh-breakdown-table td.num { text-align: right; }
     .mh-ro-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 1023px) {
+      .mh-desktop-table-wrap { overflow-x: auto; }
+    }
     @media (max-width: 767px) {
-      .mh-panel-head, .mh-toolbar, .mh-list-stack, .mh-pagination { padding-inline: 14px; }
+      .mh-panel-head, .mh-coverage-bar, .mh-toolbar, .mh-list-stack, .mh-pagination, .mh-skeleton-wrap { padding-inline: 14px; }
       .mh-subtabs { padding-inline: 12px; }
       .mh-desktop-table-wrap { display: none; }
       .mh-mobile-cards { display: grid; }
+      .mh-mobile-sort-wrap { display: block; flex: 1 1 100%; }
+      .mh-chip { min-height: 40px; }
       .mh-followup-strip { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; }
       .mh-ro-grid { grid-template-columns: minmax(0, 1fr); }
       .mh-select { max-width: none; width: 100%; font-size: 16px; min-height: 44px; }
@@ -1147,8 +1257,8 @@
       .mh-drawer-tabs { padding-inline: 14px; }
       .drawer-head, .drawer-body, .drawer-foot { padding-inline: 14px; }
       .mh-head-actions { width: 100%; }
-      .mh-head-actions .btn { flex: 1 1 auto; }
-      .mh-head-actions .mh-btn-icon-touch { flex: 0 0 44px; }
+      .mh-head-actions .btn, .mh-head-actions .mh-spend-toggle { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+      .mh-head-actions .mh-btn-icon-touch { flex: 0 0 44px; min-height: 44px; }
     }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
@@ -1690,12 +1800,16 @@
         <section id="tab-members" class="mh-shell" aria-label="ศูนย์สมาชิก" hidden>
           <section class="panel mh-panel">
             <div class="mh-panel-head">
-              <div class="panel-title-wrap">
+              <div class="mh-panel-title-group">
                 <h2 class="panel-title">สมาชิก</h2>
-                <span id="members-count-badge" class="count-badge tabular">—</span>
+                <span id="members-count-badge" class="mh-count-text tabular">—</span>
                 <span id="members-sync-note" class="mh-sync-note" hidden></span>
               </div>
               <div class="mh-head-actions">
+                <button id="btn-toggle-admin-spend" class="mh-spend-toggle" type="button" aria-pressed="false" hidden>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  <span>แสดงยอดเงิน (฿)</span>
+                </button>
                 <button id="btn-members-refresh" class="btn btn-secondary mh-btn-icon-touch" type="button" title="รีเฟรชข้อมูลสมาชิก" aria-label="รีเฟรชข้อมูลสมาชิก">
                   <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
                 </button>
@@ -1703,12 +1817,14 @@
                   <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                   บันทึกฝากสั่ง
                 </button>
-                <button id="btn-inquiry-create" class="btn btn-navy mh-btn-touch" type="button">
+                <button id="btn-inquiry-create" class="btn btn-secondary mh-btn-touch" type="button">
                   <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                   บันทึกสินค้าถามหา
                 </button>
               </div>
             </div>
+
+            <div id="mh-coverage-bar" class="mh-coverage-bar" hidden></div>
 
             <div class="mh-subtabs" role="tablist" aria-label="หมวดหมู่ศูนย์สมาชิก">
               <button class="mh-subtab" type="button" role="tab" data-member-view="all" aria-selected="true">
@@ -1745,6 +1861,20 @@
                 <select id="member-tag-filter" class="mh-select" aria-label="กรองตามประเภทลูกค้า">
                   <option value="all">ทุกกลุ่มลูกค้า</option>
                 </select>
+                <div class="mh-mobile-sort-wrap">
+                  <select id="mh-mobile-sort" class="mh-select" aria-label="เรียงลำดับสมาชิก">
+                    <option value="default:asc">เรียง: ค่าเริ่มต้น (งานค้าง / ชื่อ)</option>
+                    <option value="name:asc">เรียง: ชื่อสมาชิก (ก → ฮ / A → Z)</option>
+                    <option value="name:desc">เรียง: ชื่อสมาชิก (ฮ → ก / Z → A)</option>
+                    <option value="days_absent:desc">เรียง: หายไปนานสุดก่อน</option>
+                    <option value="days_absent:asc">เรียง: ซื้อล่าสุด / หายน้อยสุด</option>
+                    <option value="last_purchase:desc">เรียง: วันที่ซื้อล่าสุด (ใหม่ → เก่า)</option>
+                    <option value="status:asc">เรียง: ความเร่งด่วนสถานะ</option>
+                    <option value="points:desc">เรียง: แต้มคงเหลือ (มาก → น้อย)</option>
+                    <option value="points:asc">เรียง: แต้มคงเหลือ (น้อย → มาก)</option>
+                    <option value="pending_actions:desc">เรียง: มีฝากสั่ง / ถามหา / หยุดสั่ง</option>
+                  </select>
+                </div>
               </div>
               <div id="mh-filter-chips" class="mh-chips-row" role="group" aria-label="กรองตามสถานะ"></div>
             </div>
@@ -2515,7 +2645,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.01';
+      const CURRENT_VERSION = '20261204.02';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -2777,6 +2907,11 @@
       function hasAdminRole(user) {
         const roles = Array.isArray(user?.roles) ? user.roles.map(r => String(r).trim().toUpperCase()) : [];
         return roles.some(r => ['ADMIN', 'MANAGER', 'SUPERVISOR'].includes(r));
+      }
+
+      function isExactAdminUser(user) {
+        const roles = Array.isArray(user?.roles) ? user.roles.map(r => String(r).trim().toUpperCase()) : [];
+        return roles.includes('ADMIN');
       }
 
       function aiStatusView(sys) {
@@ -3658,6 +3793,20 @@
             const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
             const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 50) : 20;
 
+            const demoCoverage = {
+              billsFrom: '2026-06-10',
+              billsTo: '2026-12-04',
+              billsCount: 16888,
+              pointsHistoryFrom: '2026-04-07',
+              pointsHistoryTo: '2026-12-04',
+              financialsCount: 23581,
+              pointsBalanceAt: ts,
+              pointsBalanceStale: false,
+              billsSyncedAt: ts,
+              membersSyncedAt: ts,
+              cacheRefreshedAt: ts
+            };
+
             if (view === 'preorders') {
               const st = String(payload.preorderStatus || 'open');
               const filtered = demoPreorders.filter(po => {
@@ -3674,12 +3823,15 @@
                 limit,
                 offset,
                 nextOffset: offset + limit < filtered.length ? offset + limit : null,
-                items: slice
+                items: slice,
+                dataCoverage: demoCoverage
               };
             }
 
             const statusTag = String(payload.statusTag || 'all');
             const customerTag = String(payload.customerTag || '').trim();
+            const sortBy = String(payload.sortBy || 'default');
+            const sortDir = String(payload.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
             const hasPreorder = payload.hasPreorder;
             const hasInquiry = payload.hasInquiry;
             const allEnriched = demoMembers.map(enrichMember);
@@ -3698,14 +3850,10 @@
               followup: allEnriched.filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku).length
             };
 
+            const rankMap = { overdue: 0, warning: 1, lapsed_1m: 2, lapsed_2m: 3, active: 4, new_or_sparse: 5 };
             let baseList = view === 'followup'
-              ? allEnriched
-                  .filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku)
-                  .sort((a, b) => {
-                    const rank = { overdue: 0, warning: 1, lapsed_1m: 2, lapsed_2m: 3, active: 4, new_or_sparse: 5 };
-                    return (rank[a.cadence.statusCode] ?? 9) - (rank[b.cadence.statusCode] ?? 9) || (b.cadence.daysSinceLast ?? 0) - (a.cadence.daysSinceLast ?? 0);
-                  })
-              : allEnriched;
+              ? allEnriched.filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku)
+              : [...allEnriched];
 
             const filtered = baseList.filter(m => {
               if (q) {
@@ -3721,18 +3869,49 @@
               return true;
             });
 
+            filtered.sort((a, b) => {
+              const dir = sortDir === 'desc' ? -1 : 1;
+              if (sortBy === 'name') {
+                return dir * a.displayName.localeCompare(b.displayName, 'th');
+              }
+              if (sortBy === 'status') {
+                return dir * ((rankMap[a.cadence.statusCode] ?? 9) - (rankMap[b.cadence.statusCode] ?? 9));
+              }
+              if (sortBy === 'points') {
+                return dir * ((a.pointsBalance ?? -1) - (b.pointsBalance ?? -1));
+              }
+              if (sortBy === 'days_absent') {
+                return dir * ((a.cadence.daysSinceLast ?? -1) - (b.cadence.daysSinceLast ?? -1));
+              }
+              if (sortBy === 'last_purchase') {
+                return dir * String(a.cadence.lastPurchaseDate || '').localeCompare(String(b.cadence.lastPurchaseDate || ''));
+              }
+              if (sortBy === 'pending_actions') {
+                const sa = a.openPreorderCount * 10 + a.openInquiryCount * 5 + (a.hasDroppedSku ? 1 : 0);
+                const sb = b.openPreorderCount * 10 + b.openInquiryCount * 5 + (b.hasDroppedSku ? 1 : 0);
+                return dir * (sa - sb);
+              }
+              if (view === 'followup') {
+                return (rankMap[a.cadence.statusCode] ?? 9) - (rankMap[b.cadence.statusCode] ?? 9) || (b.cadence.daysSinceLast ?? 0) - (a.cadence.daysSinceLast ?? 0);
+              }
+              return ((b.openPreorderCount + b.openInquiryCount) - (a.openPreorderCount + a.openInquiryCount)) || a.displayName.localeCompare(b.displayName, 'th');
+            });
+
             return {
               view,
               total: filtered.length,
               limit,
               offset,
               nextOffset: offset + limit < filtered.length ? offset + limit : null,
+              sortBy,
+              sortDir,
               asOfDate: ts.slice(0, 10),
               availableCustomerTags,
               counts,
               items: filtered.slice(offset, offset + limit),
               lastSyncedAt: ts,
-              freshness: 'fresh'
+              freshness: 'fresh',
+              dataCoverage: demoCoverage
             };
           }
 
@@ -3918,6 +4097,9 @@
           query: '',
           statusTag: 'all',
           customerTag: 'all',
+          sortBy: 'default',
+          sortDir: 'asc',
+          openHeaderFilter: null,
           preorderStatus: 'open',
           inquiryStatus: 'all',
           offset: 0,
@@ -3932,6 +4114,8 @@
           inquiries: [],
           lastSyncedAt: null,
           freshness: 'unknown',
+          dataCoverage: null,
+          showAdminSpend: false,
           loading: false,
           loaded: false,
           error: null,
@@ -4151,18 +4335,34 @@
         if (saveBtn) saveBtn.hidden = true;
       }
 
+      const MEMBERS_HUB_CACHE_TTL_MS = 60000;
+      const MEMBERS_HUB_REVALIDATE_MS = 20000;
+      const memberHubCache = new Map();
+      const memberDetailCache = new Map();
+
+      function invalidateMembersCaches() {
+        memberHubCache.clear();
+        memberDetailCache.clear();
+      }
+
       function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
         window.clearTimeout(memberSearchTimer);
         state.members.hubController?.abort();
         state.members.hubController = null;
         state.members.requestSeq++;
         state.members.detailSeq++;
+        invalidateMembersCaches();
         closeMemberDetailDrawer();
         if (clearQuery) {
           state.members.query = '';
           const inp = $('#member-search');
           if (inp) inp.value = '';
         }
+        state.members.sortBy = 'default';
+        state.members.sortDir = 'asc';
+        state.members.openHeaderFilter = null;
+        state.members.dataCoverage = null;
+        state.members.showAdminSpend = false;
         state.members.items = [];
         state.members.followupItems = [];
         state.members.preorders = [];
@@ -4171,6 +4371,7 @@
         state.members.allTotal = 0;
         state.members.nextOffset = null;
         state.members.loaded = false;
+        state.members.loadedView = null;
         state.members.loading = false;
         if (!keepError) state.members.error = null;
         const container = $('#members-list-container');
@@ -4179,6 +4380,9 @@
         if (pag) pag.hidden = true;
         const sync = $('#members-sync-note');
         if (sync) { sync.hidden = true; sync.textContent = ''; }
+        const cov = $('#mh-coverage-bar');
+        if (cov) { cov.hidden = true; cov.replaceChildren(); }
+        renderMembersAdminSpendToggle();
       }
 
       async function membersHubPost(url, endpointKey, payload = {}, { controller = null } = {}) {
@@ -4659,6 +4863,8 @@
         if (aiNote) aiNote.textContent = isAdmin ? '' : 'เฉพาะ ADMIN / SUPERVISOR / MANAGER สามารถสั่งทดสอบ AI ได้';
         const preBtn = $('#btn-preorder-create');
         if (preBtn) preBtn.hidden = !isAdmin;
+        if (!isExactAdminUser(state.user)) state.members.showAdminSpend = false;
+        renderMembersAdminSpendToggle();
       }
 
       function syncDashboardHeader() {
@@ -6719,6 +6925,107 @@
         })[statusCode] || { cls: 'sparse', label: 'ติดตามทั่วไป', svg: MH_SVG.spark };
       }
 
+      const bkkShortDateFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      function mhFormatThaiDate(iso) {
+        if (!iso || typeof iso !== 'string') return '—';
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
+        const d = m ? new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00+07:00`) : new Date(iso);
+        if (Number.isNaN(d.getTime())) return iso;
+        return bkkShortDateFormat.format(d);
+      }
+
+      function mhFormatThaiDateTime(ts) {
+        if (!ts) return '—';
+        const parsed = Date.parse(ts);
+        if (!Number.isFinite(parsed)) return '—';
+        return `${bkkDateTimeFormat.format(parsed)} น.`;
+      }
+
+      function mhRenderDotBadge(meta, extraText = '') {
+        return `<span class="mh-dot-badge ${meta.cls}">${escapeHtml(extraText || meta.label)}</span>`;
+      }
+
+      function renderMembersAdminSpendToggle() {
+        const btn = $('#btn-toggle-admin-spend');
+        if (!btn) return;
+        const canToggle = isExactAdminUser(state.user);
+        btn.hidden = !canToggle;
+        if (!canToggle) {
+          state.members.showAdminSpend = false;
+          btn.setAttribute('aria-pressed', 'false');
+          return;
+        }
+        const on = state.members.showAdminSpend === true;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.innerHTML = on
+          ? `<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>ซ่อนยอดเงิน (฿)</span>`
+          : `<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>แสดงยอดเงิน (฿)</span>`;
+      }
+
+      function toggleAdminSpendVisibility() {
+        if (!isExactAdminUser(state.user)) {
+          state.members.showAdminSpend = false;
+          renderMembersAdminSpendToggle();
+          return;
+        }
+        state.members.showAdminSpend = !state.members.showAdminSpend;
+        renderMembersAdminSpendToggle();
+        if (!$('#member-detail-drawer').hidden && state.members.detail) {
+          renderMemberDrawer(state.members.detail);
+        }
+      }
+
+      function renderMembersCoverageBar() {
+        const bar = $('#mh-coverage-bar');
+        if (!bar) return;
+        const cov = state.members.dataCoverage;
+        if (!cov) {
+          bar.hidden = true;
+          bar.replaceChildren();
+          return;
+        }
+        const billsRange = cov.billsFrom && cov.billsTo
+          ? `${mhFormatThaiDate(cov.billsFrom)} – ${mhFormatThaiDate(cov.billsTo)}`
+          : 'ยังไม่มีข้อมูลบิล';
+        const ptsRange = cov.pointsHistoryFrom && cov.pointsHistoryTo
+          ? `${mhFormatThaiDate(cov.pointsHistoryFrom)} – ${mhFormatThaiDate(cov.pointsHistoryTo)}`
+          : 'ยังไม่มีประวัติแต้ม';
+        const billsSync = cov.billsSyncedAt ? mhFormatThaiDateTime(cov.billsSyncedAt) : '—';
+        const ptsSync = cov.pointsBalanceAt ? mhFormatThaiDateTime(cov.pointsBalanceAt) : '—';
+        const stale = cov.pointsBalanceStale === true || state.members.freshness === 'stale';
+        bar.hidden = false;
+        bar.innerHTML = `
+          <div class="mh-coverage-items">
+            <span class="mh-cov-item">
+              <span class="mh-cov-dot" aria-hidden="true"></span>
+              <span class="mh-cov-label">ข้อมูลบิล &amp; สินค้า:</span>
+              <span class="mh-cov-val">${escapeHtml(billsRange)}</span>
+              ${Number(cov.billsCount) > 0 ? `<span class="mh-cov-sub tabular">(${Number(cov.billsCount).toLocaleString('th-TH')} บิล)</span>` : ''}
+            </span>
+            <span class="mh-cov-item">
+              <span class="mh-cov-dot points" aria-hidden="true"></span>
+              <span class="mh-cov-label">ประวัติแต้มสะสม:</span>
+              <span class="mh-cov-val">${escapeHtml(ptsRange)}</span>
+            </span>
+          </div>
+          <div class="mh-coverage-items">
+            <span class="mh-cov-item">
+              <span class="mh-cov-label">ซิงก์บิลล่าสุด:</span>
+              <span class="mh-cov-val">${escapeHtml(billsSync)}</span>
+            </span>
+            <span class="mh-cov-item">
+              <span class="mh-cov-dot ${stale ? 'stale' : ''}" aria-hidden="true"></span>
+              <span class="mh-cov-label">แต้มคงเหลือ:</span>
+              <span class="mh-cov-val">${escapeHtml(ptsSync)}</span>
+              ${stale ? '<span class="mh-cov-stale-tag">ข้อมูลล่าช้า</span>' : ''}
+            </span>
+          </div>
+        `;
+      }
+
       function mhTrendMeta(trendTag) {
         return ({
           regular: { cls: 'active', label: 'ซื้อประจำ', svg: MH_SVG.check },
@@ -6771,13 +7078,58 @@
         return m?.memberId || m?.id || '';
       }
 
+      function mhCacheSet(map, maxEntries, key, data) {
+        if (map.has(key)) map.delete(key);
+        map.set(key, { data, fetchedAt: Date.now() });
+        while (map.size > maxEntries) {
+          const oldest = map.keys().next().value;
+          if (oldest === undefined) break;
+          map.delete(oldest);
+        }
+      }
+
+      function applyMembersHubResponse(view, res) {
+        if (view === 'preorders') {
+          state.members.preorders = Array.isArray(res?.items) ? res.items : [];
+        } else if (view === 'inquiries') {
+          state.members.inquiries = Array.isArray(res?.items) ? res.items : [];
+        } else if (view === 'followup') {
+          state.members.followupItems = Array.isArray(res?.items) ? res.items : [];
+          if (res?.counts) state.members.counts = res.counts;
+          if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
+        } else {
+          state.members.items = Array.isArray(res?.items) ? res.items : [];
+          if (res?.counts) state.members.counts = res.counts;
+          if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
+          if (Number.isFinite(res?.counts?.all)) state.members.allTotal = res.counts.all;
+          else state.members.allTotal = Number(res?.total ?? state.members.items.length);
+        }
+        state.members.total = Number(res?.total ?? 0);
+        state.members.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
+        if (res?.lastSyncedAt) state.members.lastSyncedAt = res.lastSyncedAt;
+        if (res?.freshness) state.members.freshness = res.freshness;
+        if (res?.dataCoverage) state.members.dataCoverage = res.dataCoverage;
+        state.members.loaded = true;
+        state.members.loadedView = state.members.view;
+      }
+
       function renderMembersToolbar() {
         const view = state.members.view;
         const chipsHost = $('#mh-filter-chips');
         const tagSel = $('#member-tag-filter');
+        const mobileSortSel = $('#mh-mobile-sort');
         const searchInp = $('#member-search');
         const clearBtn = $('#member-search-clear');
         if (clearBtn) clearBtn.hidden = !state.members.query;
+
+        if (mobileSortSel) {
+          mobileSortSel.parentElement.hidden = view !== 'all';
+          if (view === 'all') {
+            const cur = `${state.members.sortBy || 'default'}:${state.members.sortDir || 'asc'}`;
+            const valid = [...mobileSortSel.options].some(o => o.value === cur);
+            mobileSortSel.value = valid ? cur : 'default:asc';
+          }
+        }
 
         if (view === 'all') {
           if (searchInp) searchInp.placeholder = 'ค้นหาชื่อสมาชิก ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก...';
@@ -6804,7 +7156,7 @@
             chipsHost.innerHTML = defs.map(d => `
               <button class="mh-chip ${d.danger ? 'mh-chip-danger' : ''}" type="button" data-mh-status-chip="${d.id}" aria-pressed="${String(state.members.statusTag === d.id)}">
                 <span>${d.label}</span>
-                ${Number.isFinite(d.count) ? `<span class="tabular" style="opacity:.85">(${d.count})</span>` : ''}
+                ${Number.isFinite(d.count) ? `<span class="tabular" style="opacity:.75">${Number(d.count).toLocaleString('th-TH')}</span>` : ''}
               </button>
             `).join('');
           }
@@ -6848,87 +7200,95 @@
         }
       }
 
-      async function loadMembersTab({ resetOffset = false } = {}) {
+      async function loadMembersTab({ resetOffset = false, forceRefresh = false } = {}) {
         if (!isDashboardStaff(state.user)) return;
         if (resetOffset) state.members.offset = 0;
+        const view = state.members.view;
+        const st = state.members.statusTag || 'all';
+        let endpoint = CASEBOT_MEMBERS_HUB_URL;
+        let endpointKey = 'members-hub';
+        let payload;
+        if (view === 'inquiries') {
+          endpoint = CASEBOT_MEMBER_INQUIRIES_URL;
+          endpointKey = 'member-inquiries';
+          payload = {
+            action: 'list',
+            status: state.members.inquiryStatus || 'all',
+            query: (state.members.query || '').trim() || undefined,
+            limit: MEMBERS_PAGE_SIZE,
+            offset: state.members.offset
+          };
+        } else if (view === 'preorders') {
+          payload = {
+            view: 'preorders',
+            query: (state.members.query || '').trim(),
+            preorderStatus: state.members.preorderStatus || 'open',
+            limit: MEMBERS_PAGE_SIZE,
+            offset: state.members.offset
+          };
+        } else if (view === 'followup') {
+          payload = {
+            view: 'followup',
+            query: (state.members.query || '').trim(),
+            limit: MEMBERS_PAGE_SIZE,
+            offset: state.members.offset
+          };
+        } else {
+          payload = {
+            view: 'members',
+            query: (state.members.query || '').trim(),
+            statusTag: st === 'has_preorder' || st === 'has_inquiry' ? 'all' : st,
+            customerTag: state.members.customerTag && state.members.customerTag !== 'all' ? state.members.customerTag : '',
+            hasPreorder: st === 'has_preorder' ? true : null,
+            hasInquiry: st === 'has_inquiry' ? true : null,
+            sortBy: state.members.sortBy || 'default',
+            sortDir: state.members.sortDir || 'asc',
+            limit: MEMBERS_PAGE_SIZE,
+            offset: state.members.offset
+          };
+        }
+
+        const cacheKey = `${endpointKey}:${JSON.stringify(payload)}`;
+        if (forceRefresh) {
+          invalidateMembersCaches();
+        }
+        const cached = !forceRefresh ? memberHubCache.get(cacheKey) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+        if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
+          applyMembersHubResponse(view, cached.data);
+          state.members.loading = false;
+          state.members.error = null;
+          renderMembersToolbar();
+          renderMembersList();
+          if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+        }
+
         const generation = state.accessGeneration;
         const reqSeq = ++state.members.requestSeq;
         state.members.hubController?.abort();
         const controller = new AbortController();
         state.members.hubController = controller;
-        state.members.loading = true;
-        state.members.loadedView = null;
-        state.members.error = null;
-        renderMembersToolbar();
-        renderMembersList();
+        const silentBg = Boolean(cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS);
+        if (!silentBg) {
+          state.members.loading = true;
+          state.members.loadedView = null;
+          state.members.error = null;
+          renderMembersToolbar();
+          renderMembersList();
+        }
 
         try {
-          const view = state.members.view;
-          if (view === 'inquiries') {
-            const res = await membersHubPost(CASEBOT_MEMBER_INQUIRIES_URL, 'member-inquiries', {
-              action: 'list',
-              status: state.members.inquiryStatus || 'all',
-              query: (state.members.query || '').trim() || undefined,
-              limit: MEMBERS_PAGE_SIZE,
-              offset: state.members.offset
-            }, { controller });
-            if (generation !== state.accessGeneration || reqSeq !== state.members.requestSeq) return;
-            state.members.inquiries = Array.isArray(res?.items) ? res.items : [];
-            state.members.total = Number(res?.total ?? state.members.inquiries.length);
-            state.members.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
-          } else {
-            const hubView = view === 'preorders' ? 'preorders' : view === 'followup' ? 'followup' : 'members';
-            const st = state.members.statusTag || 'all';
-            const payload = hubView === 'preorders'
-              ? {
-                  view: 'preorders',
-                  query: (state.members.query || '').trim(),
-                  preorderStatus: state.members.preorderStatus || 'open',
-                  limit: MEMBERS_PAGE_SIZE,
-                  offset: state.members.offset
-                }
-              : hubView === 'followup'
-              ? {
-                  view: 'followup',
-                  query: (state.members.query || '').trim(),
-                  limit: MEMBERS_PAGE_SIZE,
-                  offset: state.members.offset
-                }
-              : {
-                  view: 'members',
-                  query: (state.members.query || '').trim(),
-                  statusTag: st === 'has_preorder' || st === 'has_inquiry' ? 'all' : (st === 'lapsed' ? 'lapsed_1m' : st),
-                  customerTag: state.members.customerTag && state.members.customerTag !== 'all' ? state.members.customerTag : '',
-                  hasPreorder: st === 'has_preorder' ? true : null,
-                  hasInquiry: st === 'has_inquiry' ? true : null,
-                  limit: MEMBERS_PAGE_SIZE,
-                  offset: state.members.offset
-                };
-            const res = await membersHubPost(CASEBOT_MEMBERS_HUB_URL, 'members-hub', payload, { controller });
-            if (generation !== state.accessGeneration || reqSeq !== state.members.requestSeq) return;
-            if (hubView === 'preorders') {
-              state.members.preorders = Array.isArray(res?.items) ? res.items : [];
-            } else if (hubView === 'followup') {
-              state.members.followupItems = Array.isArray(res?.items) ? res.items : [];
-              if (res?.counts) state.members.counts = res.counts;
-              if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
-            } else {
-              state.members.items = Array.isArray(res?.items) ? res.items : [];
-              if (res?.counts) state.members.counts = res.counts;
-              if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
-              if (Number.isFinite(res?.counts?.all)) state.members.allTotal = res.counts.all;
-              else state.members.allTotal = Number(res?.total ?? state.members.items.length);
-            }
-            state.members.total = Number(res?.total ?? 0);
-            state.members.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
-            state.members.lastSyncedAt = res?.lastSyncedAt || null;
-            state.members.freshness = res?.freshness || 'unknown';
-          }
-          state.members.loaded = true;
-          state.members.loadedView = state.members.view;
+          const networkPayload = forceRefresh && endpointKey === 'members-hub'
+            ? { ...payload, forceRefresh: true }
+            : payload;
+          const res = await membersHubPost(endpoint, endpointKey, networkPayload, { controller });
+          if (generation !== state.accessGeneration || reqSeq !== state.members.requestSeq) return;
+          mhCacheSet(memberHubCache, 50, cacheKey, res);
+          applyMembersHubResponse(view, res);
+          state.members.error = null;
         } catch (err) {
           if (err?.aborted || err?.name === 'AbortError') return;
-          if (generation === state.accessGeneration && reqSeq === state.members.requestSeq) {
+          if (!silentBg && generation === state.accessGeneration && reqSeq === state.members.requestSeq) {
             state.members.error = err?.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ';
           }
         } finally {
@@ -6940,19 +7300,165 @@
         }
       }
 
+      function mhSortIcon(colKey) {
+        const active = state.members.sortBy === colKey;
+        if (!active) {
+          return '<svg class="icon icon-sm" style="opacity:.45" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
+        }
+        return state.members.sortDir === 'desc'
+          ? '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>'
+          : '<svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
+      }
+
+      const MH_FUNNEL_SVG = '<svg class="icon icon-sm" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
+      const MH_CHECK_SVG = '<svg class="icon icon-sm" style="width:13px;height:13px" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+      function mhRenderColPopover(col) {
+        if (state.members.openHeaderFilter !== col) return '';
+        const st = state.members.statusTag || 'all';
+        const ct = state.members.customerTag || 'all';
+        const sb = state.members.sortBy || 'default';
+        const sd = state.members.sortDir || 'asc';
+
+        if (col === 'member') {
+          const statuses = [
+            { id: 'all', label: 'ทุกสถานะ' },
+            { id: 'active', label: 'ซื้อปกติ' },
+            { id: 'warning', label: 'เริ่มหาย' },
+            { id: 'overdue', label: 'หายผิดปกติ' },
+            { id: 'lapsed', label: 'ไม่ซื้อนาน' },
+            { id: 'new_or_sparse', label: 'ซื้อใหม่/ห่าง' }
+          ];
+          const tags = [...new Set(['Baker', 'Re-seller', ...(state.members.availableTags || [])])];
+          return `
+            <div class="mh-col-popover" role="menu" aria-label="ตัวกรองสมาชิกและสถานะ">
+              <div class="mh-pop-title">กรองสถานะลูกค้า</div>
+              ${statuses.map(s => `<button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(st === s.id)}" data-mh-pop-status="${s.id}"><span>${s.label}</span>${st === s.id ? MH_CHECK_SVG : ''}</button>`).join('')}
+              <div class="mh-pop-divider"></div>
+              <div class="mh-pop-title">กรองกลุ่มลูกค้า</div>
+              <button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(ct === 'all')}" data-mh-pop-tag="all"><span>ทุกกลุ่มลูกค้า</span>${ct === 'all' ? MH_CHECK_SVG : ''}</button>
+              ${tags.map(t => `<button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(ct === t)}" data-mh-pop-tag="${escapeHtml(t)}"><span>${escapeHtml(t)}</span>${ct === t ? MH_CHECK_SVG : ''}</button>`).join('')}
+            </div>
+          `;
+        }
+
+        if (col === 'cadence') {
+          const sorts = [
+            { by: 'days_absent', dir: 'desc', label: 'เรียง: หายไปนานสุดก่อน' },
+            { by: 'last_purchase', dir: 'desc', label: 'เรียง: ซื้อล่าสุด (ใหม่ → เก่า)' },
+            { by: 'status', dir: 'asc', label: 'เรียง: ความเร่งด่วนสถานะ' },
+            { by: 'default', dir: 'asc', label: 'ค่าเริ่มต้น' }
+          ];
+          const quicks = [
+            { id: 'dropped_sku', label: 'เคยสั่งแต่หยุดสั่งสินค้า' },
+            { id: 'overdue', label: 'เฉพาะหายผิดปกติ' },
+            { id: 'warning', label: 'เฉพาะเริ่มหาย' },
+            { id: 'all', label: 'แสดงทั้งหมด' }
+          ];
+          return `
+            <div class="mh-col-popover" role="menu" aria-label="เรียงและกรองจังหวะการซื้อ">
+              <div class="mh-pop-title">จัดเรียงจังหวะการซื้อ</div>
+              ${sorts.map(s => {
+                const active = sb === s.by && (s.by === 'default' || sd === s.dir);
+                return `<button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(active)}" data-mh-pop-sort="${s.by}:${s.dir}"><span>${s.label}</span>${active ? MH_CHECK_SVG : ''}</button>`;
+              }).join('')}
+              <div class="mh-pop-divider"></div>
+              <div class="mh-pop-title">กรองความเคลื่อนไหว</div>
+              ${quicks.map(q => `<button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(st === q.id)}" data-mh-pop-status="${q.id}"><span>${q.label}</span>${st === q.id ? MH_CHECK_SVG : ''}</button>`).join('')}
+            </div>
+          `;
+        }
+
+        if (col === 'actions') {
+          return `
+            <div class="mh-col-popover align-right" role="menu" aria-label="ตัวกรองรายการค้างจัดการ">
+              <div class="mh-pop-title">ตัวกรองรายการติดตาม</div>
+              <button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(st === 'has_preorder')}" data-mh-pop-status="has_preorder"><span>เฉพาะมีฝากสั่ง</span>${st === 'has_preorder' ? MH_CHECK_SVG : ''}</button>
+              <button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(st === 'has_inquiry')}" data-mh-pop-status="has_inquiry"><span>เฉพาะมีสินค้าถามหา</span>${st === 'has_inquiry' ? MH_CHECK_SVG : ''}</button>
+              <button class="mh-pop-opt" type="button" role="menuitemradio" aria-checked="${String(sb === 'pending_actions')}" data-mh-pop-sort="pending_actions:desc"><span>เรียง: มีงานค้างจัดการขึ้นก่อน</span>${sb === 'pending_actions' ? MH_CHECK_SVG : ''}</button>
+              <div class="mh-pop-divider"></div>
+              <button class="mh-pop-opt" type="button" data-mh-pop-reset="1"><span>ล้างตัวกรอง &amp; การเรียงทั้งหมด</span></button>
+            </div>
+          `;
+        }
+        return '';
+      }
+
+      function mhRenderDesktopHeader() {
+        const st = state.members.statusTag || 'all';
+        const ct = state.members.customerTag || 'all';
+        const sb = state.members.sortBy || 'default';
+        const memberFiltered = ['active', 'warning', 'overdue', 'lapsed', 'new_or_sparse'].includes(st) || (ct && ct !== 'all');
+        const cadenceFiltered = st === 'dropped_sku' || ['days_absent', 'last_purchase', 'status'].includes(sb);
+        const actionsFiltered = ['has_preorder', 'has_inquiry'].includes(st) || sb === 'pending_actions';
+        return `
+          <thead>
+            <tr>
+              <th>
+                <div class="mh-th-inner">
+                  <button class="mh-th-sort-btn" type="button" data-mh-sort="name" data-active="${String(sb === 'name')}">
+                    <span>สมาชิก / ร้าน / สถานะ</span>
+                    ${mhSortIcon('name')}
+                  </button>
+                  <button class="mh-th-filter-btn" type="button" data-mh-col-filter="member" data-filtered="${String(memberFiltered)}" aria-expanded="${String(state.members.openHeaderFilter === 'member')}" aria-label="กรองสมาชิกและสถานะ">
+                    ${MH_FUNNEL_SVG}
+                  </button>
+                </div>
+                ${mhRenderColPopover('member')}
+              </th>
+              <th>
+                <div class="mh-th-inner">
+                  <button class="mh-th-sort-btn" type="button" data-mh-sort="days_absent" data-active="${String(['days_absent', 'last_purchase', 'status'].includes(sb))}">
+                    <span>จังหวะการซื้อ &amp; ความเคลื่อนไหว</span>
+                    ${mhSortIcon(sb === 'last_purchase' || sb === 'status' ? sb : 'days_absent')}
+                  </button>
+                  <button class="mh-th-filter-btn" type="button" data-mh-col-filter="cadence" data-filtered="${String(cadenceFiltered)}" aria-expanded="${String(state.members.openHeaderFilter === 'cadence')}" aria-label="เรียงและกรองจังหวะการซื้อ">
+                    ${MH_FUNNEL_SVG}
+                  </button>
+                </div>
+                ${mhRenderColPopover('cadence')}
+              </th>
+              <th class="num">
+                <div class="mh-th-inner">
+                  <button class="mh-th-sort-btn" type="button" data-mh-sort="points" data-active="${String(sb === 'points')}">
+                    <span>แต้มคงเหลือ</span>
+                    ${mhSortIcon('points')}
+                  </button>
+                </div>
+              </th>
+              <th class="num">
+                <div class="mh-th-inner">
+                  <button class="mh-th-sort-btn" type="button" data-mh-sort="pending_actions" data-active="${String(sb === 'pending_actions')}">
+                    <span>จัดการ</span>
+                    ${mhSortIcon('pending_actions')}
+                  </button>
+                  <button class="mh-th-filter-btn" type="button" data-mh-col-filter="actions" data-filtered="${String(actionsFiltered)}" aria-expanded="${String(state.members.openHeaderFilter === 'actions')}" aria-label="กรองรายการจัดการ">
+                    ${MH_FUNNEL_SVG}
+                  </button>
+                </div>
+                ${mhRenderColPopover('actions')}
+              </th>
+            </tr>
+          </thead>
+        `;
+      }
+
       function renderMembersList() {
         const container = $('#members-list-container');
         if (!container) return;
+
+        renderMembersAdminSpendToggle();
+        renderMembersCoverageBar();
 
         $$('[data-member-view]').forEach(b => {
           b.setAttribute('aria-selected', String(b.dataset.memberView === state.members.view));
         });
 
         const counts = state.members.counts || {};
-        if ($('#mh-tab-badge-all')) $('#mh-tab-badge-all').textContent = String(counts.all ?? state.members.allTotal ?? state.members.items.length ?? 0);
-        if ($('#mh-tab-badge-preorders')) $('#mh-tab-badge-preorders').textContent = String(counts.withPreorder ?? (state.members.preorders || []).filter(p => p.status === 'open').length);
-        if ($('#mh-tab-badge-inquiries')) $('#mh-tab-badge-inquiries').textContent = String(counts.withInquiry ?? (state.members.inquiries || []).filter(i => i.status === 'open' || i.status === 'sourced').length);
-        if ($('#mh-tab-badge-followup')) $('#mh-tab-badge-followup').textContent = String(counts.followup ?? (state.members.followupItems || []).length);
+        if ($('#mh-tab-badge-all')) $('#mh-tab-badge-all').textContent = Number(counts.all ?? state.members.allTotal ?? state.members.items.length ?? 0).toLocaleString('th-TH');
+        if ($('#mh-tab-badge-preorders')) $('#mh-tab-badge-preorders').textContent = Number(counts.withPreorder ?? (state.members.preorders || []).filter(p => p.status === 'open').length).toLocaleString('th-TH');
+        if ($('#mh-tab-badge-inquiries')) $('#mh-tab-badge-inquiries').textContent = Number(counts.withInquiry ?? (state.members.inquiries || []).filter(i => i.status === 'open' || i.status === 'sourced').length).toLocaleString('th-TH');
+        if ($('#mh-tab-badge-followup')) $('#mh-tab-badge-followup').textContent = Number(counts.followup ?? (state.members.followupItems || []).length).toLocaleString('th-TH');
 
         const navBadge = $('#nav-badge-members');
         if (navBadge) {
@@ -6962,24 +7468,15 @@
 
         const syncNote = $('#members-sync-note');
         if (syncNote) {
-          if (state.members.lastSyncedAt) {
-            const parsed = Date.parse(state.members.lastSyncedAt);
-            const stale = state.members.freshness === 'stale';
-            syncNote.dataset.freshness = stale ? 'stale' : 'fresh';
-            syncNote.textContent = Number.isFinite(parsed)
-              ? `${stale ? 'ข้อมูลเก่า · ' : ''}ซิงก์ ${bkkDateTimeFormat.format(parsed)} น.`
-              : '';
-            syncNote.hidden = !syncNote.textContent;
-          } else {
-            syncNote.hidden = true;
-          }
+          syncNote.hidden = true;
+          syncNote.textContent = '';
         }
 
         const pag = $('#members-pagination');
         if (pag) pag.hidden = true;
 
         if (state.members.loading && state.members.loadedView !== state.members.view) {
-          container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดข้อมูลสมาชิก...</p></div>`;
+          container.innerHTML = `<div class="mh-skeleton-wrap" aria-busy="true" aria-label="กำลังโหลดข้อมูลสมาชิก"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>`;
           return;
         }
         if (state.members.error) {
@@ -7118,103 +7615,97 @@
         } else {
           const members = state.members.items || [];
           $('#members-count-badge').textContent = `${Number(state.members.total || members.length).toLocaleString('th-TH')} ราย`;
-          if (!members.length) {
-            container.innerHTML = `<div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p></div>`;
-            return;
-          }
-          const tableRows = members.map(m => {
-            const id = mhMemberId(m);
-            const name = mhMemberDisplayName(m);
-            const code = mhMemberCode(m);
-            const cad = m.cadence || {};
-            const meta = mhStatusMeta(cad.statusCode);
-            const tagsHtml = (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
-            const extraFlags = [
-              (m.openPreorderCount || 0) > 0 ? mhRenderPill(mhPreorderMeta('open'), `ฝากสั่ง ${m.openPreorderCount}`) : '',
-              (m.openInquiryCount || 0) > 0 ? mhRenderPill(mhInquiryMeta('open'), `ถามหา ${m.openInquiryCount}`) : ''
-            ].filter(Boolean).join('');
-            return `
-              <tr>
-                <td>
-                  <div class="mh-member-head">
-                    <span class="mh-member-name">${escapeHtml(name)}</span>
-                    ${mhRenderPill(meta)}
-                    ${tagsHtml}
-                    ${extraFlags}
-                  </div>
-                  <div class="mh-member-meta">
-                    <span class="code-pill tabular">${escapeHtml(code)}</span>
-                    ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
-                    ${Array.isArray(m.aliases) && m.aliases.length ? `<span>ชื่อเรียก: ${escapeHtml(m.aliases.join(', '))}</span>` : ''}
-                  </div>
-                </td>
-                <td>
-                  <div style="font-weight:600;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติบิล')}</div>
-                  <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px">
-                    ${cad.lastPurchaseDate ? `ซื้อล่าสุด ${escapeHtml(formatIncidentDate(cad.lastPurchaseDate))}` : 'ยังไม่มีข้อมูลวันซื้อล่าสุด'}
-                    ${m.hasDroppedSku ? ` · <span style="color:#9f1239;font-weight:700">หยุดสั่ง ${Number(m.droppedSkuCount || 0)} สินค้า</span>` : ''}
-                  </div>
-                </td>
-                <td>
-                  <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
-                  ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
-                </td>
-                <td>
-                  <button class="btn btn-secondary mh-btn-touch" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
-                </td>
-              </tr>
-            `;
-          }).join('');
+          const hasAnyFilter = Boolean(state.members.query || state.members.statusTag !== 'all' || (state.members.customerTag && state.members.customerTag !== 'all'));
+          const tableRows = members.length
+            ? members.map(m => {
+                const id = mhMemberId(m);
+                const name = mhMemberDisplayName(m);
+                const code = mhMemberCode(m);
+                const cad = m.cadence || {};
+                const meta = mhStatusMeta(cad.statusCode);
+                const tagsInline = (m.customerTags || []).join(' · ');
+                const extraFlags = [
+                  (m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : '',
+                  (m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''
+                ].filter(Boolean).join('');
+                return `
+                  <tr data-row-member="${escapeHtml(id)}" class="${cad.statusCode === 'overdue' ? 'is-overdue' : ''}">
+                    <td>
+                      <div class="mh-member-head">
+                        <span class="mh-member-name">${escapeHtml(name)}</span>
+                        ${mhRenderDotBadge(meta)}
+                      </div>
+                      <div class="mh-member-meta">
+                        <span class="code-pill tabular">${escapeHtml(code)}</span>
+                        ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                        ${tagsInline ? `<span style="color:var(--text-secondary);font-weight:600">${escapeHtml(tagsInline)}</span>` : ''}
+                        ${Array.isArray(m.aliases) && m.aliases.length ? `<span>ชื่อเรียก: ${escapeHtml(m.aliases.join(', '))}</span>` : ''}
+                        ${extraFlags}
+                      </div>
+                    </td>
+                    <td>
+                      <div style="font-weight:600;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติบิล')}</div>
+                      <div class="tabular" style="font-size:12px;color:var(--text-muted);margin-top:2px">
+                        ${cad.lastPurchaseDate ? `ซื้อล่าสุด ${escapeHtml(mhFormatThaiDate(cad.lastPurchaseDate))}` : 'ยังไม่มีข้อมูลวันซื้อล่าสุด'}
+                        ${m.hasDroppedSku ? ` · <span style="color:#be123c;font-weight:600">หยุดสั่ง ${Number(m.droppedSkuCount || 0)} สินค้า</span>` : ''}
+                      </div>
+                    </td>
+                    <td class="num">
+                      <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
+                      ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
+                    </td>
+                    <td class="num">
+                      <button class="btn btn-ghost btn-sm" type="button" data-open-member="${escapeHtml(id)}" style="color:var(--text-secondary)">รายละเอียด ›</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')
+            : `<tr><td colspan="4"><div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div></td></tr>`;
 
-          const mobileCards = members.map(m => {
-            const id = mhMemberId(m);
-            const name = mhMemberDisplayName(m);
-            const code = mhMemberCode(m);
-            const cad = m.cadence || {};
-            const meta = mhStatusMeta(cad.statusCode);
-            const isUrgent = cad.statusCode === 'overdue';
-            const tagsHtml = (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
-            return `
-              <article class="mh-card ${isUrgent ? 'is-urgent' : ''}">
-                <div class="mh-member-head">
-                  <span class="mh-member-name">${escapeHtml(name)}</span>
-                  ${mhRenderPill(meta)}
-                </div>
-                <div class="mh-member-meta">
-                  <span class="code-pill tabular">${escapeHtml(code)}</span>
-                  ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
-                  ${tagsHtml}
-                </div>
-                <div class="mh-card-grid">
-                  <div class="mh-card-stat">
-                    <span>จังหวะการซื้อ</span>
-                    <strong>${escapeHtml(cad.statusSummary || '—')}</strong>
-                  </div>
-                  <div class="mh-card-stat">
-                    <span>แต้มคงเหลือ</span>
-                    <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
-                  </div>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  ${(m.openPreorderCount || 0) > 0 ? mhRenderPill(mhPreorderMeta('open'), `ฝากสั่ง ${m.openPreorderCount}`) : ''}
-                  ${(m.openInquiryCount || 0) > 0 ? mhRenderPill(mhInquiryMeta('open'), `ถามหา ${m.openInquiryCount}`) : ''}
-                </div>
-                <button class="btn btn-primary mh-btn-touch" style="width:100%" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
-              </article>
-            `;
-          }).join('');
+          const mobileCards = members.length
+            ? members.map(m => {
+                const id = mhMemberId(m);
+                const name = mhMemberDisplayName(m);
+                const code = mhMemberCode(m);
+                const cad = m.cadence || {};
+                const meta = mhStatusMeta(cad.statusCode);
+                const isUrgent = cad.statusCode === 'overdue';
+                const tagsInline = (m.customerTags || []).join(' · ');
+                return `
+                  <article class="mh-card mh-member-card ${isUrgent ? 'is-urgent' : ''}">
+                    <div class="mh-member-head">
+                      <span class="mh-member-name">${escapeHtml(name)}</span>
+                      ${mhRenderDotBadge(meta)}
+                    </div>
+                    <div class="mh-member-meta">
+                      <span class="code-pill tabular">${escapeHtml(code)}</span>
+                      ${m.storeName ? `<span>${escapeHtml(m.storeName)}</span>` : ''}
+                      ${tagsInline ? `<span style="color:var(--text-secondary);font-weight:600">${escapeHtml(tagsInline)}</span>` : ''}
+                    </div>
+                    <div class="mh-card-grid">
+                      <div class="mh-card-stat">
+                        <span>จังหวะการซื้อ</span>
+                        <strong>${escapeHtml(cad.statusSummary || '—')}</strong>
+                      </div>
+                      <div class="mh-card-stat">
+                        <span>แต้มคงเหลือ</span>
+                        <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      ${(m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : ''}
+                      ${(m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''}
+                    </div>
+                    <button class="btn btn-secondary mh-btn-touch" style="width:100%" type="button" data-open-member="${escapeHtml(id)}">ดูรายละเอียด</button>
+                  </article>
+                `;
+              }).join('')
+            : `<div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary mh-btn-touch" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div>`;
 
           container.innerHTML = `
             <div class="mh-desktop-table-wrap">
               <table class="mh-table">
-                <thead>
-                  <tr>
-                    <th>สมาชิก / ร้าน / สถานะ</th>
-                    <th>จังหวะการซื้อ &amp; ความเคลื่อนไหว</th>
-                    <th>แต้มคงเหลือ</th>
-                    <th>จัดการ</th>
-                  </tr>
-                </thead>
+                ${mhRenderDesktopHeader()}
                 <tbody>${tableRows}</tbody>
               </table>
             </div>
@@ -7232,7 +7723,7 @@
         }
       }
 
-      async function openMemberDrawer(memberId, innerTab = null) {
+      async function openMemberDrawer(memberId, innerTab = null, { forceRefresh = false } = {}) {
         if (!isDashboardStaff(state.user) || !memberId) return;
         const generation = state.accessGeneration;
         const seq = ++state.members.detailSeq;
@@ -7240,33 +7731,45 @@
         const controller = new AbortController();
         state.members.detailController = controller;
         state.members.detailId = memberId;
-        state.members.detail = null;
-        state.members.detailLoading = true;
         state.members.detailError = null;
         if (innerTab) state.members.detailTab = innerTab;
         else if (!['overview', 'products', 'orders_inquiries', 'profile'].includes(state.members.detailTab)) {
           state.members.detailTab = 'overview';
         }
         state.members.productFilter = 'all';
-
         state.lastFocused = document.activeElement;
-        $('#md-title').textContent = 'กำลังโหลดข้อมูลสมาชิก...';
-        $('#md-subtitle').textContent = 'กำลังตรวจสอบสิทธิ์และดึงข้อมูลล่าสุด';
-        $('#md-badges').replaceChildren();
-        $('#btn-member-profile-save').hidden = true;
-        $('#md-body').innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div>`;
-        $('#member-detail-drawer').hidden = false;
-        document.body.classList.add('modal-open');
-        renderMemberDetailTabs();
+
+        const cached = !forceRefresh ? memberDetailCache.get(memberId) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+        if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
+          state.members.detail = cached.data;
+          state.members.detailLoading = false;
+          $('#member-detail-drawer').hidden = false;
+          document.body.classList.add('modal-open');
+          renderMemberDrawer(cached.data);
+          if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+        } else {
+          state.members.detail = null;
+          state.members.detailLoading = true;
+          $('#md-title').textContent = 'กำลังโหลดข้อมูลสมาชิก...';
+          $('#md-subtitle').textContent = 'กำลังตรวจสอบสิทธิ์และดึงข้อมูลล่าสุด';
+          $('#md-badges').replaceChildren();
+          $('#btn-member-profile-save').hidden = true;
+          $('#md-body').innerHTML = `<div class="mh-skeleton-wrap" aria-busy="true"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>`;
+          $('#member-detail-drawer').hidden = false;
+          document.body.classList.add('modal-open');
+          renderMemberDetailTabs();
+        }
 
         try {
           const detail = await membersHubPost(CASEBOT_MEMBER_DETAIL_URL, 'member-detail', { memberId }, { controller });
           if (generation !== state.accessGeneration || seq !== state.members.detailSeq) return;
+          mhCacheSet(memberDetailCache, 30, memberId, detail);
           state.members.detail = detail;
           renderMemberDrawer(detail);
         } catch (err) {
           if (err?.aborted || err?.name === 'AbortError') return;
-          if (generation === state.accessGeneration && seq === state.members.detailSeq) {
+          if (!cached && generation === state.accessGeneration && seq === state.members.detailSeq) {
             state.members.detailError = err?.message || 'โหลดข้อมูลสมาชิกไม่สำเร็จ';
             $('#md-body').innerHTML = `<div class="form-error-box">${escapeHtml(state.members.detailError)}</div>`;
           }
@@ -7291,6 +7794,8 @@
         const pts = detail.points || {};
         const perms = detail.permissions || {};
         const adminSpend = detail.adminSpend && typeof detail.adminSpend === 'object' ? detail.adminSpend : null;
+        const canToggleSpend = Boolean(adminSpend && perms.canViewAdminSpend === true && isExactAdminUser(state.user));
+        const showSpend = Boolean(canToggleSpend && state.members.showAdminSpend === true);
         const products = Array.isArray(detail.productHistory) ? detail.productHistory : Array.isArray(detail.products) ? detail.products : [];
         const preorders = Array.isArray(detail.preorders) ? detail.preorders : [];
         const inquiries = Array.isArray(detail.inquiries) ? detail.inquiries : [];
@@ -7302,7 +7807,7 @@
 
         $('#md-title').textContent = displayName;
         $('#md-subtitle').textContent = [memberCode, m.storeName, m.memberType, m.priceLevel].filter(Boolean).join(' · ') || 'ข้อมูลสมาชิก';
-        $('#md-badges').innerHTML = mhRenderPill(statusMeta) + (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
+        $('#md-badges').innerHTML = mhRenderDotBadge(statusMeta) + (m.customerTags || []).map(t => `<span class="mh-tag-pill">${escapeHtml(t)}</span>`).join('');
 
         const canEditProfile = Boolean(perms.canEditProfile && hasAdminRole(state.user));
         const canManagePre = Boolean(perms.canManagePreorders || hasAdminRole(state.user));
@@ -7334,10 +7839,10 @@
                   <td class="tabular">${escapeHtml(mo.month)}</td>
                   <td class="num tabular">${Number(mo.bills || 0).toLocaleString('th-TH')}</td>
                   <td class="num tabular"><b>${Number(mo.earnedPoints || 0).toLocaleString('th-TH')}</b></td>
-                  ${adminSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
+                  ${showSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
                 </tr>`;
               }).join('')
-            : `<tr><td colspan="${adminSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายเดือน</td></tr>`;
+            : `<tr><td colspan="${showSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายเดือน</td></tr>`;
 
           const yearRows = byYear.length
             ? byYear.map(y => {
@@ -7346,20 +7851,28 @@
                   <td class="tabular">${escapeHtml(y.year)}</td>
                   <td class="num tabular">${Number(y.bills || 0).toLocaleString('th-TH')}</td>
                   <td class="num tabular"><b>${Number(y.earnedPoints || 0).toLocaleString('th-TH')}</b></td>
-                  ${adminSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
+                  ${showSpend ? `<td class="num tabular">${escapeHtml(mhFormatBahtFromSatang(satang))}</td>` : ''}
                 </tr>`;
               }).join('')
-            : `<tr><td colspan="${adminSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายปี</td></tr>`;
+            : `<tr><td colspan="${showSpend ? 4 : 3}" style="text-align:center;color:var(--text-muted)">ยังไม่มีประวัติบิลรายปี</td></tr>`;
+
+          const spendToggleHtml = canToggleSpend
+            ? `<button class="btn btn-xs ${showSpend ? 'btn-secondary' : 'btn-ghost'}" type="button" data-action="toggle-admin-spend" aria-pressed="${String(showSpend)}" style="border:1px solid var(--border-strong)">${showSpend ? 'ซ่อนยอดเงิน (฿)' : 'แสดงยอดเงิน (฿)'}</button>`
+            : '';
+
+          const covRangeText = pts.coverageFrom && pts.coverageTo
+            ? ` · ช่วงข้อมูลบิล ${mhFormatThaiDate(pts.coverageFrom)} – ${mhFormatThaiDate(pts.coverageTo)}`
+            : '';
 
           body.innerHTML = `
             <div class="detail-box">
               <div class="detail-box-head">
                 <h4>จังหวะการซื้อล่าสุด</h4>
-                ${mhRenderPill(statusMeta)}
+                ${mhRenderDotBadge(statusMeta)}
               </div>
               <p style="font-weight:700;color:var(--text)">${escapeHtml(cad.statusSummary || 'ยังไม่มีประวัติการซื้อจากบิล')}</p>
               <div class="facts-grid">
-                <div class="fact-box"><span>ซื้อล่าสุด</span><strong class="tabular">${escapeHtml(cad.lastPurchaseDate ? formatIncidentDate(cad.lastPurchaseDate) : '—')}</strong></div>
+                <div class="fact-box"><span>ซื้อล่าสุด</span><strong class="tabular">${escapeHtml(cad.lastPurchaseDate ? mhFormatThaiDate(cad.lastPurchaseDate) : '—')}</strong></div>
                 <div class="fact-box"><span>จำนวนวันที่ซื้อ</span><strong class="tabular">${Number(cad.distinctShoppingDays || 0).toLocaleString('th-TH')} วัน</strong></div>
                 <div class="fact-box"><span>ความถี่เฉลี่ย</span><strong class="tabular">${cad.typicalGapDays != null ? `ทุก ${cad.typicalGapDays} วัน` : '—'}</strong></div>
               </div>
@@ -7368,7 +7881,10 @@
             <div class="detail-box">
               <div class="detail-box-head">
                 <h4>แต้มคงเหลือ &amp; แต้มสะสม (25 บาท = 1 แต้ม)</h4>
-                ${pts.balanceStale ? '<span class="mh-status-pill warning">ข้อมูลแต้มล่าช้า</span>' : ''}
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  ${pts.balanceStale ? '<span class="mh-status-pill warning">ข้อมูลแต้มล่าช้า</span>' : ''}
+                  ${spendToggleHtml}
+                </div>
               </div>
               <div class="mh-kpi-row">
                 <div class="mh-summary-tile">
@@ -7387,13 +7903,13 @@
                   <span>แต้มสะสมรวมทั้งหมด</span>
                   <strong class="tabular">${Number(pts.totalEarnedPoints || 0).toLocaleString('th-TH')} แต้ม</strong>
                 </div>
-                ${adminSpend ? `
+                ${showSpend ? `
                 <div class="mh-summary-tile">
                   <span>ยอดซื้อสุทธิรวม (ADMIN)</span>
                   <strong class="tabular">${escapeHtml(mhFormatBahtFromSatang(adminSpend.totalNetSatang))}</strong>
                 </div>` : ''}
               </div>
-              <p style="font-size:12.5px;color:var(--text-muted)">${escapeHtml(fetchedText)}${pts.coverageFrom && pts.coverageTo ? ` · ช่วงข้อมูลบิล ${escapeHtml(pts.coverageFrom)} ถึง ${escapeHtml(pts.coverageTo)}` : ''}</p>
+              <p style="font-size:12.5px;color:var(--text-muted)">${escapeHtml(fetchedText)}${escapeHtml(covRangeText)}</p>
             </div>
 
             <div class="detail-box">
@@ -7405,7 +7921,7 @@
                       <th>เดือน</th>
                       <th class="num">จำนวนบิล</th>
                       <th class="num">แต้มที่ได้รับ</th>
-                      ${adminSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
+                      ${showSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
                     </tr>
                   </thead>
                   <tbody>${monthRows}</tbody>
@@ -7422,7 +7938,7 @@
                       <th>ปี</th>
                       <th class="num">จำนวนบิล</th>
                       <th class="num">แต้มที่ได้รับ</th>
-                      ${adminSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
+                      ${showSpend ? '<th class="num">ยอดซื้อสุทธิ (บาท)</th>' : ''}
                     </tr>
                   </thead>
                   <tbody>${yearRows}</tbody>
@@ -7621,8 +8137,9 @@
         btn.disabled = true;
         try {
           await adminPost('member_upsert_profile', { memberId, aliases, deliveryAddress, province, carrier, mapsUrl, notes });
+          invalidateMembersCaches();
           toast('บันทึกข้อมูลสมาชิกแล้ว', 'ok');
-          await Promise.all([openMemberDrawer(memberId, 'profile'), loadMembersTab()]);
+          await Promise.all([openMemberDrawer(memberId, 'profile', { forceRefresh: true }), loadMembersTab({ forceRefresh: true })]);
         } catch (err) {
           if (errEl) { errEl.textContent = err.message || 'บันทึกไม่สำเร็จ'; errEl.hidden = false; }
         } finally {
@@ -7685,12 +8202,13 @@
         btn.disabled = true;
         try {
           const created = await adminPost('member_preorder_create', { memberId, itemName, ...(quantity ? { quantity } : {}), ...(unit ? { unit } : {}), ...(sku ? { sku } : {}), ...(note ? { note } : {}) });
+          invalidateMembersCaches();
           closeModal('preorder-modal');
           toast(`บันทึกรายการฝากสั่ง ${created.code || ''} แล้ว`, 'ok');
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
           }
-          await loadMembersTab();
+          await loadMembersTab({ forceRefresh: true });
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกรายการฝากสั่งไม่สำเร็จ';
           errEl.hidden = false;
@@ -7737,12 +8255,13 @@
             ...(qtyNote ? { qtyNote } : {}),
             ...(notes ? { notes } : {})
           });
+          invalidateMembersCaches();
           closeModal('inquiry-modal');
           toast('บันทึกสินค้าที่ลูกค้าถามหาแล้ว', 'ok');
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
           }
-          await loadMembersTab();
+          await loadMembersTab({ forceRefresh: true });
         } catch (err) {
           if (err?.status === 401) return;
           errEl.textContent = err.message || 'บันทึกรายการไม่สำเร็จ';
@@ -7760,14 +8279,15 @@
             id,
             ...(actionName === 'sourced' ? { status: 'sourced' } : {})
           });
+          invalidateMembersCaches();
           const msg = actionName === 'sourced' ? 'อัปเดตสถานะ: หาได้แล้ว'
             : actionName === 'convert_to_preorder' ? 'เปลี่ยนเป็นรายการฝากสั่งแล้ว'
             : 'ปิดรายการสินค้าถามหาแล้ว';
           toast(msg, 'ok');
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab);
+            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
           }
-          await loadMembersTab();
+          await loadMembersTab({ forceRefresh: true });
         } catch (err) {
           if (err?.status === 401) return;
           toast(err?.message || 'อัปเดตรายการไม่สำเร็จ', 'err');
@@ -7913,6 +8433,11 @@
           if (openModals.length) {
             const top = openModals[openModals.length - 1];
             if (top.id !== 'pwd-modal') closeModal(top.id);
+            return;
+          }
+          if (state.members.openHeaderFilter) {
+            state.members.openHeaderFilter = null;
+            renderMembersList();
             return;
           }
           if (!$('#member-detail-drawer').hidden) { closeMemberDetailDrawer(); return; }
@@ -8122,15 +8647,26 @@
         // Unified Members Hub events
         $$('[data-member-view]').forEach(btn => btn.addEventListener('click', () => {
           state.members.view = btn.dataset.memberView;
+          state.members.openHeaderFilter = null;
           void loadMembersTab({ resetOffset: true });
         }));
-        $('#btn-members-refresh').addEventListener('click', () => void loadMembersTab());
+        $('#btn-toggle-admin-spend').addEventListener('click', toggleAdminSpendVisibility);
+        $('#btn-members-refresh').addEventListener('click', () => {
+          state.members.openHeaderFilter = null;
+          void loadMembersTab({ forceRefresh: true });
+        });
         $('#btn-preorder-create').addEventListener('click', () => void openPreorderModal());
         $('#btn-inquiry-create').addEventListener('click', () => void openInquiryModal());
         $('#preorder-form').addEventListener('submit', handlePreorderSubmit);
         $('#inquiry-form').addEventListener('submit', handleInquirySubmit);
         $('#member-tag-filter').addEventListener('change', e => {
           state.members.customerTag = e.target.value;
+          void loadMembersTab({ resetOffset: true });
+        });
+        $('#mh-mobile-sort').addEventListener('change', e => {
+          const [sortBy, sortDir] = String(e.target.value || 'default:asc').split(':');
+          state.members.sortBy = sortBy || 'default';
+          state.members.sortDir = sortDir === 'desc' ? 'desc' : 'asc';
           void loadMembersTab({ resetOffset: true });
         });
         $('#mh-filter-chips').addEventListener('click', e => {
@@ -8156,7 +8692,7 @@
           state.members.query = e.target.value;
           $('#member-search-clear').hidden = !state.members.query;
           window.clearTimeout(memberSearchTimer);
-          memberSearchTimer = window.setTimeout(() => void loadMembersTab({ resetOffset: true }), 250);
+          memberSearchTimer = window.setTimeout(() => void loadMembersTab({ resetOffset: true }), 180);
         });
         $('#member-search-clear').addEventListener('click', () => {
           state.members.query = '';
@@ -8173,10 +8709,88 @@
           state.members.offset = state.members.nextOffset;
           void loadMembersTab();
         });
+        document.addEventListener('click', e => {
+          if (!state.members.openHeaderFilter) return;
+          if (e.target.closest('.mh-col-popover') || e.target.closest('[data-mh-col-filter]')) return;
+          state.members.openHeaderFilter = null;
+          renderMembersList();
+        });
         $('#members-list-container').addEventListener('click', async e => {
-          if (e.target.closest('[data-action="retry-members"]')) { void loadMembersTab(); return; }
+          const sortBtn = e.target.closest('[data-mh-sort]');
+          if (sortBtn) {
+            const col = sortBtn.dataset.mhSort;
+            state.members.openHeaderFilter = null;
+            if (col === 'name') {
+              if (state.members.sortBy !== 'name') { state.members.sortBy = 'name'; state.members.sortDir = 'asc'; }
+              else if (state.members.sortDir === 'asc') { state.members.sortDir = 'desc'; }
+              else { state.members.sortBy = 'default'; state.members.sortDir = 'asc'; }
+            } else if (col === 'days_absent') {
+              const curCad = ['days_absent', 'last_purchase', 'status'].includes(state.members.sortBy);
+              if (!curCad) { state.members.sortBy = 'days_absent'; state.members.sortDir = 'desc'; }
+              else if (state.members.sortBy === 'days_absent' && state.members.sortDir === 'desc') { state.members.sortDir = 'asc'; }
+              else { state.members.sortBy = 'default'; state.members.sortDir = 'asc'; }
+            } else if (col === 'points') {
+              if (state.members.sortBy !== 'points') { state.members.sortBy = 'points'; state.members.sortDir = 'desc'; }
+              else if (state.members.sortDir === 'desc') { state.members.sortDir = 'asc'; }
+              else { state.members.sortBy = 'default'; state.members.sortDir = 'asc'; }
+            } else if (col === 'pending_actions') {
+              if (state.members.sortBy !== 'pending_actions') { state.members.sortBy = 'pending_actions'; state.members.sortDir = 'desc'; }
+              else { state.members.sortBy = 'default'; state.members.sortDir = 'asc'; }
+            }
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const colFilterBtn = e.target.closest('[data-mh-col-filter]');
+          if (colFilterBtn) {
+            const target = colFilterBtn.dataset.mhColFilter;
+            state.members.openHeaderFilter = state.members.openHeaderFilter === target ? null : target;
+            renderMembersList();
+            return;
+          }
+          const popStatusBtn = e.target.closest('[data-mh-pop-status]');
+          if (popStatusBtn) {
+            state.members.statusTag = popStatusBtn.dataset.mhPopStatus;
+            state.members.openHeaderFilter = null;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const popTagBtn = e.target.closest('[data-mh-pop-tag]');
+          if (popTagBtn) {
+            state.members.customerTag = popTagBtn.dataset.mhPopTag;
+            state.members.openHeaderFilter = null;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const popSortBtn = e.target.closest('[data-mh-pop-sort]');
+          if (popSortBtn) {
+            const [sb, sd] = String(popSortBtn.dataset.mhPopSort || 'default:asc').split(':');
+            state.members.sortBy = sb || 'default';
+            state.members.sortDir = sd === 'desc' ? 'desc' : 'asc';
+            state.members.openHeaderFilter = null;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          if (e.target.closest('[data-mh-pop-reset]') || e.target.closest('[data-action="reset-members-filters"]')) {
+            state.members.statusTag = 'all';
+            state.members.customerTag = 'all';
+            state.members.sortBy = 'default';
+            state.members.sortDir = 'asc';
+            state.members.query = '';
+            const inp = $('#member-search');
+            if (inp) inp.value = '';
+            state.members.openHeaderFilter = null;
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          if (e.target.closest('.mh-col-popover')) return;
+          if (e.target.closest('[data-action="retry-members"]')) { void loadMembersTab({ forceRefresh: true }); return; }
           const openBtn = e.target.closest('[data-open-member]');
           if (openBtn) { void openMemberDrawer(openBtn.dataset.openMember); return; }
+          const rowMember = e.target.closest('tr[data-row-member]');
+          if (rowMember && !e.target.closest('button, a, input, select')) {
+            void openMemberDrawer(rowMember.dataset.rowMember);
+            return;
+          }
           const inqBtn = e.target.closest('[data-inq-action]');
           if (inqBtn) {
             inqBtn.disabled = true;
@@ -8188,8 +8802,9 @@
             closePoBtn.disabled = true;
             try {
               await adminPost('member_preorder_close', { code: closePoBtn.dataset.closePreorder, status: 'picked_up' });
+              invalidateMembersCaches();
               toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
-              await loadMembersTab();
+              await loadMembersTab({ forceRefresh: true });
             } catch (err) {
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
               closePoBtn.disabled = false;
@@ -8225,6 +8840,10 @@
             return;
           }
           const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'toggle-admin-spend') {
+            toggleAdminSpendVisibility();
+            return;
+          }
           if (act === 'md-quick-preorder') {
             const id = state.members.detailId || '';
             closeMemberDetailDrawer();
@@ -8254,10 +8873,11 @@
             closePoBtn.disabled = true;
             try {
               await adminPost('member_preorder_close', { code: closePoBtn.dataset.closePreorder, status: 'picked_up' });
+              invalidateMembersCaches();
               toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
               const memberId = state.members.detailId;
-              if (memberId) await openMemberDrawer(memberId, state.members.detailTab);
-              await loadMembersTab();
+              if (memberId) await openMemberDrawer(memberId, state.members.detailTab, { forceRefresh: true });
+              await loadMembersTab({ forceRefresh: true });
             } catch (err) {
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
               closePoBtn.disabled = false;
