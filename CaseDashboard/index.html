@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://hgxrrskztbpejirrdpbq.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="js/akra-shell-bridge.js"></script>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+  <script src="js/akra-shell-bridge.js" defer></script>
   <style>
     :root {
       --navy: #0f172a;
@@ -98,8 +99,9 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .spin { animation: spin .9s linear infinite; }
     @keyframes pulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
-      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+      0% { transform: scale(1); opacity: 0.6; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
 
     /* ===== Buttons ===== */
@@ -251,14 +253,14 @@
     .cb-drawer-close { display: none; margin-left: auto; background: transparent; border: 0; color: #cbd5e1; padding: 6px; border-radius: 8px; }
     .cb-backdrop {
       display: none; position: fixed; inset: 0; z-index: 55;
-      background: rgba(15, 23, 42, .52); backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, .52);
     }
 
     /* ===== Main Area & Topbar ===== */
     .cb-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
     .cb-topbar {
       position: sticky; top: 0; z-index: 40;
-      background: rgba(255, 255, 255, .93); backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, .97);
       border-bottom: 1px solid var(--border);
       padding: 10px 24px;
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
@@ -374,8 +376,13 @@
     .kpi-unit { font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .kpi-foot { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .kpi-pulse {
-      width: 8px; height: 8px; border-radius: 50%; background: var(--rose);
-      animation: pulseDot 1.7s infinite; flex: 0 0 auto;
+      position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--rose);
+      flex: 0 0 auto;
+    }
+    .kpi-pulse::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--rose);
+      animation: pulseDot 1.7s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      will-change: transform, opacity;
     }
     .kpi-split-pills { display: flex; gap: 4px; flex-wrap: wrap; }
     .kpi-mini-pill {
@@ -569,7 +576,7 @@
     /* ===== Slide-Over Case Detail Drawer ===== */
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 80;
-      background: rgba(15, 23, 42, .45); backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, .52);
       display: flex; justify-content: flex-end;
     }
     .drawer-panel {
@@ -673,7 +680,7 @@
     /* ===== Modals ===== */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 90;
-      background: rgba(15, 23, 42, .55); backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, .55);
       display: flex; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-card {
@@ -1162,11 +1169,18 @@
     .mh-points-val { font-size: 14.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
     .mh-skeleton-wrap { padding: 14px 22px; display: grid; gap: 10px; }
     .mh-skeleton-row {
+      position: relative; overflow: hidden;
       height: 54px; border-radius: 10px;
-      background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-      background-size: 200% 100%; animation: mhShimmer 1.3s ease-in-out infinite;
+      background: #f1f5f9;
     }
-    @keyframes mhShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .mh-skeleton-row::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(226, 232, 240, .85) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: mhShimmer 1.3s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes mhShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
     .mh-mobile-cards { display: none; padding: 14px; gap: 10px; }
     .mh-card {
       padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
@@ -1397,7 +1411,12 @@
       .cb-sidebar:not(.is-open) { visibility: hidden; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .cb-sidebar { transition: none; }
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -2788,7 +2807,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.04';
+      const CURRENT_VERSION = '20261204.05';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -2982,26 +3001,48 @@
         return intentRef.current.key;
       }
 
+      const thDateTimeFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const thTimeOnlyFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const thLongDateTimeFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok',
+        day: 'numeric', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const thShortDateFormat = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric'
+      });
+      const svBangkokInputFormat = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Bangkok',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const bkkYearFormat = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Bangkok', year: 'numeric'
+      });
+      const bkkYearMonthFormat = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit'
+      });
+      const thPointsFormat = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 2 });
+      const thBahtFormat = new Intl.NumberFormat('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
       function formatDate(iso, timeOnly = false) {
         if (!iso) return '—';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '—';
-        return new Intl.DateTimeFormat('th-TH', {
-          timeZone: 'Asia/Bangkok',
-          ...(timeOnly ? {} : { day: 'numeric', month: 'short' }),
-          hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-        }).format(d);
+        return (timeOnly ? thTimeOnlyFormat : thDateTimeFormat).format(d);
       }
 
       function formatLongDate(iso) {
         if (!iso) return 'ไม่ระบุเวลา';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return 'ไม่ระบุเวลา';
-        return new Intl.DateTimeFormat('th-TH', {
-          timeZone: 'Asia/Bangkok',
-          day: 'numeric', month: 'short', year: 'numeric',
-          hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-        }).format(d);
+        return thLongDateTimeFormat.format(d);
       }
 
       function formatIncidentDate(val) {
@@ -3009,20 +3050,14 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(val)) return String(val);
         const d = new Date(`${val}T00:00:00+07:00`);
         if (Number.isNaN(d.getTime())) return val;
-        return new Intl.DateTimeFormat('th-TH', {
-          timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric'
-        }).format(d);
+        return thShortDateFormat.format(d);
       }
 
       function toBangkokInputDate(iso) {
         if (!iso) return '';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '';
-        return new Intl.DateTimeFormat('sv-SE', {
-          timeZone: 'Asia/Bangkok',
-          year: 'numeric', month: '2-digit', day: '2-digit',
-          hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-        }).format(d).replace(' ', 'T');
+        return svBangkokInputFormat.format(d).replace(' ', 'T');
       }
 
       function fromBangkokInputDate(val) {
@@ -3083,7 +3118,8 @@
 
       // ===== Version Guard =====
       const AppVersionGuard = (function () {
-        let stale = false, started = false;
+        const MIN_CHECK_INTERVAL_MS = 60 * 1000;
+        let stale = false, started = false, inFlight = null, lastCheckedAt = 0;
         async function fetchRemoteVersion() {
           if (isLocalDemo() || window.location.protocol === 'file:') return null;
           try {
@@ -3112,1258 +3148,66 @@
           bar.append(msg, btn);
           document.body.appendChild(bar);
         }
-        async function check() {
-          if (stale) return false;
-          const remote = await fetchRemoteVersion();
-          if (remote && remote !== CURRENT_VERSION) { stale = true; showBanner(); return false; }
-          return true;
+        function check({ force = false } = {}) {
+          if (stale) return Promise.resolve(false);
+          if (inFlight) return inFlight;
+          const now = Date.now();
+          if (!force && lastCheckedAt && (now - lastCheckedAt) < MIN_CHECK_INTERVAL_MS) {
+            return Promise.resolve(true);
+          }
+          inFlight = (async () => {
+            lastCheckedAt = Date.now();
+            const remote = await fetchRemoteVersion();
+            if (remote && remote !== CURRENT_VERSION) { stale = true; showBanner(); return false; }
+            return true;
+          })().finally(() => { inFlight = null; });
+          return inFlight;
         }
         function start() {
           if (started || isLocalDemo() || window.location.protocol === 'file:') return;
           started = true;
-          window.setTimeout(() => void check(), 1500);
+          const scheduleWakeCheck = () => {
+            if (document.visibilityState === 'visible') void check();
+          };
+          window.setTimeout(() => void check({ force: true }), 10000);
           window.setInterval(() => void check(), 5 * 60 * 1000);
-          document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void check(); });
-          window.addEventListener('focus', () => void check());
+          document.addEventListener('visibilitychange', scheduleWakeCheck);
+          window.addEventListener('focus', scheduleWakeCheck);
         }
         return { start, check };
       })();
 
-      // ===== Demo Mock Store (?demo=1 on localhost ONLY) =====
-      function createDemoStore() {
-        const now = Date.now();
-        const isoOffset = (hours) => new Date(now + hours * 3600_000).toISOString();
-        const cases = [
-          {
-            code: 'CASE-0001',
-            title: 'ลูกค้าสั่งลูกเกดแคนยอน 1 กก. แต่เปิดบิลเป็นลูกเกดดำเม็ดเล็ก',
-            description: 'คุณสมชายโทรแจ้งว่าได้รับลูกเกดดำเม็ดเล็กแทนลูกเกดแคนยอน 1 กก. (5 ถุง) จากบิลรอบเช้า ต้องการเปลี่ยนให้ตรงตามที่สั่งภายในรอบพรุ่งนี้',
-            warehouse: 'W1',
-            category: 'เปิดบิลผิดสินค้า',
-            status: 'open',
-            caseType: 'customer',
-            caseMode: 'follow_up',
-            customerName: 'คุณสมชาย · ร้านเบเกอรี่สุขุมวิท',
-            product: 'ลูกเกดแคนยอน 1 กก. (5 ถุง)',
-            occurredOn: new Date(now - 36 * 3600_000).toISOString().slice(0, 10),
-            referenceCode: null,
-            billRef: 'INV-6911-0814',
-            orderItems: 'ลูกเกดแคนยอน 1 กก. × 5 ถุง',
-            billItems: 'ลูกเกดดำเม็ดเล็ก 1 กก. × 5 ถุง',
-            pickedItems: 'ลูกเกดดำเม็ดเล็ก 1 กก. × 5 ถุง (จัดตรงตามบิลที่เปิด)',
-            checkedItems: 'ลูกเกดดำเม็ดเล็ก 1 กก. × 5 ถุง',
-            deliveredItems: 'ลูกเกดดำเม็ดเล็ก 1 กก. × 5 ถุง',
-            cashierName: 'คุณบี',
-            pickerName: 'คุณโต้ง',
-            checkerName: 'คุณเมย์',
-            rootCause: 'แคชเชียร์เลือก SKU ลูกเกดดำแทนลูกเกดแคนยอน เนื่องจากชื่อค้นหาใกล้เคียงกันและยังไม่มีคำย่อในระบบ',
-            causeConfirmed: true,
-            ownerName: 'คุณพิมพ์ (หน้าร้าน)',
-            dueAt: isoOffset(-18),
-            followUpCondition: null,
-            waitingOn: 'ลูกค้ายืนยันเวลารับเปลี่ยนสินค้า',
-            prevention: 'เพิ่มคำย่อ "ลูกเกดแคนยอน" และตรวจชื่อรุ่นทวนซ้ำกับลูกค้าก่อนบันทึกบิล',
-            people: [{ role: 'owner', name: 'คุณพิมพ์ (หน้าร้าน)' }, { role: 'involved', name: 'คุณบี' }],
-            summary: 'ลูกค้าได้รับลูกเกดผิดรุ่นจากขั้นเปิดบิล รอคุณพิมพ์นัดเวลานำลูกเกดแคนยอนไปเปลี่ยน',
-            createdAt: isoOffset(-34),
-            updatedAt: isoOffset(-16),
-            version: 2
-          },
-          {
-            code: 'CASE-0002',
-            title: 'พาเลทซอสปรุงรสกระแทกชั้นวางคลัง W3 แตกเสียหาย 4 ขวด',
-            description: 'ระหว่างลงสินค้าซอสปรุงรสเข้าล็อก W3 พาเลทกระแทกเสาชั้นวาง ทำให้ขวดแก้วแตก 4 ขวด เก็บกวาดพื้นที่เรียบร้อยแล้ว รอประสาน Vendor เคลมสินค้า',
-            warehouse: 'W3',
-            category: 'สินค้าเสียหาย',
-            status: 'in_progress',
-            caseType: 'internal',
-            caseMode: 'follow_up',
-            customerName: null,
-            product: 'ซอสปรุงรสฝาเขียว 1 ลิตร',
-            occurredOn: new Date(now - 48 * 3600_000).toISOString().slice(0, 10),
-            referenceCode: null,
-            billRef: null,
-            rootCause: 'รถลากพาเลทเลี้ยวแคบบริเวณทางแยกโซน W3',
-            causeConfirmed: false,
-            ownerName: 'คุณก้อง (คลัง W3)',
-            dueAt: isoOffset(-4),
-            followUpCondition: null,
-            waitingOn: 'รอ Vendor ตอบรับใบเคลมสินค้า',
-            prevention: 'ติดกันกระแทกมุมชั้นวาง W3 และตีเส้นแนวเลี้ยวรถลาก',
-            people: [{ role: 'owner', name: 'คุณก้อง (คลัง W3)' }, { role: 'reported_actor', name: 'พนักงานจัดส่งภายนอก' }],
-            summary: 'เกิดเหตุพาเลทซอสปรุงรสแตก 4 ขวดที่คลัง W3 อยู่ระหว่างรอ Vendor ยืนยันเคลม',
-            createdAt: isoOffset(-46),
-            updatedAt: isoOffset(-6),
-            version: 3
-          },
-          {
-            code: 'CASE-0003',
-            title: 'เคสคืนสินค้า ลูกเกดแคนยอน แพ็คสุญญากาศไม่สนิท',
-            description: 'ลูกค้าแจ้งพบลูกเกดแคนยอน 2 ถุงซีลหลวม จึงนำมาเปลี่ยนที่หน้าร้าน ตรวจสอบวันหมดอายุและเปลี่ยนล็อตใหม่ให้ลูกค้าเรียบร้อยแล้ว',
-            warehouse: 'W1',
-            category: 'บริการลูกค้า',
-            status: 'closed',
-            caseType: 'customer',
-            caseMode: 'record_only',
-            customerName: 'ร้านขนมบ้านครู',
-            product: 'ลูกเกดแคนยอน 500 กรัม (2 ถุง)',
-            occurredOn: new Date(now - 72 * 3600_000).toISOString().slice(0, 10),
-            billRef: 'INV-6911-0755',
-            orderItems: 'ลูกเกดแคนยอน 500 ก. × 2 ถุง',
-            billItems: 'ลูกเกดแคนยอน 500 ก. × 2 ถุง',
-            pickedItems: 'ลูกเกดแคนยอน 500 ก. × 2 ถุง (ล็อตเก่า)',
-            checkedItems: 'ผ่าน',
-            deliveredItems: 'ซีลหลวม 2 ถุง',
-            rootCause: 'ซีลโรงงานบางล็อตหลวมจากการขนส่งทับซ้อน',
-            causeConfirmed: true,
-            ownerName: null,
-            dueAt: null,
-            waitingOn: null,
-            resolution: 'เปลี่ยนลูกเกดแคนยอนล็อตใหม่ 2 ถุงที่ซีลสมบูรณ์ให้ลูกค้าเรียบร้อยแล้ว และคัดล็อตที่มีปัญหาออกจากชั้นวางทั้งหมด',
-            prevention: 'บีบตรวจความแน่นของถุงสุญญากาศทุกครั้งในขั้นตรวจเช็ค (Checker) ก่อนส่งมอบ',
-            noPending: true,
-            closedAt: isoOffset(-48),
-            createdAt: isoOffset(-50),
-            updatedAt: isoOffset(-48),
-            version: 1
-          },
-          {
-            code: 'CASE-0004',
-            title: 'วางกลิ่น สีสลับที่ บนชั้นวางสินค้าเบเกอรี่ คลัง W2',
-            description: 'ตรวจพบขวดกลิ่นวานิลลาและสีผสมอาหารสีแดงวางสลับช่องกันบนเชลฟ์ W2-B4 ระหว่างรอบตรวจนับสต็อกประจำสัปดาห์',
-            warehouse: 'W2',
-            category: 'สต๊อก/จัดเก็บ',
-            status: 'closed',
-            caseType: 'internal',
-            caseMode: 'record_only',
-            product: 'กลิ่นวานิลลา / สีผสมอาหาร 30 มล.',
-            occurredOn: new Date(now - 28 * 3600_000).toISOString().slice(0, 10),
-            rootCause: 'ป้ายบาร์โค้ดหน้ารางมีขนาดเล็กและไม่มีตัวกั้นช่องระหว่างกลิ่นกับสี',
-            causeConfirmed: true,
-            ownerName: null,
-            dueAt: null,
-            waitingOn: null,
-            resolution: 'ย้ายจัดเรียงขวดกลิ่นและสีกลับเข้าตำแหน่งที่ถูกต้อง ตรวจนับสต็อกตรงตามระบบทั้ง 2 SKU และติดป้ายสีแยกหมวดหมู่แล้ว',
-            prevention: 'ติดตั้งตัวกั้นช่องพลาสติกและขยายป้ายชื่อสินค้าหน้าเชลฟ์ พร้อมให้ผู้จัดสแกนบาร์โค้ดยืนยันทุกครั้ง',
-            noPending: true,
-            closedAt: isoOffset(-24),
-            createdAt: isoOffset(-26),
-            updatedAt: isoOffset(-24),
-            version: 1
-          },
-          {
-            code: 'CASE-0005',
-            title: 'จัดส่งน้ำตาลทรายขาวขาด 2 ถุงจากบิลส่งภาคบ่าย',
-            description: 'ลูกค้าตรวจรับหน้างานพบว่าน้ำตาลทรายขาดไป 2 ถุงจากที่เปิดบิล 10 ถุง ตรวจสอบกล้องพบวางตกหล่นที่จุดพักสินค้า C1',
-            warehouse: 'C1',
-            category: 'สินค้าไม่ครบ/ค้างส่ง',
-            status: 'in_progress',
-            caseType: 'customer',
-            caseMode: 'follow_up',
-            customerName: 'คาเฟ่ใบชา',
-            product: 'น้ำตาลทรายขาว 1 กก. (ค้าง 2 ถุง)',
-            occurredOn: new Date(now - 10 * 3600_000).toISOString().slice(0, 10),
-            billRef: 'INV-6911-0891',
-            orderItems: 'น้ำตาลทรายขาว 1 กก. × 10 ถุง',
-            billItems: 'น้ำตาลทรายขาว 1 กก. × 10 ถุง',
-            pickedItems: 'น้ำตาลทรายขาว 1 กก. × 10 ถุง',
-            checkedItems: 'นับได้ 8 ถุง (ตกหล่น 2 ถุงที่ C1)',
-            deliveredItems: '8 ถุง',
-            cashierName: 'คุณฝ้าย',
-            pickerName: 'คุณต้น',
-            checkerName: 'คุณมด',
-            rootCause: 'แยกถุงวางคนละตะกร้าตอนรอขึ้นรถ',
-            causeConfirmed: true,
-            ownerName: 'คุณแนน (จัดส่ง)',
-            dueAt: isoOffset(18),
-            waitingOn: 'จัดส่งเพิ่ม 2 ถุงรอบรถเช้าพรุ่งนี้',
-            prevention: 'รวมสินค้าบิลเดียวกันในตะกร้าสีเดียวกันและติดป้ายจำนวนถุงรวม',
-            people: [{ role: 'owner', name: 'คุณแนน (จัดส่ง)' }],
-            createdAt: isoOffset(-9),
-            updatedAt: isoOffset(-3),
-            version: 2
-          },
-          {
-            code: 'CASE-0006',
-            title: 'เครื่องสแกนบาร์โค้ดจุดเช็ค C1 แบตเสื่อม 1 เครื่อง',
-            description: 'เครื่องสแกนหมายเลข #04 จุดเช็คสินค้า C1 ชาร์จไม่เข้า ทำให้ต้องสลับใช้เครื่องสำรอง',
-            warehouse: 'C1',
-            category: 'การประสานงาน',
-            status: 'open',
-            caseType: 'internal',
-            caseMode: 'follow_up',
-            product: 'เครื่องสแกนบาร์โค้ดไร้สาย #04',
-            occurredOn: new Date(now - 15 * 3600_000).toISOString().slice(0, 10),
-            ownerName: 'รอระบุ',
-            dueAt: null,
-            followUpCondition: 'รอฝ่ายไอทีตรวจสภาพและเบิกแบตเตอรี่ใหม่',
-            waitingOn: 'ฝ่ายไอทีตรวจเช็ค',
-            createdAt: isoOffset(-15),
-            updatedAt: isoOffset(-15),
-            version: 1
-          }
-        ];
-
-        const updatesByCode = {
-          'CASE-0001': [
-            { id: 'u1', kind: 'created', actorName: 'คุณบี', note: 'เปิดเคสจากสายแจ้งลูกค้า', createdAt: isoOffset(-34) },
-            {
-              id: 'u2', kind: 'updated', actorName: 'คุณพิมพ์ (หน้าร้าน)',
-              note: 'ตรวจสอบบิล INV-6911-0814 และเตรียมลูกเกดแคนยอนสำรองไว้แล้ว รอลูกค้านัดเวลารับ',
-              before: { rootCause: null, causeConfirmed: false },
-              after: { rootCause: cases[0].rootCause, causeConfirmed: true },
-              createdAt: isoOffset(-16)
-            }
-          ],
-          'CASE-0002': [
-            { id: 'u3', kind: 'created', actorName: 'คุณก้อง (คลัง W3)', note: 'แจ้งเหตุสินค้าเสียหายขณะลงพาเลท', createdAt: isoOffset(-46) },
-            {
-              id: 'u4', kind: 'status', actorName: 'คุณก้อง (คลัง W3)',
-              note: 'ถ่ายรูปส่งให้ Vendor พิจารณาเคลมแล้ว',
-              before: { status: 'open' }, after: { status: 'in_progress' },
-              createdAt: isoOffset(-6)
-            }
-          ],
-          'CASE-0003': [
-            { id: 'u5', kind: 'recorded', actorName: 'ผู้จัดการทดสอบ (Demo)', note: 'บันทึกเคสปิดจบแล้ว', createdAt: isoOffset(-48) }
-          ],
-          'CASE-0004': [
-            { id: 'u6', kind: 'recorded', actorName: 'คุณก้อง (คลัง W3)', note: 'บันทึกเคสปิดจบแล้ว', createdAt: isoOffset(-24) }
-          ]
-        };
-
-        const sops = [
-          {
-            id: 1, code: 'SOP-0001', groupId: 'demo-group',
-            title: 'ขั้นตอนรับคืนและเปลี่ยนสินค้าให้ลูกค้า (Return & Exchange)',
-            category: 'บริการลูกค้า',
-            keywords: ['รับคืน', 'เปลี่ยนสินค้า', 'บิลผิด', 'ลูกเกด'],
-            content: 'วัตถุประสงค์\nใช้เมื่อลูกค้าแจ้งได้รับสินค้าผิดรุ่น ชำรุด หรือไม่ครบ\n\n1. ตรวจสอบเลขบิลและรายการสินค้า 5 ขั้น (สั่ง → บิล → จัด → เช็ค → ส่งมอบ)\n2. ถ่ายรูปสินค้าที่ลูกค้าได้รับเทียบกับใบเสร็จ\n3. หากผิดพลาดจากร้าน ให้จัดสินค้าที่ถูกต้องส่งเปลี่ยนทันทีภายใน 24 ชม.\n4. บันทึกใน Case-Bot ด้วยคำสั่ง บันทึกเคส เมื่อเปลี่ยนจบแล้ว หรือ เปิดเคส หากยังรอส่ง',
-            sourceUrl: 'https://akra-web.github.io/SOP/',
-            status: 'active', version: 2,
-            createdAt: isoOffset(-240), updatedAt: isoOffset(-40),
-            createdByName: 'ผู้จัดการร้าน', updatedByName: 'คุณพิมพ์ (หน้าร้าน)'
-          },
-          {
-            id: 2, code: 'SOP-0002', groupId: 'demo-group',
-            title: 'มาตรฐานจัดวางกลุ่มกลิ่นและสีผสมอาหาร (W2)',
-            category: 'สต๊อก/จัดเก็บ',
-            keywords: ['วางกลิ่น', 'สีผสมอาหาร', 'W2', 'จัดเรียง'],
-            content: '1. แยกโซน "กลิ่นผสมอาหาร" (แถบสีน้ำเงิน) กับ "สีผสมอาหาร" (แถบสีส้ม) ด้วยแผ่นกั้นช่องเสมอ\n2. ตรวจสอบรหัส SKU และสแกนบาร์โค้ดหน้ารางทุกครั้งก่อนเติมสต็อก\n3. ห้ามวางขวดรุ่นเดียวกันแต่คนละสีติดกันโดยไม่มีป้ายกั้น\n\nข้อควรระวัง:\n- ก่อนปิดกะ ให้หัวหน้าคลังเดินตรวจเชลฟ์ W2-B4 วันละ 1 ครั้ง',
-            sourceUrl: null,
-            status: 'active', version: 1,
-            createdAt: isoOffset(-180), updatedAt: isoOffset(-24),
-            createdByName: 'คุณก้อง (คลัง W3)', updatedByName: 'คุณก้อง (คลัง W3)'
-          },
-          {
-            id: 3, code: 'SOP-0003', groupId: 'demo-group',
-            title: 'เช็กลิสต์ตรวจบิล 5 ขั้นก่อนปล่อยรถส่งสินค้า',
-            category: 'จัดส่ง/จัดบิล',
-            keywords: ['เช็คบิล', 'checker', 'ปล่อยรถ', 'C1'],
-            content: '1. แคชเชียร์ทวนชื่อรุ่นและหน่วยนับกับลูกค้าก่อนออกบิล\n2. ผู้จัด (Picker) นับจำนวนรวมวางลงตะกร้าเดียวกันทั้งบิล\n3. ผู้ตรวจ (Checker) ตรวจจำนวนและวันหมดอายุเทียบใบจัด\n4. ติดสติกเกอร์เลขบิลและจำนวนตะกร้ารวมไว้ด้านบนสุด',
-            sourceUrl: null,
-            status: 'active', version: 3,
-            createdAt: isoOffset(-400), updatedAt: isoOffset(-72),
-            createdByName: 'หัวหน้าคลัง', updatedByName: 'ผู้จัดการร้าน'
-          },
-          {
-            id: 4, code: 'SOP-0004', groupId: 'demo-group',
-            title: 'แบบฟอร์มจดบันทึกเคสกระดาษ (ฉบับเดิม)',
-            category: 'ทั่วไป',
-            keywords: ['แบบฟอร์มเดิม'],
-            content: '1. จดบันทึกปัญหาลงสมุดประจำจุด\n2. ส่งรูปถ่ายเข้ากลุ่มไลน์ท้ายวัน\nหมายเหตุ: ยกเลิกใช้แล้ว เปลี่ยนไปใช้ Case-Bot แทน',
-            sourceUrl: null,
-            status: 'archived', version: 1,
-            createdAt: isoOffset(-800), updatedAt: isoOffset(-300),
-            createdByName: 'ผู้ดูแลระบบ', updatedByName: 'ผู้ดูแลระบบ'
-          }
-        ];
-
-        const aliases = [
-          { alias: 'ลูกเกดแคนยอน', target: 'ลูกเกดดำเม็ดเล็ก แคนยอน', note: 'ชื่อที่ลูกค้าชอบเรียกสั้นๆ', createdBy: 'คุณพิมพ์', updatedAt: isoOffset(-20) },
-          { alias: 'เนยแท่ง', target: 'เนยสดแท้ ชนิดแท่ง', note: 'สินค้าเบเกอรี่กลุ่มแช่เย็น', createdBy: 'ผู้จัดการร้าน', updatedAt: isoOffset(-48) },
-          { alias: 'วิปแดรี่', target: 'วิปปิ้งครีม แดรี่โกลด์', note: 'ลูกค้าเบเกอรี่นิยมถามราคาต่อกล่อง', createdBy: 'คุณบี', updatedAt: isoOffset(-90) },
-          { alias: 'sp', target: 'สารเสริม เอสพี', note: 'คำย่อที่ทีมหน้าร้านพิมพ์ถามบ่อย', createdBy: 'คุณพิมพ์', updatedAt: isoOffset(-110) },
-          { alias: 'ดาวฟ้า', target: 'แป้งสาลี ดาวฟ้า', note: 'แป้งทำเค้ก/ซาลาเปา 1 กก. และ 22.5 กก.', createdBy: 'คุณก้อง', updatedAt: isoOffset(-140) },
-          { alias: 'บัวแดง', target: 'แป้งสาลี บัวแดง', note: null, createdBy: 'คุณก้อง', updatedAt: isoOffset(-160) }
-        ];
-
-        const reviews = [
-          { id: '11111111-1111-4111-8111-111111111101', question: '@Case-Bot กล่องเค้ก 2 ปอนด์ ฝาใส แบบแพ็คกี่บาท', answer: 'ยังไม่พบข้อมูลสินค้า "กล่องเค้ก 2 ปอนด์ ฝาใส" ใน BUYMORETH DATA ครับ ลองระบุรุ่นหรือ SKU เพิ่มเติม', createdAt: isoOffset(-2), marked: false },
-          { id: '11111111-1111-4111-8111-111111111102', question: 'กล่องเค้ก 2 ปอนด์ ฝาใส ราคาเท่าไร', answer: 'ยังไม่พบสินค้าที่ตรงเงื่อนไขใน BUYMORETH DATA ครับ', createdAt: isoOffset(-4), marked: true },
-          { id: '11111111-1111-4111-8111-111111111103', question: '@Case-Bot เนยออร์คิดเค็ม 5 กก. อยู่คลังไหน', answer: 'พบสินค้า เนยสดออร์คิด ชนิดเค็ม 5 กก. โซนตู้เย็น C1-R02 ราคาขายตาม DATA 1,180.00 บาท', createdAt: isoOffset(-5), marked: false },
-          { id: '11111111-1111-4111-8111-111111111104', question: '@Case-Bot ผงโกโก้ทิวลิปสีเข้มมีแบบลังไหม', answer: 'ยังไม่ยืนยันจำนวนบรรจุลังของผงโกโก้ทิวลิปสีเข้มไม่ได้ครับ', createdAt: isoOffset(-8), marked: false },
-          { id: '11111111-1111-4111-8111-111111111105', question: '@Case-Bot ช็อกชิพ ตราแกรนด์ กี่บาท', answer: 'ยังไม่พบสินค้าที่ตรงเงื่อนไขใน BUYMORETH DATA ครับ ลองระบุชื่อรุ่นหรือ SKU เพิ่มเติม', createdAt: isoOffset(-14), marked: true },
-          { id: '11111111-1111-4111-8111-111111111106', question: '@Case-Bot ถุงจีบพับข้าง 6x9 ยกแพ็กมีกี่ใบ', answer: 'ยังไม่พบข้อมูลสินค้า "ถุงจีบพับข้าง 6x9" ใน BUYMORETH DATA ครับ', createdAt: isoOffset(-22), marked: false }
-        ];
-
-        const demoMembers = [
-          {
-            id: 'mem-1', code: 'M-0108', name: 'คุณนนท์ วัฒนา', storeName: 'ร้านเค้กหน้าตลาด',
-            aliases: ['พี่นนท์', 'ร้านเค้กพี่นนท์'], customerTags: ['Baker'],
-            deliveryAddress: '123/4 ถ.สุขุมวิท ต.บางปลาสร้อย อ.เมือง ชลบุรี',
-            province: 'ชลบุรี', mapsUrl: 'https://maps.app.goo.gl/demoNonShop', carrier: 'รถคอกชลบุรี (ออกอังคาร/ศุกร์)',
-            notes: 'ขอใบกำกับภาษีเต็มรูปทุกครั้ง ไม่รับของวันอาทิตย์',
-            cadence: {
-              distinctShoppingDays: 42, billsPerWeek: 6.5, billsPerMonth: 27, typicalGapDays: 1,
-              daysSinceLast: 2, lastPurchaseDate: isoOffset(-48).slice(0, 10), overdueAfterDays: 2,
-              statusCode: 'overdue', statusSummary: 'ปกติซื้อทุกวัน · หายไป 2 วัน'
-            },
-            points: {
-              balance: 1840, balanceFetchedAt: isoOffset(-1), balanceStale: false,
-              coverageFrom: '2025-01-01', coverageTo: isoOffset(-48).slice(0, 10),
-              totalEarnedPoints: 3420,
-              byYear: [
-                { year: 2026, bills: 88, earnedPoints: 1940, netSatang: 4865000 },
-                { year: 2025, bills: 71, earnedPoints: 1480, netSatang: 3715000 }
-              ],
-              byMonth: [
-                { month: '2026-12', bills: 2, earnedPoints: 96, netSatang: 241500 },
-                { month: '2026-11', bills: 26, earnedPoints: 910, netSatang: 2285000 },
-                { month: '2026-10', bills: 28, earnedPoints: 934, netSatang: 2338500 }
-              ]
-            }
-          },
-          {
-            id: 'mem-2', code: 'M-0245', name: 'คุณสมชาย เบเกอรี่', storeName: 'ร้านบ้านขนมปัง',
-            aliases: ['ร้านบ้านขนม', 'พี่สมชาย'], customerTags: ['Baker', 'Re-seller'],
-            deliveryAddress: '88 ตลาดสตาร์ อ.เมือง ระยอง',
-            province: 'ระยอง', mapsUrl: null, carrier: 'ขนส่งเอกชน PL', notes: 'ใช้แป้งว่าวเป็นหลัก',
-            cadence: {
-              distinctShoppingDays: 30, billsPerWeek: 1.0, billsPerMonth: 4.3, typicalGapDays: 7,
-              daysSinceLast: 11, lastPurchaseDate: isoOffset(-264).slice(0, 10), overdueAfterDays: 13,
-              statusCode: 'warning', statusSummary: 'ปกติซื้ออาทิตย์ละ 1 ครั้ง · หายไป 11 วัน'
-            },
-            points: {
-              balance: 920, balanceFetchedAt: isoOffset(-2), balanceStale: false,
-              coverageFrom: '2025-03-01', coverageTo: isoOffset(-264).slice(0, 10),
-              totalEarnedPoints: 1680,
-              byYear: [
-                { year: 2026, bills: 34, earnedPoints: 1120, netSatang: 2810000 },
-                { year: 2025, bills: 18, earnedPoints: 560, netSatang: 1412000 }
-              ],
-              byMonth: [
-                { month: '2026-11', bills: 4, earnedPoints: 184, netSatang: 462000 },
-                { month: '2026-10', bills: 5, earnedPoints: 220, netSatang: 551000 }
-              ]
-            }
-          },
-          {
-            id: 'mem-3', code: 'M-0312', name: 'เจ๊หมวย ขนมไทย', storeName: 'ครัวเจ๊หมวย',
-            aliases: ['เจ๊หมวย'], customerTags: ['ร้านขนมไทย'],
-            deliveryAddress: null, province: 'กรุงเทพมหานคร',
-            mapsUrl: null, carrier: 'รับเองหน้าร้าน W1', notes: 'โทรแจ้งก่อนของเข้า',
-            cadence: {
-              distinctShoppingDays: 24, billsPerWeek: 2.5, billsPerMonth: 10, typicalGapDays: 3,
-              daysSinceLast: 1, lastPurchaseDate: isoOffset(-24).slice(0, 10), overdueAfterDays: 5,
-              statusCode: 'active', statusSummary: 'ปกติซื้อทุก 3 วัน · ล่าสุดเมื่อวาน'
-            },
-            points: {
-              balance: 540, balanceFetchedAt: isoOffset(-1), balanceStale: false,
-              coverageFrom: '2025-06-01', coverageTo: isoOffset(-24).slice(0, 10),
-              totalEarnedPoints: 890,
-              byYear: [
-                { year: 2026, bills: 40, earnedPoints: 620, netSatang: 1554000 },
-                { year: 2025, bills: 19, earnedPoints: 270, netSatang: 678000 }
-              ],
-              byMonth: [
-                { month: '2026-12', bills: 2, earnedPoints: 64, netSatang: 161000 },
-                { month: '2026-11', bills: 10, earnedPoints: 312, netSatang: 782000 }
-              ]
-            }
-          },
-          {
-            id: 'mem-4', code: 'M-0419', name: 'ร้านสุขใจค้าส่ง', storeName: 'สุขใจเบเกอรี่ซัพพลาย',
-            aliases: ['เจ๊นุช สุขใจ'], customerTags: ['Re-seller'],
-            deliveryAddress: '45/9 ถ.สุขุมวิท อ.ศรีราชา ชลบุรี', province: 'ชลบุรี',
-            mapsUrl: null, carrier: 'รถร้านส่งรอบบ่าย', notes: 'สั่งยกลังเป็นหลัก',
-            cadence: {
-              distinctShoppingDays: 14, billsPerWeek: 0.5, billsPerMonth: 2, typicalGapDays: 14,
-              daysSinceLast: 36, lastPurchaseDate: isoOffset(-864).slice(0, 10), overdueAfterDays: 25,
-              statusCode: 'lapsed_1m', statusSummary: 'ปกติซื้อทุก 2 สัปดาห์ · หายไป 36 วัน'
-            },
-            points: {
-              balance: 2150, balanceFetchedAt: isoOffset(-36), balanceStale: true,
-              coverageFrom: '2025-01-15', coverageTo: isoOffset(-864).slice(0, 10),
-              totalEarnedPoints: 2980,
-              byYear: [
-                { year: 2026, bills: 18, earnedPoints: 1900, netSatang: 4755000 },
-                { year: 2025, bills: 12, earnedPoints: 1080, netSatang: 2704000 }
-              ],
-              byMonth: [
-                { month: '2026-10', bills: 2, earnedPoints: 240, netSatang: 601000 },
-                { month: '2026-09', bills: 3, earnedPoints: 380, netSatang: 951500 }
-              ]
-            }
-          },
-          {
-            id: 'mem-5', code: 'M-0502', name: 'คุณแพรว คาเฟ่', storeName: 'Praew Bake & Brew',
-            aliases: ['แพรวคาเฟ่'], customerTags: ['Baker'],
-            deliveryAddress: '19 ซ.พระรามเก้า 41 กรุงเทพฯ', province: 'กรุงเทพมหานคร',
-            mapsUrl: null, carrier: 'Lalamove / Grab', notes: 'ชอบทดลองวัตถุดิบใหม่',
-            cadence: {
-              distinctShoppingDays: 3, billsPerWeek: 0.3, billsPerMonth: 1.5, typicalGapDays: 18,
-              daysSinceLast: 5, lastPurchaseDate: isoOffset(-120).slice(0, 10), overdueAfterDays: 32,
-              statusCode: 'new_or_sparse', statusSummary: 'ลูกค้าใหม่ · ซื้อล่าสุด 5 วันที่แล้ว'
-            },
-            points: {
-              balance: 145, balanceFetchedAt: isoOffset(-3), balanceStale: false,
-              coverageFrom: '2026-10-01', coverageTo: isoOffset(-120).slice(0, 10),
-              totalEarnedPoints: 145,
-              byYear: [{ year: 2026, bills: 4, earnedPoints: 145, netSatang: 364000 }],
-              byMonth: [
-                { month: '2026-11', bills: 2, earnedPoints: 85, netSatang: 213000 },
-                { month: '2026-10', bills: 2, earnedPoints: 60, netSatang: 151000 }
-              ]
-            }
-          }
-        ];
-        const demoMemberProducts = {
-          'mem-1': [
-            { sku: 'FL02031703', productName: 'Z/แป้ง มงกุฏม่วง (ลัง10x1kg)', unit: 'ลัง', totalQty: 64, billCount: 18, firstBoughtDate: '2025-04-10', lastBoughtDate: isoOffset(-48).slice(0, 10), recent30dQty: 14, prev60dAvg30dQty: 13, trendTag: 'regular' },
-            { sku: 'DT01010102', productName: 'เนยสดแท้ ออคิด ชนิดเค็ม (5kg)', unit: 'ก้อน', totalQty: 28, billCount: 11, firstBoughtDate: '2025-05-01', lastBoughtDate: isoOffset(-960).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 4, trendTag: 'dropped' },
-            { sku: 'CH03020101', productName: 'ช็อกโกแลตโค้ตติ้ง ทิวลิป ดาร์ก (1kg)', unit: 'ถุง', totalQty: 45, billCount: 12, firstBoughtDate: '2025-06-12', lastBoughtDate: isoOffset(-120).slice(0, 10), recent30dQty: 2, prev60dAvg30dQty: 6, trendTag: 'declining' }
-          ],
-          'mem-2': [
-            { sku: 'FL01010103', productName: 'Z/แป้ง ว่าว (ลัง10x1kg)', unit: 'ลัง', totalQty: 80, billCount: 16, firstBoughtDate: '2025-03-01', lastBoughtDate: isoOffset(-264).slice(0, 10), recent30dQty: 10, prev60dAvg30dQty: 10, trendTag: 'regular' },
-            { sku: 'SG01010501', productName: 'น้ำตาลทรายขาว มิตรผล (25kg)', unit: 'กระสอบ', totalQty: 14, billCount: 7, firstBoughtDate: '2025-04-15', lastBoughtDate: isoOffset(-720).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 2, trendTag: 'dropped' }
-          ],
-          'mem-3': [
-            { sku: 'CM01020101', productName: 'กะทิอัมพวา 1000ml (ลัง 12 กล่อง)', unit: 'ลัง', totalQty: 48, billCount: 15, firstBoughtDate: '2025-06-01', lastBoughtDate: isoOffset(-24).slice(0, 10), recent30dQty: 8, prev60dAvg30dQty: 7, trendTag: 'regular' }
-          ],
-          'mem-4': [
-            { sku: 'OL02010101', productName: 'น้ำมันปาล์มมรกต ปี๊บ 18 ลิตร', unit: 'ปี๊บ', totalQty: 30, billCount: 10, firstBoughtDate: '2025-02-01', lastBoughtDate: isoOffset(-864).slice(0, 10), recent30dQty: 0, prev60dAvg30dQty: 5, trendTag: 'dropped' }
-          ],
-          'mem-5': [
-            { sku: 'CR05010101', productName: 'วิปปิ้งครีม Anchor 1L', unit: 'กล่อง', totalQty: 12, billCount: 3, firstBoughtDate: '2026-10-01', lastBoughtDate: isoOffset(-120).slice(0, 10), recent30dQty: 6, prev60dAvg30dQty: 0, trendTag: 'new' }
-          ]
-        };
-        const demoPreorders = [
-          {
-            id: 'po-1', code: 'HOLD-0001', memberId: 'mem-1', memberLabel: 'คุณนนท์ วัฒนา', memberCode: 'M-0108',
-            memberName: 'คุณนนท์ วัฒนา', sku: 'FL15052603',
-            itemName: 'Z/แป้ง ขนมครก ช้างสามเศียร (ลัง10x1kg)', quantity: 5, unit: 'ลัง',
-            note: 'ลูกค้าฝากสั่งไว้รอบส่งวันศุกร์', status: 'open',
-            orderedAt: isoOffset(-180), nextRemindAt: isoOffset(12), remindCount: 1, closedAt: null
-          },
-          {
-            id: 'po-2', code: 'HOLD-0002', memberId: 'mem-3', memberLabel: 'เจ๊หมวย ขนมไทย', memberCode: 'M-0312',
-            memberName: 'เจ๊หมวย ขนมไทย', sku: null,
-            itemName: 'กะทิอัมพวา 1000ml ยกลัง', quantity: 3, unit: 'ลัง',
-            note: null, status: 'open',
-            orderedAt: isoOffset(-48), nextRemindAt: isoOffset(120), remindCount: 0, closedAt: null
-          },
-          {
-            id: 'po-3', code: 'HOLD-0003', memberId: 'mem-2', memberLabel: 'คุณสมชาย เบเกอรี่', memberCode: 'M-0245',
-            memberName: 'คุณสมชาย เบเกอรี่', sku: 'FL01010103',
-            itemName: 'Z/แป้ง ว่าว (ลัง10x1kg)', quantity: 10, unit: 'ลัง',
-            note: 'มารับเรียบร้อยแล้ว', status: 'picked_up',
-            orderedAt: isoOffset(-360), nextRemindAt: null, remindCount: 1, closedAt: isoOffset(-200)
-          }
-        ];
-        const demoInquiries = [
-          {
-            id: 'inq-1', memberId: 'mem-5', memberCode: 'M-0502', memberLabel: 'คุณแพรว คาเฟ่',
-            itemName: 'วิปปิ้งครีม Richs Gold Label 907g', specNote: 'แช่แข็ง สูตรตีขึ้นฟู', qtyNote: '2 ลัง / สัปดาห์',
-            status: 'open', notes: 'ลูกค้ารีบใช้ปลายสัปดาห์นี้', createdBy: 'พนักงานหน้าร้าน',
-            createdAt: isoOffset(-18), updatedAt: isoOffset(-18)
-          },
-          {
-            id: 'inq-2', memberId: 'mem-1', memberCode: 'M-0108', memberLabel: 'คุณนนท์ วัฒนา',
-            itemName: 'กล่องเค้ก 2 ปอนด์ ฝาใส ฐานทอง', specNote: 'แพ็ก 20 ชุด', qtyNote: '5 แพ็ก',
-            status: 'sourced', notes: 'เจอซัพพลายเออร์แล้ว รอยืนยันราคาส่ง', createdBy: 'DEMO01',
-            createdAt: isoOffset(-72), updatedAt: isoOffset(-12)
-          },
-          {
-            id: 'inq-3', memberId: 'mem-4', memberCode: 'M-0419', memberLabel: 'ร้านสุขใจค้าส่ง',
-            itemName: 'ผงชาไทย ตรามือ สีทอง (12x400g)', specNote: 'ยกลัง', qtyNote: '3 ลัง',
-            status: 'converted_to_preorder', notes: 'เปลี่ยนเป็นฝากสั่งรอบศุกร์', createdBy: 'DEMO01',
-            createdAt: isoOffset(-120), updatedAt: isoOffset(-48)
-          }
-        ];
-        let nextDemoHoldSeq = 4;
-        let nextDemoInqSeq = 4;
-
-        const system = {
-          oaName: 'Case-Bot',
-          oaId: '@829dnwur',
-          lineConfigured: true,
-          lineConnected: true,
-          targetGroupName: 'Test case',
-          targetGroupJoined: true,
-          remindersEnabled: true,
-          lastWebhookAt: isoOffset(-1),
-          pairingCode: null,
-          aiConfigured: true,
-          aiReady: true,
-          aiProvider: 'gemini',
-          aiEnabled: true,
-          aiModel: 'gemini-2.5-flash',
-          aiVerifiedAt: isoOffset(-12),
-          aiLastCheckAt: isoOffset(-12),
-          aiLastErrorCode: null
-        };
-
-        const closeTokens = new Map();
-        let nextCaseSeq = 7;
-        let nextSopSeq = 5;
-
-        function computeMetrics() {
-          let open = 0, in_progress = 0, closed = 0, overdue = 0;
-          for (const c of cases) {
-            if (c.status === 'open') open++;
-            else if (c.status === 'in_progress') in_progress++;
-            else if (c.status === 'closed') closed++;
-            if (isOverdue(c)) overdue++;
-          }
-          return { open, in_progress, closed, overdue };
+      // ===== Demo Mock Store (?demo=1 on localhost ONLY — lazy-loaded) =====
+      let demoStore = null;
+      let demoStorePromise = null;
+      function ensureDemoStore() {
+        if (demoStore) return Promise.resolve(demoStore);
+        if (typeof window.createCaseDashboardDemoStore === 'function') {
+          demoStore = window.createCaseDashboardDemoStore({ isOverdue, warehouseOptions: WAREHOUSE_OPTIONS });
+          return Promise.resolve(demoStore);
         }
-
-        function handleAdmin(action, payload = {}, actor = { id: 'demo', name: 'Demo' }) {
-          const ts = new Date().toISOString();
-          if (action === 'dashboard') {
-            return { cases: [...cases], metrics: computeMetrics(), system: { ...system }, warehouses: [...WAREHOUSE_OPTIONS], people: [] };
-          }
-          if (action === 'case_detail') {
-            const c = cases.find(x => x.code === payload.code);
-            if (!c) throw new Error('ไม่พบเคสนี้ในระบบตัวอย่าง');
-            return { case: { ...c }, updates: [...(updatesByCode[c.code] || [])], people: [...(c.people || [])], evidence: [] };
-          }
-          if (action === 'create_case') {
-            const code = `CASE-${String(nextCaseSeq++).padStart(4, '0')}`;
-            const recordOnly = payload.caseMode === 'record_only';
-            const rec = {
-              id: nextCaseSeq,
-              code,
-              title: payload.title,
-              description: payload.description || payload.title,
-              warehouse: payload.warehouse || null,
-              category: payload.category || 'ทั่วไป',
-              status: recordOnly ? 'closed' : (payload.status || 'open'),
-              caseType: payload.caseType || 'internal',
-              caseMode: payload.caseMode || 'follow_up',
-              customerName: payload.customerName || null,
-              product: payload.product || null,
-              occurredOn: payload.occurredOn || null,
-              referenceCode: payload.referenceCode || null,
-              billRef: payload.billRef || null,
-              orderItems: payload.orderItems || null,
-              billItems: payload.billItems || null,
-              pickedItems: payload.pickedItems || null,
-              checkedItems: payload.checkedItems || null,
-              deliveredItems: payload.deliveredItems || null,
-              cashierName: payload.cashierName || null,
-              pickerName: payload.pickerName || null,
-              checkerName: payload.checkerName || null,
-              rootCause: payload.rootCause || null,
-              causeConfirmed: Boolean(payload.causeConfirmed),
-              ownerName: recordOnly ? (payload.ownerName || null) : (payload.ownerName || 'รอระบุ'),
-              dueAt: recordOnly ? null : (payload.dueAt || null),
-              followUpCondition: recordOnly ? null : (payload.followUpCondition || null),
-              waitingOn: recordOnly ? null : (payload.waitingOn || null),
-              resolution: recordOnly ? payload.resolution : null,
-              prevention: payload.prevention || null,
-              noPending: recordOnly ? true : undefined,
-              people: Array.isArray(payload.people) ? payload.people : [],
-              closedAt: recordOnly ? ts : null,
-              createdAt: ts,
-              updatedAt: ts,
-              version: 1
-            };
-            cases.unshift(rec);
-            updatesByCode[code] = [{ id: 'u-' + Date.now(), kind: recordOnly ? 'recorded' : 'created', actorName: actor.name, note: recordOnly ? 'บันทึกเคสปิดจบ (Demo)' : 'เปิดเคสจาก Dashboard (Demo)', createdAt: ts }];
-            return { case: rec };
-          }
-          if (action === 'update_case') {
-            const idx = cases.findIndex(x => x.code === payload.code);
-            if (idx < 0) throw new Error('ไม่พบเคสที่ต้องการแก้ไข');
-            const prev = cases[idx];
-            if (prev.status === 'closed') throw new Error('เคสนี้ปิดแล้ว');
-            const next = { ...prev, ...payload, code: prev.code, caseType: prev.caseType, caseMode: prev.caseMode, updatedAt: ts, version: (prev.version || 1) + 1 };
-            delete next.note; delete next.reason; delete next.rescheduleReason;
-            cases[idx] = next;
-            updatesByCode[prev.code] = [...(updatesByCode[prev.code] || []), { id: 'u-' + Date.now(), kind: 'updated', actorName: actor.name, note: payload.note || 'อัปเดตข้อมูลเคส', createdAt: ts }];
-            return { case: next };
-          }
-          if (action === 'request_close') {
-            const c = cases.find(x => x.code === payload.code);
-            if (!c) throw new Error('ไม่พบเคส');
-            if (!payload.resolution || payload.resolution.trim().length < 5) throw new Error('กรุณาระบุผลการแก้ไขให้ชัดเจน');
-            if (/(?:ยังรอ|ค้างส่ง|ค้างคืน|ยังไม่ได้ส่ง)/u.test(payload.resolution)) throw new Error('ข้อความยังระบุงานค้าง กรุณาติดตามต่อจนเสร็จก่อนปิดเคส');
-            const token = 'demo-tok-' + Math.random().toString(36).slice(2, 10);
-            closeTokens.set(c.code, { token, resolution: payload.resolution.trim() });
-            return { confirmationToken: token, case: { ...c } };
-          }
-          if (action === 'confirm_close') {
-            const idx = cases.findIndex(x => x.code === payload.code);
-            const savedTok = closeTokens.get(payload.code);
-            if (idx < 0 || !savedTok || savedTok.token !== payload.confirmationToken) throw new Error('คำยืนยันปิดเคสไม่ถูกต้องหรือหมดอายุ');
-            const prev = cases[idx];
-            const closedCase = { ...prev, status: 'closed', resolution: savedTok.resolution, waitingOn: null, closedAt: ts, updatedAt: ts, version: (prev.version || 1) + 1 };
-            cases[idx] = closedCase;
-            closeTokens.delete(payload.code);
-            updatesByCode[prev.code] = [...(updatesByCode[prev.code] || []), { id: 'u-' + Date.now(), kind: 'closed', actorName: actor.name, note: `ปิดเคส: ${savedTok.resolution}`, createdAt: ts }];
-            return { case: closedCase };
-          }
-          if (action === 'sop_list' || action === 'sop_search') {
-            const q = String(payload.query || '').trim().toLowerCase();
-            const st = payload.status || 'active';
-            const filtered = sops.filter(s => {
-              if (st !== 'all' && s.status !== st) return false;
-              if (!q) return true;
-              return `${s.code} ${s.title} ${s.category} ${(s.keywords || []).join(' ')} ${s.content}`.toLowerCase().includes(q);
-            });
-            return { items: filtered, total: filtered.length, limit: 100 };
-          }
-          if (action === 'sop_detail') {
-            const sop = sops.find(s => s.code === payload.code);
-            if (!sop) throw new Error('ไม่พบ SOP');
-            return { sop: { ...sop } };
-          }
-          if (action === 'sop_history') {
-            const sop = sops.find(s => s.code === payload.code);
-            if (!sop) throw new Error('ไม่พบ SOP');
-            return {
-              revisions: [{
-                title: sop.title, category: sop.category, keywords: sop.keywords, content: sop.content,
-                sourceUrl: sop.sourceUrl, version: sop.version, status: sop.status,
-                createdAt: sop.updatedAt, actorName: sop.updatedByName, changeKind: sop.version > 1 ? 'updated' : 'created'
-              }],
-              total: 1
-            };
-          }
-          if (action === 'sop_create') {
-            const code = `SOP-${String(nextSopSeq++).padStart(4, '0')}`;
-            const sop = {
-              id: nextSopSeq, code, groupId: 'demo-group',
-              title: payload.title, category: payload.category || 'ทั่วไป',
-              keywords: payload.keywords || [], content: payload.content, sourceUrl: payload.sourceUrl || null,
-              status: 'active', version: 1, createdAt: ts, updatedAt: ts,
-              createdByName: actor.name, updatedByName: actor.name
-            };
-            sops.unshift(sop);
-            return { sop };
-          }
-          if (action === 'sop_update') {
-            const idx = sops.findIndex(s => s.code === payload.code);
-            if (idx < 0) throw new Error('ไม่พบ SOP');
-            if (sops[idx].version !== payload.expectedVersion) throw new Error('SOP นี้ถูกแก้ไขจากที่อื่นแล้ว กรุณาโหลดฉบับล่าสุด');
-            const sop = {
-              ...sops[idx], ...payload, version: sops[idx].version + 1,
-              updatedAt: ts, updatedByName: actor.name
-            };
-            sops[idx] = sop;
-            return { sop };
-          }
-          if (action === 'sop_archive') {
-            const idx = sops.findIndex(s => s.code === payload.code);
-            if (idx < 0) throw new Error('ไม่พบ SOP');
-            if (sops[idx].version !== payload.expectedVersion) throw new Error('SOP นี้ถูกแก้ไขจากที่อื่นแล้ว');
-            const sop = { ...sops[idx], status: payload.archived ? 'archived' : 'active', version: sops[idx].version + 1, updatedAt: ts, updatedByName: actor.name };
-            sops[idx] = sop;
-            return { sop };
-          }
-          if (action === 'ai_verify') {
-            system.aiVerifiedAt = ts;
-            system.aiLastCheckAt = ts;
-            system.aiLastErrorCode = null;
-            system.aiReady = true;
-            system.aiEnabled = true;
-            return { ok: true, ...system, message: 'ทดสอบการเชื่อมต่อแล้ว ผู้ช่วย AI พร้อมใช้งานครับ (Demo)' };
-          }
-          if (action === 'list_product_aliases') return { items: [...aliases], total: aliases.length };
-          if (action === 'upsert_product_alias') {
-            const a = String(payload.alias || '').trim().toLowerCase();
-            const t = String(payload.target || '').trim();
-            const n = payload.note ? String(payload.note).trim() : null;
-            if (!a || !t) throw new Error('กรุณาระบุคำย่อและคำค้นจริง');
-            const existing = aliases.find(x => x.alias === a);
-            if (existing) { existing.target = t; existing.note = n; existing.updatedAt = ts; return existing; }
-            const row = { alias: a, target: t, note: n, createdBy: actor.name, updatedAt: ts };
-            aliases.unshift(row);
-            return row;
-          }
-          if (action === 'delete_product_alias') {
-            const idx = aliases.findIndex(x => x.alias === String(payload.alias || '').toLowerCase());
-            if (idx >= 0) aliases.splice(idx, 1);
-            return { deleted: idx >= 0, alias: payload.alias };
-          }
-          if (action === 'question_review_list') {
-            const base = payload.markedOnly ? reviews.filter(r => r.marked) : [...reviews];
-            const limit = Number.isSafeInteger(payload.limit) ? Math.max(1, Math.min(50, payload.limit)) : 30;
-            let start = 0;
-            if (payload.before) {
-              const curIdx = base.findIndex(r => r.id === payload.before);
-              start = curIdx >= 0 ? curIdx + 1 : base.length;
+        if (demoStorePromise) return demoStorePromise;
+        demoStorePromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = `js/demo-store.js?v=${encodeURIComponent(CURRENT_VERSION)}`;
+          script.async = true;
+          script.onload = () => {
+            if (typeof window.createCaseDashboardDemoStore !== 'function') {
+              demoStorePromise = null;
+              reject(new Error('โหลดชุดข้อมูลทดสอบไม่สำเร็จ'));
+              return;
             }
-            const slice = base.slice(start, start + limit);
-            const hasMore = start + limit < base.length;
-            return { items: slice.map(r => ({ ...r })), nextCursor: hasMore && slice.length ? slice[slice.length - 1].id : null };
-          }
-          if (action === 'question_review_mark') {
-            const item = reviews.find(r => r.id === payload.id);
-            if (item) item.marked = Boolean(payload.marked);
-            return { ok: Boolean(item) };
-          }
-          if (action === 'question_review_clear') {
-            const idx = reviews.findIndex(r => r.id === payload.id);
-            if (idx >= 0) reviews.splice(idx, 1);
-            return { ok: idx >= 0 };
-          }
-          if (action === 'unanswered_review_summary') {
-            const base = payload.markedOnly ? reviews.filter(r => r.marked) : [...reviews];
-            const grouped = new Map();
-            let unansweredTotal = 0;
-            for (const r of base) {
-              const cleanQ = r.question.replace(/^@Case-Bot\s*/i, '').trim();
-              const norm = cleanQ.toLowerCase();
-              const unanswered = /ยังไม่พบ|ยังไม่ยืนยัน|ไม่พบสินค้า/.test(r.answer);
-              if (unanswered) unansweredTotal++;
-              const prev = grouped.get(norm);
-              if (!prev) {
-                grouped.set(norm, {
-                  question: cleanQ,
-                  normalizedQuestion: norm,
-                  count: 1,
-                  unanswered,
-                  unansweredCount: unanswered ? 1 : 0,
-                  markedCount: r.marked ? 1 : 0,
-                  latestAt: r.createdAt,
-                  sampleAnswer: r.answer
-                });
-              } else {
-                prev.count++;
-                if (unanswered) { prev.unanswered = true; prev.unansweredCount++; }
-                if (r.marked) prev.markedCount++;
-                if (Date.parse(r.createdAt) > Date.parse(prev.latestAt)) {
-                  prev.latestAt = r.createdAt;
-                  prev.sampleAnswer = r.answer;
-                }
-              }
-            }
-            const items = [...grouped.values()].sort((a, b) => Number(b.unanswered) - Number(a.unanswered) || b.unansweredCount - a.unansweredCount);
-            return { total: base.length, uniqueCount: items.length, unansweredCount: unansweredTotal, items, nextCursor: null };
-          }
-          if (action === 'member_search') {
-            const q = String(payload.query || '').trim().toLowerCase();
-            const list = demoMembers.map(m => ({
-              id: m.id, code: m.code, name: m.name, storeName: m.storeName,
-              aliases: m.aliases || [], customerTags: m.customerTags || [],
-              cadence: m.cadence,
-              pointsBalance: m.points?.balance ?? null,
-              pointsFetchedAt: m.points?.balanceFetchedAt ?? null,
-              pointsStale: Boolean(m.points?.balanceStale),
-              productCount: (demoMemberProducts[m.id] || []).length,
-              openPreorderCount: demoPreorders.filter(po => po.memberId === m.id && po.status === 'open').length,
-              openInquiryCount: demoInquiries.filter(iq => iq.memberId === m.id && (iq.status === 'open' || iq.status === 'sourced')).length
-            })).filter(m => !q || `${m.code} ${m.name} ${m.storeName || ''} ${(m.aliases || []).join(' ')} ${(m.customerTags || []).join(' ')}`.toLowerCase().includes(q));
-            return { total: list.length, items: list };
-          }
-          if (action === 'member_upsert_profile') {
-            const m = demoMembers.find(x => x.id === payload.memberId);
-            if (!m) throw new Error('ไม่พบสมาชิก');
-            if (Array.isArray(payload.aliases)) m.aliases = payload.aliases;
-            if (Array.isArray(payload.customerTags)) m.customerTags = payload.customerTags;
-            if (payload.addAlias && !m.aliases.includes(payload.addAlias)) m.aliases.push(payload.addAlias);
-            if (Object.hasOwn(payload, 'deliveryAddress')) m.deliveryAddress = payload.deliveryAddress;
-            if (Object.hasOwn(payload, 'province')) m.province = payload.province;
-            if (Object.hasOwn(payload, 'mapsUrl')) m.mapsUrl = payload.mapsUrl;
-            if (Object.hasOwn(payload, 'carrier')) m.carrier = payload.carrier;
-            if (Object.hasOwn(payload, 'notes')) m.notes = payload.notes;
-            return { memberId: m.id, aliases: m.aliases, customerTags: m.customerTags || [], deliveryAddress: m.deliveryAddress, province: m.province, mapsUrl: m.mapsUrl, carrier: m.carrier, notes: m.notes, updatedAt: ts };
-          }
-          if (action === 'member_preorder_list') {
-            const st = payload.status || 'open';
-            const list = demoPreorders.filter(po => (st === 'all' || (st === 'closed' ? po.status !== 'open' : po.status === st)) && (!payload.memberId || po.memberId === payload.memberId));
-            return { items: list.map(po => ({ ...po })) };
-          }
-          if (action === 'member_preorder_create') {
-            const m = demoMembers.find(x => x.id === payload.memberId);
-            if (!m) throw new Error('ไม่พบสมาชิก');
-            const code = `HOLD-${String(nextDemoHoldSeq++).padStart(4, '0')}`;
-            const rec = {
-              id: 'po-' + Date.now(), code, memberId: m.id, memberLabel: m.name, memberCode: m.code,
-              memberName: m.name, sku: payload.sku || null, itemName: payload.itemName,
-              quantity: payload.quantity || null, unit: payload.unit || null,
-              note: payload.note || null, status: 'open', orderedAt: ts, nextRemindAt: isoOffset(168), remindCount: 0, closedAt: null
-            };
-            demoPreorders.unshift(rec);
-            return rec;
-          }
-          if (action === 'member_preorder_close') {
-            const po = demoPreorders.find(x => (payload.code && x.code === payload.code) || (payload.id && x.id === payload.id));
-            if (!po || po.status !== 'open') return { closed: false };
-            po.status = payload.status === 'cancelled' ? 'cancelled' : 'picked_up';
-            po.closedAt = ts;
-            return { closed: true, preorder: po };
-          }
-          throw new Error(`ไม่รองรับคำสั่ง ${action}`);
-        }
-        function handleHub(endpoint, payload = {}, actor = { id: 'demo', name: 'Demo', roles: ['ADMIN'] }) {
-          const ts = new Date().toISOString();
-          const roles = Array.isArray(actor?.roles) ? actor.roles.map(r => String(r).toUpperCase()) : [];
-          const isExactAdmin = roles.includes('ADMIN');
-          const canEdit = roles.some(r => ['ADMIN', 'MANAGER', 'SUPERVISOR'].includes(r));
-
-          const computeDemoSpendMetrics = (m) => {
-            const byMonth = Array.isArray(m.points?.byMonth) ? m.points.byMonth : [];
-            const sorted = [...byMonth].sort((a, b) => String(b.month).localeCompare(String(a.month)));
-            const currentMonth = sorted[0]?.month || ts.slice(0, 7);
-            const prevMonth = sorted[1]?.month || '2026-11';
-            const currentMonthNetSatang = Number(sorted[0]?.netSatang || 0);
-            const prevMonthNetSatang = Number(sorted[1]?.netSatang || 0);
-            const prevMonthMtdNetSatang = prevMonthNetSatang > 0 ? Math.round(prevMonthNetSatang * 0.4) : 0;
-            const total90d = byMonth.reduce((acc, r) => acc + Number(r.netSatang || 0), 0);
-            const avgMonthlyNetSatang90d = Math.round(total90d / Math.max(1, Math.min(3, byMonth.length || 1)));
-            const momMtdDeltaPct = prevMonthMtdNetSatang > 0
-              ? Math.round(((currentMonthNetSatang - prevMonthMtdNetSatang) / prevMonthMtdNetSatang) * 1000) / 10
-              : null;
-            const momFullDeltaPct = prevMonthNetSatang > 0
-              ? Math.round(((currentMonthNetSatang - prevMonthNetSatang) / prevMonthNetSatang) * 1000) / 10
-              : null;
-            return {
-              currentMonth,
-              prevMonth,
-              mtdCutoffDay: Math.max(1, Math.min(31, Number(ts.slice(8, 10)) || 4)),
-              avgMonthlyNetSatang90d,
-              currentMonthNetSatang,
-              prevMonthMtdNetSatang,
-              prevMonthNetSatang,
-              momMtdDeltaPct,
-              momFullDeltaPct
-            };
+            demoStore = window.createCaseDashboardDemoStore({ isOverdue, warehouseOptions: WAREHOUSE_OPTIONS });
+            resolve(demoStore);
           };
-
-          const enrichMember = (m) => {
-            const prods = demoMemberProducts[m.id] || [];
-            const dropped = prods.filter(p => p.trendTag === 'dropped');
-            const openPreorders = demoPreorders.filter(po => po.memberId === m.id && po.status === 'open');
-            const openInquiries = demoInquiries.filter(iq => iq.memberId === m.id && (iq.status === 'open' || iq.status === 'sourced'));
-            const spend = isExactAdmin ? computeDemoSpendMetrics(m) : null;
-            return {
-              memberId: m.id,
-              memberCode: m.code,
-              displayName: m.name,
-              storeName: m.storeName || null,
-              aliases: m.aliases || [],
-              customerTags: m.customerTags || [],
-              memberType: 'VIP',
-              priceLevel: 'ราคาส่ง',
-              cadence: { ...m.cadence },
-              pointsBalance: m.points?.balance ?? null,
-              pointsFetchedAt: m.points?.balanceFetchedAt ?? null,
-              pointsStale: Boolean(m.points?.balanceStale),
-              openPreorderCount: openPreorders.length,
-              openInquiryCount: openInquiries.length,
-              hasDroppedSku: dropped.length > 0,
-              droppedSkuCount: dropped.length,
-              droppedSkusPreview: dropped.slice(0, 3).map(p => ({ sku: p.sku, productName: p.productName, unit: p.unit, lastBoughtDate: p.lastBoughtDate })),
-              ...(spend ? {
-                adminMetrics: {
-                  avgMonthlyNetSatang90d: spend.avgMonthlyNetSatang90d,
-                  currentMonthNetSatang: spend.currentMonthNetSatang,
-                  prevMonthMtdNetSatang: spend.prevMonthMtdNetSatang,
-                  prevMonthNetSatang: spend.prevMonthNetSatang,
-                  momMtdDeltaPct: spend.momMtdDeltaPct,
-                  momFullDeltaPct: spend.momFullDeltaPct
-                }
-              } : {})
-            };
+          script.onerror = () => {
+            demoStorePromise = null;
+            reject(new Error('ไม่สามารถโหลดไฟล์ js/demo-store.js ได้'));
           };
-
-          if (endpoint === 'members-hub') {
-            if (!isExactAdmin && payload.minMonthlyBaht !== undefined && payload.minMonthlyBaht !== null) {
-              throw Object.assign(new Error('บัญชีนี้ไม่มีสิทธิ์ใช้งานตัวกรองยอดซื้อ (ADMIN)'), { status: 403, code: 'forbidden' });
-            }
-            const view = String(payload.view || 'members');
-            const q = String(payload.query || '').trim().toLowerCase();
-            const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
-            const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 50) : 20;
-
-            const demoCoverage = {
-              billsFrom: '2026-06-10',
-              billsTo: '2026-12-04',
-              billsCount: 16888,
-              pointsHistoryFrom: '2026-04-07',
-              pointsHistoryTo: '2026-12-04',
-              financialsCount: 23581,
-              pointsBalanceAt: ts,
-              pointsBalanceStale: false,
-              billsSyncedAt: ts,
-              membersSyncedAt: ts,
-              cacheRefreshedAt: ts
-            };
-
-            if (view === 'preorders') {
-              const st = String(payload.preorderStatus || 'open');
-              const filtered = demoPreorders.filter(po => {
-                if (st === 'open' && po.status !== 'open') return false;
-                if (st === 'closed' && po.status === 'open') return false;
-                if (st !== 'all' && st !== 'open' && st !== 'closed' && po.status !== st) return false;
-                if (q && !`${po.code} ${po.memberLabel || ''} ${po.memberName || ''} ${po.memberCode || ''} ${po.itemName} ${po.sku || ''}`.toLowerCase().includes(q)) return false;
-                return true;
-              });
-              const slice = filtered.slice(offset, offset + limit).map(po => ({ ...po }));
-              return {
-                view: 'preorders',
-                total: filtered.length,
-                limit,
-                offset,
-                nextOffset: offset + limit < filtered.length ? offset + limit : null,
-                items: slice,
-                dataCoverage: demoCoverage
-              };
-            }
-
-            const statusTag = String(payload.statusTag || 'all');
-            const customerTag = String(payload.customerTag || '').trim();
-            const sortBy = String(payload.sortBy || 'default');
-            const sortDir = String(payload.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
-            const hasPreorder = payload.hasPreorder;
-            const hasInquiry = payload.hasInquiry;
-            const minMonthlyBaht = isExactAdmin && Number.isFinite(Number(payload.minMonthlyBaht)) && Number(payload.minMonthlyBaht) >= 1
-              ? Number(payload.minMonthlyBaht)
-              : null;
-            const minDaysAbsent = isExactAdmin && Number.isFinite(Number(payload.minDaysAbsent)) && Number(payload.minDaysAbsent) >= 1
-              ? Number(payload.minDaysAbsent)
-              : null;
-            const allEnriched = demoMembers.map(enrichMember);
-            const availableCustomerTags = [...new Set(allEnriched.flatMap(m => m.customerTags || []))].sort();
-            const counts = {
-              all: allEnriched.length,
-              active: allEnriched.filter(m => m.cadence.statusCode === 'active').length,
-              warning: allEnriched.filter(m => m.cadence.statusCode === 'warning').length,
-              overdue: allEnriched.filter(m => m.cadence.statusCode === 'overdue').length,
-              lapsed_1m: allEnriched.filter(m => m.cadence.statusCode === 'lapsed_1m').length,
-              lapsed_2m: allEnriched.filter(m => m.cadence.statusCode === 'lapsed_2m').length,
-              new_or_sparse: allEnriched.filter(m => m.cadence.statusCode === 'new_or_sparse').length,
-              withPreorder: allEnriched.filter(m => m.openPreorderCount > 0).length,
-              withInquiry: allEnriched.filter(m => m.openInquiryCount > 0).length,
-              droppedSku: allEnriched.filter(m => m.hasDroppedSku).length,
-              followup: allEnriched.filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku).length
-            };
-
-            const rankMap = { overdue: 0, warning: 1, lapsed_1m: 2, lapsed_2m: 3, active: 4, new_or_sparse: 5 };
-            let baseList = view === 'followup'
-              ? allEnriched.filter(m => ['overdue', 'warning', 'lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode) || m.hasDroppedSku)
-              : [...allEnriched];
-
-            const filtered = baseList.filter(m => {
-              if (q) {
-                const hay = `${m.memberCode} ${m.displayName} ${m.storeName || ''} ${(m.aliases || []).join(' ')} ${(m.customerTags || []).join(' ')}`.toLowerCase();
-                if (!hay.includes(q)) return false;
-              }
-              if (customerTag && !(m.customerTags || []).includes(customerTag)) return false;
-              if (hasPreorder === true && m.openPreorderCount === 0) return false;
-              if (hasInquiry === true && m.openInquiryCount === 0) return false;
-              if (statusTag === 'dropped_sku' && !m.hasDroppedSku) return false;
-              if (statusTag === 'lapsed' && !['lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode)) return false;
-              if (!['all', 'dropped_sku', 'lapsed'].includes(statusTag) && m.cadence.statusCode !== statusTag) return false;
-              if (minMonthlyBaht !== null && Number(m.adminMetrics?.avgMonthlyNetSatang90d ?? 0) < minMonthlyBaht * 100) return false;
-              if (minDaysAbsent !== null && Number(m.cadence?.daysSinceLast ?? -1) < minDaysAbsent) return false;
-              return true;
-            });
-
-            filtered.sort((a, b) => {
-              const dir = sortDir === 'desc' ? -1 : 1;
-              if (sortBy === 'name') {
-                return dir * a.displayName.localeCompare(b.displayName, 'th');
-              }
-              if (sortBy === 'status') {
-                return dir * ((rankMap[a.cadence.statusCode] ?? 9) - (rankMap[b.cadence.statusCode] ?? 9));
-              }
-              if (sortBy === 'points') {
-                return dir * ((a.pointsBalance ?? -1) - (b.pointsBalance ?? -1));
-              }
-              if (sortBy === 'days_absent') {
-                return dir * ((a.cadence.daysSinceLast ?? -1) - (b.cadence.daysSinceLast ?? -1));
-              }
-              if (sortBy === 'last_purchase') {
-                return dir * String(a.cadence.lastPurchaseDate || '').localeCompare(String(b.cadence.lastPurchaseDate || ''));
-              }
-              if (sortBy === 'pending_actions') {
-                const sa = a.openPreorderCount * 10 + a.openInquiryCount * 5 + (a.hasDroppedSku ? 1 : 0);
-                const sb = b.openPreorderCount * 10 + b.openInquiryCount * 5 + (b.hasDroppedSku ? 1 : 0);
-                return dir * (sa - sb);
-              }
-              if (view === 'followup') {
-                return (rankMap[a.cadence.statusCode] ?? 9) - (rankMap[b.cadence.statusCode] ?? 9) || (b.cadence.daysSinceLast ?? 0) - (a.cadence.daysSinceLast ?? 0);
-              }
-              return ((b.openPreorderCount + b.openInquiryCount) - (a.openPreorderCount + a.openInquiryCount)) || a.displayName.localeCompare(b.displayName, 'th');
-            });
-
-            return {
-              view,
-              total: filtered.length,
-              limit,
-              offset,
-              nextOffset: offset + limit < filtered.length ? offset + limit : null,
-              sortBy,
-              sortDir,
-              asOfDate: ts.slice(0, 10),
-              availableCustomerTags,
-              counts,
-              items: filtered.slice(offset, offset + limit),
-              lastSyncedAt: ts,
-              freshness: 'fresh',
-              dataCoverage: demoCoverage
-            };
-          }
-
-          if (endpoint === 'member-detail') {
-            const m = demoMembers.find(x => x.id === payload.memberId || (payload.memberCode && x.code === payload.memberCode));
-            if (!m) throw Object.assign(new Error('ไม่พบข้อมูลสมาชิก'), { status: 404 });
-            const basePoints = m.points || { balance: null, balanceFetchedAt: null, balanceStale: false, coverageFrom: null, coverageTo: null, totalEarnedPoints: 0, byYear: [], byMonth: [] };
-            const staffPoints = {
-              balance: basePoints.balance,
-              balanceFetchedAt: basePoints.balanceFetchedAt,
-              balanceStale: basePoints.balanceStale,
-              coverageFrom: basePoints.coverageFrom,
-              coverageTo: basePoints.coverageTo,
-              totalEarnedPoints: basePoints.totalEarnedPoints,
-              byYear: (basePoints.byYear || []).map(y => ({ year: y.year, bills: y.bills, earnedPoints: y.earnedPoints })),
-              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints }))
-            };
-            const adminSpend = isExactAdmin ? {
-              totalNetSatang: (basePoints.byYear || []).reduce((acc, y) => acc + (y.netSatang || 0), 0),
-              byYear: (basePoints.byYear || []).map(y => ({ year: y.year, bills: y.bills, earnedPoints: y.earnedPoints, netSatang: y.netSatang || 0 })),
-              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints, netSatang: mo.netSatang || 0 })),
-              momComparison: computeDemoSpendMetrics(m)
-            } : undefined;
-            return {
-              member: {
-                memberId: m.id,
-                memberCode: m.code,
-                displayName: m.name,
-                storeName: m.storeName || null,
-                customerTags: m.customerTags || [],
-                memberType: 'VIP',
-                priceLevel: 'ราคาส่ง',
-                phone: canEdit ? (m.phone || '081-234-5678') : null,
-                email: canEdit ? (m.email || null) : null,
-                address: canEdit ? (m.deliveryAddress || null) : null
-              },
-              profile: {
-                aliases: m.aliases || [],
-                deliveryAddress: canEdit ? m.deliveryAddress : null,
-                province: m.province,
-                mapsUrl: canEdit ? m.mapsUrl : null,
-                carrier: m.carrier,
-                notes: m.notes,
-                updatedBy: 'Demo',
-                updatedAt: ts
-              },
-              permissions: {
-                canViewAdminSpend: isExactAdmin,
-                canEditProfile: canEdit,
-                canManagePreorders: canEdit,
-                canWriteInquiries: true
-              },
-              cadence: { ...m.cadence },
-              productHistory: [...(demoMemberProducts[m.id] || [])],
-              points: staffPoints,
-              preorders: demoPreorders.filter(po => po.memberId === m.id).map(po => ({ ...po })),
-              inquiries: demoInquiries.filter(iq => iq.memberId === m.id).map(iq => ({ ...iq })),
-              cases: canEdit ? cases.filter(c => c.customerName && `${m.name} ${m.storeName || ''} ${(m.aliases || []).join(' ')}`.toLowerCase().includes(c.customerName.toLowerCase())).slice(0, 10) : [],
-              ...(adminSpend ? { adminSpend } : {})
-            };
-          }
-
-          if (endpoint === 'member-inquiries') {
-            const act = payload.action || 'list';
-            if (act === 'list') {
-              const st = payload.status || 'all';
-              const q = String(payload.query || '').trim().toLowerCase();
-              const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
-              const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 50) : 20;
-              const list = demoInquiries.filter(iq => {
-                if (st !== 'all' && iq.status !== st) return false;
-                if (payload.memberId && iq.memberId !== payload.memberId) return false;
-                if (q && !`${iq.itemName} ${iq.specNote || ''} ${iq.memberLabel || ''} ${iq.memberCode || ''} ${iq.notes || ''}`.toLowerCase().includes(q)) return false;
-                return true;
-              });
-              return {
-                total: list.length,
-                limit,
-                offset,
-                nextOffset: offset + limit < list.length ? offset + limit : null,
-                items: list.slice(offset, offset + limit).map(iq => ({ ...iq }))
-              };
-            }
-            if (act === 'create') {
-              const m = demoMembers.find(x => x.id === payload.memberId);
-              if (!m) throw new Error('ไม่พบลูกค้าสมาชิก');
-              const rec = {
-                id: 'inq-' + (nextDemoInqSeq++),
-                memberId: m.id,
-                memberCode: m.code,
-                memberName: m.name,
-                memberLabel: m.name,
-                itemName: String(payload.itemName || '').trim(),
-                specNote: payload.specNote ? String(payload.specNote).trim() : null,
-                qtyNote: payload.qtyNote ? String(payload.qtyNote).trim() : null,
-                status: 'open',
-                notes: payload.notes ? String(payload.notes).trim() : null,
-                createdBy: actor?.name || 'Demo',
-                updatedBy: actor?.name || 'Demo',
-                createdAt: ts,
-                updatedAt: ts
-              };
-              demoInquiries.unshift(rec);
-              return { inquiry: rec };
-            }
-            if (act === 'update' || act === 'close') {
-              const iq = demoInquiries.find(x => x.id === payload.id);
-              if (!iq) throw new Error('ไม่พบรายการสินค้าถามหา');
-              iq.status = act === 'close' ? 'closed' : (payload.status || iq.status);
-              if (Object.hasOwn(payload, 'notes')) iq.notes = payload.notes;
-              if (Object.hasOwn(payload, 'itemName') && payload.itemName) iq.itemName = payload.itemName;
-              if (Object.hasOwn(payload, 'specNote')) iq.specNote = payload.specNote;
-              if (Object.hasOwn(payload, 'qtyNote')) iq.qtyNote = payload.qtyNote;
-              iq.updatedBy = actor?.name || 'Demo';
-              iq.updatedAt = ts;
-              return { inquiry: { ...iq } };
-            }
-            if (act === 'convert_to_preorder') {
-              const iq = demoInquiries.find(x => x.id === payload.id);
-              if (!iq) throw new Error('ไม่พบรายการสินค้าถามหา');
-              const code = `HOLD-${String(nextDemoHoldSeq++).padStart(4, '0')}`;
-              const po = {
-                id: 'po-' + Date.now(),
-                code,
-                memberId: iq.memberId,
-                memberCode: iq.memberCode,
-                memberName: iq.memberName || iq.memberLabel,
-                memberLabel: iq.memberLabel,
-                sku: payload.sku || null,
-                itemName: iq.itemName,
-                quantity: payload.quantity || null,
-                unit: payload.unit || null,
-                note: payload.note || iq.notes || null,
-                status: 'open',
-                orderedAt: ts,
-                nextRemindAt: isoOffset(168),
-                closedAt: null
-              };
-              demoPreorders.unshift(po);
-              iq.status = 'converted_to_preorder';
-              iq.updatedBy = actor?.name || 'Demo';
-              iq.updatedAt = ts;
-              return { inquiry: { ...iq }, preorder: po };
-            }
-            throw new Error(`ไม่รองรับคำสั่ง ${act}`);
-          }
-
-          if (endpoint === 'member-product-bills') {
-            if (payload.checkOnly) {
-              return { allowed: true, isAdmin: isExactAdmin, canEditProfile: canEdit };
-            }
-            const m = demoMembers.find(x => x.id === payload.memberId);
-            if (!m) throw Object.assign(new Error('ไม่พบข้อมูลสมาชิก'), { status: 404 });
-
-            const buildDemoMemberBills = (member) => {
-              const prods = demoMemberProducts[member.id] || [];
-              const extraPool = [
-                { sku: 'SG01010501', productName: 'น้ำตาลทรายขาว มิตรผล (25kg)', unit: 'กระสอบ', baseSatang: 58000 },
-                { sku: 'EG01010101', productName: 'ไข่ไก่เบอร์ 2 (แผง 30 ฟอง)', unit: 'แผง', baseSatang: 12500 },
-                { sku: 'PK01010201', productName: 'ถุงหิ้วใส 8x16 (แพ็ก 500g)', unit: 'แพ็ก', baseSatang: 4200 }
-              ];
-              const codeSuffix = String(member.code || '0000').replace(/[^0-9A-Za-z]/g, '').slice(-4) || '0000';
-              const bills = [];
-              prods.forEach((p, pIdx) => {
-                const count = Math.min(4, Math.max(2, Number(p.billCount || 3)));
-                for (let i = 0; i < count; i++) {
-                  const hoursAgo = 24 * (2 + pIdx * 5 + i * 7);
-                  const soldAt = isoOffset(-hoursAgo);
-                  const soldDateBkk = soldAt.slice(0, 10);
-                  const billCode = `INV-2612-${codeSuffix}-${String(pIdx * 10 + i + 1).padStart(2, '0')}`;
-                  const mainQty = Math.max(1, Math.round((Number(p.totalQty || 6) / Math.max(1, Number(p.billCount || 3))) + (i % 2)));
-                  const companion = extraPool[(pIdx + i) % extraPool.length];
-                  const items = [
-                    { lineNo: 1, sku: p.sku || null, productName: p.productName, qty: mainQty, unit: p.unit || 'ชิ้น' },
-                    { lineNo: 2, sku: companion.sku, productName: companion.productName, qty: 1 + ((pIdx + i) % 3), unit: companion.unit }
-                  ];
-                  if (prods.length > 1 && i === 0) {
-                    const other = prods[(pIdx + 1) % prods.length];
-                    items.push({ lineNo: 3, sku: other.sku || null, productName: other.productName, qty: 2, unit: other.unit || 'ชิ้น' });
-                  }
-                  const netSatang = mainQty * 45000 + companion.baseSatang * (1 + ((pIdx + i) % 3)) + (items.length > 2 ? 32000 : 0);
-                  const earnedPoints = Math.max(1, Math.floor(netSatang / 2500));
-                  bills.push({ billCode, soldAt, soldDateBkk, earnedPoints, netSatang, items });
-                }
-              });
-              bills.sort((a, b) => b.soldAt.localeCompare(a.soldAt) || b.billCode.localeCompare(a.billCode));
-              return bills;
-            };
-
-            const memberBills = buildDemoMemberBills(m);
-            const act = String(payload.action || 'product_bills');
-
-            if (act === 'product_bills') {
-              const normSku = String(payload.sku || '').trim().toUpperCase();
-              const normName = String(payload.productName || '').trim().replace(/\s+/g, ' ').toLowerCase();
-              if (!normSku && !normName) {
-                throw Object.assign(new Error('กรุณาระบุรหัส SKU หรือชื่อสินค้า'), { status: 400 });
-              }
-              const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 100) : 50;
-              const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
-              const matched = [];
-              for (const b of memberBills) {
-                const hits = b.items.filter(it => {
-                  if (normSku) return String(it.sku || '').trim().toUpperCase() === normSku;
-                  return String(it.productName || '').trim().replace(/\s+/g, ' ').toLowerCase() === normName;
-                });
-                if (!hits.length) continue;
-                const itemQty = hits.reduce((sum, it) => sum + Number(it.qty || 0), 0);
-                const itemUnit = hits[0].unit || null;
-                matched.push({
-                  billCode: b.billCode,
-                  soldAt: b.soldAt,
-                  soldDateBkk: b.soldDateBkk,
-                  itemQty,
-                  itemUnit,
-                  totalLines: b.items.length,
-                  earnedPoints: b.earnedPoints,
-                  ...(isExactAdmin ? { netSatang: b.netSatang } : {})
-                });
-              }
-              const slice = matched.slice(offset, offset + limit);
-              return {
-                total: matched.length,
-                limit,
-                offset,
-                nextOffset: offset + limit < matched.length ? offset + limit : null,
-                canViewAdminSpend: isExactAdmin,
-                items: slice
-              };
-            }
-
-            if (act === 'bill_detail') {
-              const billCode = String(payload.billCode || '').trim();
-              if (!billCode) throw Object.assign(new Error('กรุณาระบุเลขที่บิล'), { status: 400 });
-              const found = memberBills.find(b => b.billCode === billCode);
-              if (!found) throw Object.assign(new Error('ไม่พบบิลนี้ของสมาชิก'), { status: 404 });
-              return {
-                canViewAdminSpend: isExactAdmin,
-                bill: {
-                  billCode: found.billCode,
-                  soldAt: found.soldAt,
-                  soldDateBkk: found.soldDateBkk,
-                  earnedPoints: found.earnedPoints,
-                  ...(isExactAdmin ? { netSatang: found.netSatang } : {}),
-                  lineCount: found.items.length,
-                  items: found.items.map(it => ({ ...it }))
-                }
-              };
-            }
-            throw new Error(`ไม่รองรับคำสั่ง ${act}`);
-          }
-          throw new Error(`ไม่รองรับ endpoint ${endpoint}`);
-        }
-        return { handleAdmin, handleHub };
+          document.head.appendChild(script);
+        });
+        return demoStorePromise;
       }
-
-      const demoStore = createDemoStore();
 
       // ===== App State =====
       const state = {
@@ -4487,6 +3331,8 @@
 
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+      let caseSearchTimer = null;
+      let mdProductSearchTimer = null;
       let memberSearchTimer = null;
       let memberChurnTimer = null;
 
@@ -4562,8 +3408,9 @@
         }
         const accessGeneration = state.accessGeneration;
         if (state.demo) {
+          const store = await ensureDemoStore();
           await new Promise(r => window.setTimeout(r, 120));
-          return demoStore.handleAdmin(action, payload, { id: state.user?.id || 'demo', name: state.user?.name || 'Demo' });
+          return store.handleAdmin(action, payload, { id: state.user?.id || 'demo', name: state.user?.name || 'Demo' });
         }
         const token = window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
         if (!token) {
@@ -4697,6 +3544,7 @@
         state.members.detailId = null;
         state.members.detail = null;
         state.members.detailLoading = false;
+        window.clearTimeout(mdProductSearchTimer);
         state.members.detailError = null;
         state.members.productSearch = '';
         const drawer = $('#member-detail-drawer');
@@ -4733,7 +3581,19 @@
         memberBillDetailCache.clear();
       }
 
+      function invalidateMembersAfterMutation(memberId = null) {
+        memberHubCache.clear();
+        if (Array.isArray(memberId)) {
+          memberId.filter(Boolean).forEach(id => memberDetailCache.delete(id));
+        } else if (memberId) {
+          memberDetailCache.delete(memberId);
+        } else {
+          memberDetailCache.clear();
+        }
+      }
+
       function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
+        window.clearTimeout(mdProductSearchTimer);
         window.clearTimeout(memberSearchTimer);
         window.clearTimeout(memberChurnTimer);
         state.members.hubController?.abort();
@@ -4783,11 +3643,12 @@
       async function membersHubPost(url, endpointKey, payload = {}, { controller = null } = {}) {
         const generation = state.accessGeneration;
         if (state.demo) {
+          const store = await ensureDemoStore();
           await new Promise(r => window.setTimeout(r, 90));
           if (generation !== state.accessGeneration || controller?.signal?.aborted) {
             throw Object.assign(new Error('aborted'), { aborted: true });
           }
-          return demoStore.handleHub(endpointKey, payload, state.user);
+          return store.handleHub(endpointKey, payload, state.user);
         }
         let token = '';
         try { token = dashboardToken(); } catch (_) { token = ''; }
@@ -5039,12 +3900,13 @@
         if (state.activeTab === 'members' && !state.members.loaded && !state.members.loading) {
           void loadMembersTab();
         }
-        if (hasAdminRole(state.user)) await loadDashboard();
+        if (hasAdminRole(state.user) && state.activeTab !== 'members') await loadDashboard();
       }
 
       async function bootstrapAuth() {
         AppVersionGuard.start();
         if (isLocalDemo()) {
+          await ensureDemoStore();
           const p = new URLSearchParams(window.location.search);
           const roleParam = (p.get('role') || '').trim().toLowerCase();
           state.demo = true;
@@ -5677,13 +4539,14 @@
 
       function renderCaseCardHtml(item) {
         const over = isOverdue(item);
+        const sel = state.detailCode === item.code;
         const snippet = item.resolution || item.rootCause || item.description || '';
         const dueTxt = item.caseMode === 'record_only'
           ? 'บันทึกปิดจบแล้ว'
           : item.dueAt ? `กำหนด ${formatDate(item.dueAt)}` : (item.followUpCondition || 'ยังไม่กำหนด');
 
         return `
-          <article class="case-card ${over ? 'is-overdue' : ''}" data-open-case="${escapeHtml(item.code)}" tabindex="0" role="button" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">
+          <article class="case-card ${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}" tabindex="0" role="button" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">
             <div class="case-card-head">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${renderCaseBadgesHtml(item)}</div>
               <span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(caseStatusBadgeText(item))}</span>
@@ -5764,6 +4627,17 @@
       }
 
       // ===== Slide-Over Case Detail Drawer =====
+      function syncSelectedCaseHighlight(caseCode) {
+        const container = $('#cases-list-container');
+        if (!container) return;
+        container.querySelectorAll('.is-selected').forEach(el => el.classList.remove('is-selected'));
+        if (!caseCode) return;
+        const target = String(caseCode);
+        container.querySelectorAll('tr[data-open-case], article[data-open-case]').forEach(el => {
+          if (el.dataset.openCase === target) el.classList.add('is-selected');
+        });
+      }
+
       async function openCaseDrawer(code) {
         if (!code) return;
         state.lastFocused = document.activeElement;
@@ -5773,7 +4647,7 @@
         state.detailError = null;
         $('#detail-drawer').hidden = false;
         document.body.classList.add('modal-open');
-        renderCasesPanel();
+        syncSelectedCaseHighlight(code);
         renderDrawer();
         $('.drawer-panel')?.focus();
 
@@ -5803,7 +4677,7 @@
         state.detailCode = null;
         state.detailData = null;
         document.body.classList.remove('modal-open');
-        renderCasesPanel();
+        syncSelectedCaseHighlight(null);
         state.lastFocused?.focus?.();
       }
 
@@ -6322,8 +5196,7 @@
           if (!saved?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณาโหลดรายการล่าสุดก่อนลองส่งซ้ำ');
           closeModal('case-modal');
           toast(orig ? `อัปเดต ${saved.code} แล้ว` : `เปิดเคส ${saved.code} แล้ว`, 'ok');
-          await loadDashboard();
-          void openCaseDrawer(saved.code);
+          await Promise.all([loadDashboard(), openCaseDrawer(saved.code)]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกข้อมูลไม่สำเร็จ';
           errEl.hidden = false;
@@ -6464,8 +5337,7 @@
           if (!saved?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณาโหลดรายการล่าสุดก่อนลองส่งซ้ำ');
           closeModal('record-modal');
           toast(`บันทึกเคสปิดจบ ${saved.code} แล้ว`, 'ok');
-          await loadDashboard();
-          void openCaseDrawer(saved.code);
+          await Promise.all([loadDashboard(), openCaseDrawer(saved.code)]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกเคสปิดจบไม่สำเร็จ';
           errEl.hidden = false;
@@ -6572,8 +5444,10 @@
           state.closeToken = null;
           closeModal('close-modal');
           toast(`ยืนยันปิดเคส ${res.case.code} แล้ว`, 'ok');
-          await loadDashboard();
-          if (state.detailCode === c.code) void openCaseDrawer(c.code);
+          await Promise.all([
+            loadDashboard(),
+            ...(state.detailCode === c.code ? [openCaseDrawer(c.code)] : [])
+          ]);
         } catch (err) {
           errEl.textContent = err.message || 'ยืนยันปิดเคสไม่สำเร็จ';
           errEl.hidden = false;
@@ -6818,8 +5692,7 @@
           if (!res?.sop?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณารีเฟรชคลัง SOP แล้วตรวจผล');
           closeModal('sop-form-modal');
           toast(base ? `อัปเดต ${res.sop.code} (v${res.sop.version}) แล้ว` : `เพิ่ม ${res.sop.code} แล้ว`, 'ok');
-          await loadSops();
-          void openSopDetail(res.sop.code);
+          await Promise.all([loadSops(), openSopDetail(res.sop.code)]);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึก SOP ไม่สำเร็จ';
           errEl.hidden = false;
@@ -7164,6 +6037,10 @@
       }
 
       async function refreshReviewTab() {
+        if (state.review.mode === 'unanswered') {
+          await loadReviews();
+          return;
+        }
         await Promise.all([loadReviews(), loadReviewSummary()]);
       }
 
@@ -7364,9 +6241,7 @@
         })[statusCode] || { cls: 'sparse', label: 'ติดตามทั่วไป', svg: MH_SVG.spark };
       }
 
-      const bkkShortDateFormat = new Intl.DateTimeFormat('th-TH', {
-        timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric'
-      });
+      const bkkShortDateFormat = thShortDateFormat;
 
       function mhFormatThaiDate(iso) {
         if (!iso || typeof iso !== 'string') return '—';
@@ -7502,12 +6377,12 @@
 
       function mhFormatPoints(val) {
         if (val === null || val === undefined || !Number.isFinite(Number(val))) return '—';
-        return `${Number(val).toLocaleString('th-TH', { maximumFractionDigits: 2 })} แต้ม`;
+        return `${thPointsFormat.format(Number(val))} แต้ม`;
       }
 
       function mhFormatBahtFromSatang(satang) {
         if (satang === null || satang === undefined || !Number.isFinite(Number(satang))) return '—';
-        return `${(Number(satang) / 100).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท`;
+        return `${thBahtFormat.format(Number(satang) / 100)} บาท`;
       }
 
       function mhFormatMomDelta(pct) {
@@ -8417,8 +7292,9 @@
           const byMonth = Array.isArray(pts.byMonth) ? pts.byMonth : [];
           const spendByYear = new Map((adminSpend?.byYear || []).map(r => [String(r.year), r.netSatang]));
           const spendByMonth = new Map((adminSpend?.byMonth || []).map(r => [String(r.month), r.netSatang]));
-          const currentBkkYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(new Date()));
-          const currentBkkMonth = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit' }).format(new Date());
+          const nowDate = new Date();
+          const currentBkkYear = Number(bkkYearFormat.format(nowDate));
+          const currentBkkMonth = bkkYearMonthFormat.format(nowDate);
           const thisYearPts = byYear.find(y => Number(y.year) === currentBkkYear)?.earnedPoints ?? 0;
           const thisMonthPts = byMonth.find(mo => String(mo.month) === currentBkkMonth)?.earnedPoints ?? 0;
 
@@ -8787,7 +7663,7 @@
                   </div>
                   <div class="md-prod-foot tabular">
                     <div style="display:flex;gap:14px;flex-wrap:wrap">
-                      <span>ซื้อล่าสุด: ${escapeHtml(it.lastBoughtDate ? formatIncidentDate(it.lastBoughtDate) : '—')}</span>
+                      <span>ซื้อล่าสุด: ${escapeHtml(mhFormatThaiDate(it.lastBoughtDate))}</span>
                       ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
                     </div>
                     <span class="md-prod-bills-hint">ดูบิลที่สั่ง ›</span>
@@ -9154,9 +8030,9 @@
         btn.disabled = true;
         try {
           await adminPost('member_upsert_profile', { memberId, aliases, deliveryAddress, province, carrier, mapsUrl, notes });
-          invalidateMembersCaches();
+          invalidateMembersAfterMutation(memberId);
           toast('บันทึกข้อมูลสมาชิกแล้ว', 'ok');
-          await Promise.all([openMemberDrawer(memberId, 'profile', { forceRefresh: true }), loadMembersTab({ forceRefresh: true })]);
+          await Promise.all([openMemberDrawer(memberId, 'profile', { forceRefresh: true }), loadMembersTab()]);
         } catch (err) {
           if (errEl) { errEl.textContent = err.message || 'บันทึกไม่สำเร็จ'; errEl.hidden = false; }
         } finally {
@@ -9219,13 +8095,14 @@
         btn.disabled = true;
         try {
           const created = await adminPost('member_preorder_create', { memberId, itemName, ...(quantity ? { quantity } : {}), ...(unit ? { unit } : {}), ...(sku ? { sku } : {}), ...(note ? { note } : {}) });
-          invalidateMembersCaches();
+          invalidateMembersAfterMutation(memberId);
           closeModal('preorder-modal');
           toast(`บันทึกรายการฝากสั่ง ${created.code || ''} แล้ว`, 'ok');
+          const refreshes = [loadMembersTab()];
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
+            refreshes.push(openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true }));
           }
-          await loadMembersTab({ forceRefresh: true });
+          await Promise.all(refreshes);
         } catch (err) {
           errEl.textContent = err.message || 'บันทึกรายการฝากสั่งไม่สำเร็จ';
           errEl.hidden = false;
@@ -9272,13 +8149,14 @@
             ...(qtyNote ? { qtyNote } : {}),
             ...(notes ? { notes } : {})
           });
-          invalidateMembersCaches();
+          invalidateMembersAfterMutation(memberId);
           closeModal('inquiry-modal');
           toast('บันทึกสินค้าที่ลูกค้าถามหาแล้ว', 'ok');
+          const refreshes = [loadMembersTab()];
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
+            refreshes.push(openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true }));
           }
-          await loadMembersTab({ forceRefresh: true });
+          await Promise.all(refreshes);
         } catch (err) {
           if (err?.status === 401) return;
           errEl.textContent = err.message || 'บันทึกรายการไม่สำเร็จ';
@@ -9296,15 +8174,16 @@
             id,
             ...(actionName === 'sourced' ? { status: 'sourced' } : {})
           });
-          invalidateMembersCaches();
+          invalidateMembersAfterMutation();
           const msg = actionName === 'sourced' ? 'อัปเดตสถานะ: หาได้แล้ว'
             : actionName === 'convert_to_preorder' ? 'เปลี่ยนเป็นรายการฝากสั่งแล้ว'
             : 'ปิดรายการสินค้าถามหาแล้ว';
           toast(msg, 'ok');
+          const refreshes = [loadMembersTab()];
           if (!$('#member-detail-drawer').hidden && state.members.detailId) {
-            await openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true });
+            refreshes.push(openMemberDrawer(state.members.detailId, state.members.detailTab, { forceRefresh: true }));
           }
-          await loadMembersTab({ forceRefresh: true });
+          await Promise.all(refreshes);
         } catch (err) {
           if (err?.status === 401) return;
           toast(err?.message || 'อัปเดตรายการไม่สำเร็จ', 'err');
@@ -9358,9 +8237,16 @@
 
         $('#case-search').addEventListener('input', e => {
           state.filters.query = e.target.value;
-          renderCasesPanel();
+          $('#case-search-clear').hidden = !state.filters.query;
+          window.clearTimeout(caseSearchTimer);
+          if (!state.filters.query) {
+            renderCasesPanel();
+            return;
+          }
+          caseSearchTimer = window.setTimeout(() => renderCasesPanel(), 150);
         });
         $('#case-search-clear').addEventListener('click', () => {
+          window.clearTimeout(caseSearchTimer);
           state.filters.query = '';
           $('#case-search').value = '';
           renderCasesPanel();
@@ -9371,6 +8257,7 @@
         $('#filter-category').addEventListener('change', e => { state.filters.category = e.target.value; renderCasesPanel(); });
         $('#sort-cases').addEventListener('change', e => { state.filters.sort = e.target.value; renderCasesPanel(); });
         $('#btn-clear-filters').addEventListener('click', () => {
+          window.clearTimeout(caseSearchTimer);
           Object.assign(state.filters, { query: '', status: 'all', caseType: 'all', caseMode: 'all', warehouse: 'all', category: 'all' });
           $('#case-search').value = '';
           $('#filter-type').value = 'all';
@@ -9883,7 +8770,7 @@
             return;
           }
           if (e.target.closest('.mh-col-popover')) return;
-          if (e.target.closest('[data-action="retry-members"]')) { void loadMembersTab({ forceRefresh: true }); return; }
+          if (e.target.closest('[data-action="retry-members"]')) { void loadMembersTab(); return; }
           const openBtn = e.target.closest('[data-open-member]');
           if (openBtn) { void openMemberDrawer(openBtn.dataset.openMember); return; }
           const rowMember = e.target.closest('tr[data-row-member]');
@@ -9902,9 +8789,9 @@
             closePoBtn.disabled = true;
             try {
               await adminPost('member_preorder_close', { code: closePoBtn.dataset.closePreorder, status: 'picked_up' });
-              invalidateMembersCaches();
+              invalidateMembersAfterMutation();
               toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
-              await loadMembersTab({ forceRefresh: true });
+              await loadMembersTab();
             } catch (err) {
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
               closePoBtn.disabled = false;
@@ -9928,12 +8815,22 @@
         $('#member-detail-drawer').addEventListener('input', e => {
           if (e.target?.id !== 'md-product-search') return;
           state.members.productSearch = e.target.value;
-          const prods = Array.isArray(state.members.detail?.productHistory)
-            ? state.members.detail.productHistory
-            : Array.isArray(state.members.detail?.products)
-            ? state.members.detail.products
-            : [];
-          renderMemberProductsContent(prods);
+          const clearBtn = $('#md-product-search-clear');
+          if (clearBtn) clearBtn.hidden = !state.members.productSearch;
+          window.clearTimeout(mdProductSearchTimer);
+          const run = () => {
+            const prods = Array.isArray(state.members.detail?.productHistory)
+              ? state.members.detail.productHistory
+              : Array.isArray(state.members.detail?.products)
+              ? state.members.detail.products
+              : [];
+            renderMemberProductsContent(prods);
+          };
+          if (!state.members.productSearch) {
+            run();
+            return;
+          }
+          mdProductSearchTimer = window.setTimeout(run, 130);
         });
         $('#member-detail-drawer').addEventListener('keydown', e => {
           if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -9951,6 +8848,7 @@
         $('#member-detail-drawer').addEventListener('click', async e => {
           if (e.target === $('#member-detail-drawer')) { closeMemberDetailDrawer(); return; }
           if (e.target.closest('#md-product-search-clear') || e.target.closest('[data-action="clear-md-product-search"]')) {
+            window.clearTimeout(mdProductSearchTimer);
             state.members.productSearch = '';
             const inp = $('#md-product-search');
             if (inp) { inp.value = ''; inp.focus(); }
@@ -9970,8 +8868,16 @@
           }
           const prodFilterBtn = e.target.closest('[data-md-prod-filter]');
           if (prodFilterBtn) {
+            window.clearTimeout(mdProductSearchTimer);
             state.members.productFilter = prodFilterBtn.dataset.mdProdFilter;
-            if (state.members.detail) renderMemberDrawer(state.members.detail);
+            if (state.members.detail) {
+              const prods = Array.isArray(state.members.detail.productHistory)
+                ? state.members.detail.productHistory
+                : Array.isArray(state.members.detail.products)
+                ? state.members.detail.products
+                : [];
+              renderMemberProductsContent(prods);
+            }
             return;
           }
           const openPb = e.target.closest('[data-open-product-bills]');
@@ -10017,11 +8923,12 @@
             closePoBtn.disabled = true;
             try {
               await adminPost('member_preorder_close', { code: closePoBtn.dataset.closePreorder, status: 'picked_up' });
-              invalidateMembersCaches();
-              toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
               const memberId = state.members.detailId;
-              if (memberId) await openMemberDrawer(memberId, state.members.detailTab, { forceRefresh: true });
-              await loadMembersTab({ forceRefresh: true });
+              invalidateMembersAfterMutation(memberId);
+              toast(`ปิดรายการฝากสั่ง ${closePoBtn.dataset.closePreorder} แล้ว`, 'ok');
+              const refreshes = [loadMembersTab()];
+              if (memberId) refreshes.push(openMemberDrawer(memberId, state.members.detailTab, { forceRefresh: true }));
+              await Promise.all(refreshes);
             } catch (err) {
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
               closePoBtn.disabled = false;
