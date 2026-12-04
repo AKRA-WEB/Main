@@ -1234,6 +1234,77 @@
     .mh-breakdown-table tr:last-child td { border-bottom: 0; }
     .mh-breakdown-table th.num, .mh-breakdown-table td.num { text-align: right; }
     .mh-ro-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Member Product Search & Clickable Product Cards */
+    .md-prod-search-bar { display: flex; align-items: center; gap: 8px; }
+    .md-products-list { display: grid; gap: 10px; }
+    .md-product-card {
+      cursor: pointer; text-align: left;
+      transition: border-color .14s ease, box-shadow .14s ease, transform .12s ease, background-color .14s ease;
+    }
+    .md-product-card:hover {
+      border-color: var(--accent-border); box-shadow: var(--shadow-md); background: #fffdfb;
+    }
+    .md-product-card:focus-visible {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(234, 88, 12, .18);
+    }
+    .md-prod-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-muted);
+    }
+    .md-prod-bills-hint {
+      font-size: 12px; font-weight: 700; color: var(--accent-hover); white-space: nowrap; margin-left: auto;
+    }
+    /* Product Bills Pop-up Modal */
+    .pb-modal-backdrop { z-index: 105; }
+    .pb-modal-card { width: min(720px, 100%); }
+    .pb-modal-head-wrap {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%;
+    }
+    .pb-modal-head-main { min-width: 0; display: grid; gap: 6px; }
+    .pb-modal-head-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pb-modal-head-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pb-bills-list { display: grid; gap: 10px; }
+    .pb-bill-row {
+      width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); display: grid; gap: 8px; text-align: left; cursor: pointer;
+      transition: border-color .14s ease, box-shadow .14s ease, background-color .14s ease;
+    }
+    .pb-bill-row:hover {
+      border-color: var(--accent-border); box-shadow: var(--shadow-sm); background: #fffdfb;
+    }
+    .pb-bill-row:focus-visible {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(234, 88, 12, .18);
+    }
+    .pb-bill-row-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .pb-bill-row-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-muted);
+    }
+    .pb-bill-row-stats { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+    .pb-bill-qty { font-size: 14px; font-weight: 800; color: var(--text); }
+    .pb-bill-amount { font-size: 13.5px; font-weight: 700; color: #92400e; }
+    .pb-detail-summary {
+      display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+    .pb-items-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 11px; }
+    .pb-items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .pb-items-table th {
+      padding: 9px 12px; text-align: left; font-size: 12px; font-weight: 700;
+      color: var(--text-muted); background: var(--bg-soft); border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .pb-items-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .pb-items-table tr:last-child td { border-bottom: 0; }
+    .pb-items-table th.num, .pb-items-table td.num { text-align: right; white-space: nowrap; }
+    .pb-items-table tr.is-target-product td { background: #fff7ed; }
+    .pb-target-tag {
+      display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px;
+      font-size: 11px; font-weight: 700; background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa;
+      white-space: nowrap;
+    }
     @media (max-width: 1023px) {
       .mh-desktop-table-wrap { overflow-x: auto; }
     }
@@ -1259,6 +1330,10 @@
       .mh-head-actions { width: 100%; }
       .mh-head-actions .btn, .mh-head-actions .mh-spend-toggle { flex: 1 1 auto; justify-content: center; min-height: 44px; }
       .mh-head-actions .mh-btn-icon-touch { flex: 0 0 44px; min-height: 44px; }
+      .pb-modal-backdrop { padding: 0; align-items: flex-end; }
+      .pb-modal-card { width: 100vw; max-width: 100vw; max-height: 92dvh; border-radius: 18px 18px 0 0; }
+      .pb-modal-head-wrap { flex-wrap: wrap; }
+      .pb-modal-head-actions { width: 100%; justify-content: flex-end; }
     }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
@@ -2641,11 +2716,20 @@
     </section>
   </div>
 
+  <!-- ===== Modal 12: Member Product Bills & Bill Detail ===== -->
+  <div id="product-bills-modal" class="modal-backdrop pb-modal-backdrop" hidden>
+    <section class="modal-card pb-modal-card" role="dialog" aria-modal="true" aria-labelledby="pb-modal-title" tabindex="-1">
+      <header id="pb-modal-head" class="modal-head"></header>
+      <div id="pb-modal-body" class="modal-body"></div>
+      <footer id="pb-modal-foot" class="modal-foot"></footer>
+    </section>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.02';
+      const CURRENT_VERSION = '20261204.03';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -2787,7 +2871,7 @@
       function isLocalDemo() {
         if (window.AkraModule?.embedded) return false;
         const p = new URLSearchParams(window.location.search);
-        return isLocalHost() && (p.get('demo') === '1' || p.get('fixture') === '1') && !p.has('sso');
+        return isLocalHost() && (p.get('demo') === '1' || p.get('fixture') === '1' || p.get('mock') === '1') && !p.has('sso');
       }
 
       function resolveCaseBotAdminUrl() {
@@ -2806,6 +2890,7 @@
       const CASEBOT_ADMIN_URL = resolveCaseBotAdminUrl();
       const CASEBOT_MEMBERS_HUB_URL = new URL('./staff/members-hub', CASEBOT_ADMIN_URL).href;
       const CASEBOT_MEMBER_DETAIL_URL = new URL('./staff/member-detail', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_MEMBER_PRODUCT_BILLS_URL = new URL('./staff/member-product-bills', CASEBOT_ADMIN_URL).href;
       const CASEBOT_MEMBER_INQUIRIES_URL = new URL('./staff/member-inquiries', CASEBOT_ADMIN_URL).href;
 
       function escapeHtml(value) {
@@ -4057,6 +4142,111 @@
             }
             throw new Error(`ไม่รองรับคำสั่ง ${act}`);
           }
+
+          if (endpoint === 'member-product-bills') {
+            if (payload.checkOnly) {
+              return { allowed: true, isAdmin: isExactAdmin, canEditProfile: canEdit };
+            }
+            const m = demoMembers.find(x => x.id === payload.memberId);
+            if (!m) throw Object.assign(new Error('ไม่พบข้อมูลสมาชิก'), { status: 404 });
+
+            const buildDemoMemberBills = (member) => {
+              const prods = demoMemberProducts[member.id] || [];
+              const extraPool = [
+                { sku: 'SG01010501', productName: 'น้ำตาลทรายขาว มิตรผล (25kg)', unit: 'กระสอบ', baseSatang: 58000 },
+                { sku: 'EG01010101', productName: 'ไข่ไก่เบอร์ 2 (แผง 30 ฟอง)', unit: 'แผง', baseSatang: 12500 },
+                { sku: 'PK01010201', productName: 'ถุงหิ้วใส 8x16 (แพ็ก 500g)', unit: 'แพ็ก', baseSatang: 4200 }
+              ];
+              const codeSuffix = String(member.code || '0000').replace(/[^0-9A-Za-z]/g, '').slice(-4) || '0000';
+              const bills = [];
+              prods.forEach((p, pIdx) => {
+                const count = Math.min(4, Math.max(2, Number(p.billCount || 3)));
+                for (let i = 0; i < count; i++) {
+                  const hoursAgo = 24 * (2 + pIdx * 5 + i * 7);
+                  const soldAt = isoOffset(-hoursAgo);
+                  const soldDateBkk = soldAt.slice(0, 10);
+                  const billCode = `INV-2612-${codeSuffix}-${String(pIdx * 10 + i + 1).padStart(2, '0')}`;
+                  const mainQty = Math.max(1, Math.round((Number(p.totalQty || 6) / Math.max(1, Number(p.billCount || 3))) + (i % 2)));
+                  const companion = extraPool[(pIdx + i) % extraPool.length];
+                  const items = [
+                    { lineNo: 1, sku: p.sku || null, productName: p.productName, qty: mainQty, unit: p.unit || 'ชิ้น' },
+                    { lineNo: 2, sku: companion.sku, productName: companion.productName, qty: 1 + ((pIdx + i) % 3), unit: companion.unit }
+                  ];
+                  if (prods.length > 1 && i === 0) {
+                    const other = prods[(pIdx + 1) % prods.length];
+                    items.push({ lineNo: 3, sku: other.sku || null, productName: other.productName, qty: 2, unit: other.unit || 'ชิ้น' });
+                  }
+                  const netSatang = mainQty * 45000 + companion.baseSatang * (1 + ((pIdx + i) % 3)) + (items.length > 2 ? 32000 : 0);
+                  const earnedPoints = Math.max(1, Math.floor(netSatang / 2500));
+                  bills.push({ billCode, soldAt, soldDateBkk, earnedPoints, netSatang, items });
+                }
+              });
+              bills.sort((a, b) => b.soldAt.localeCompare(a.soldAt) || b.billCode.localeCompare(a.billCode));
+              return bills;
+            };
+
+            const memberBills = buildDemoMemberBills(m);
+            const act = String(payload.action || 'product_bills');
+
+            if (act === 'product_bills') {
+              const normSku = String(payload.sku || '').trim().toUpperCase();
+              const normName = String(payload.productName || '').trim().replace(/\s+/g, ' ').toLowerCase();
+              if (!normSku && !normName) {
+                throw Object.assign(new Error('กรุณาระบุรหัส SKU หรือชื่อสินค้า'), { status: 400 });
+              }
+              const limit = Number.isSafeInteger(payload.limit) && payload.limit > 0 ? Math.min(payload.limit, 100) : 50;
+              const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
+              const matched = [];
+              for (const b of memberBills) {
+                const hits = b.items.filter(it => {
+                  if (normSku) return String(it.sku || '').trim().toUpperCase() === normSku;
+                  return String(it.productName || '').trim().replace(/\s+/g, ' ').toLowerCase() === normName;
+                });
+                if (!hits.length) continue;
+                const itemQty = hits.reduce((sum, it) => sum + Number(it.qty || 0), 0);
+                const itemUnit = hits[0].unit || null;
+                matched.push({
+                  billCode: b.billCode,
+                  soldAt: b.soldAt,
+                  soldDateBkk: b.soldDateBkk,
+                  itemQty,
+                  itemUnit,
+                  totalLines: b.items.length,
+                  earnedPoints: b.earnedPoints,
+                  ...(isExactAdmin ? { netSatang: b.netSatang } : {})
+                });
+              }
+              const slice = matched.slice(offset, offset + limit);
+              return {
+                total: matched.length,
+                limit,
+                offset,
+                nextOffset: offset + limit < matched.length ? offset + limit : null,
+                canViewAdminSpend: isExactAdmin,
+                items: slice
+              };
+            }
+
+            if (act === 'bill_detail') {
+              const billCode = String(payload.billCode || '').trim();
+              if (!billCode) throw Object.assign(new Error('กรุณาระบุเลขที่บิล'), { status: 400 });
+              const found = memberBills.find(b => b.billCode === billCode);
+              if (!found) throw Object.assign(new Error('ไม่พบบิลนี้ของสมาชิก'), { status: 404 });
+              return {
+                canViewAdminSpend: isExactAdmin,
+                bill: {
+                  billCode: found.billCode,
+                  soldAt: found.soldAt,
+                  soldDateBkk: found.soldDateBkk,
+                  earnedPoints: found.earnedPoints,
+                  ...(isExactAdmin ? { netSatang: found.netSatang } : {}),
+                  lineCount: found.items.length,
+                  items: found.items.map(it => ({ ...it }))
+                }
+              };
+            }
+            throw new Error(`ไม่รองรับคำสั่ง ${act}`);
+          }
           throw new Error(`ไม่รองรับ endpoint ${endpoint}`);
         }
         return { handleAdmin, handleHub };
@@ -4122,13 +4312,39 @@
           detailId: null,
           detailTab: 'overview',
           productFilter: 'all',
+          productSearch: '',
           detail: null,
           detailLoading: false,
           detailError: null,
+          productBills: {
+            open: false,
+            view: 'list',
+            memberId: null,
+            memberLabel: '',
+            sku: null,
+            productName: '',
+            unit: null,
+            items: [],
+            total: 0,
+            offset: 0,
+            limit: 50,
+            nextOffset: null,
+            loading: false,
+            error: null,
+            canViewAdminSpend: false,
+            billCode: null,
+            billDetail: null,
+            detailLoading: false,
+            detailError: null
+          },
           hubController: null,
           detailController: null,
+          pbListController: null,
+          pbDetailController: null,
           requestSeq: 0,
-          detailSeq: 0
+          detailSeq: 0,
+          pbListSeq: 0,
+          pbDetailSeq: 0
         },
         accessGeneration: 0,
         dashboardRequest: 0,
@@ -4308,13 +4524,67 @@
         return window.AkraModule?.embedded ? window.AkraModule.getToken() : state.token;
       }
 
+      let pbReturnFocus = null;
+
+      function createEmptyProductBillsState() {
+        return {
+          open: false,
+          view: 'list',
+          memberId: null,
+          memberLabel: '',
+          sku: null,
+          productName: '',
+          unit: null,
+          items: [],
+          total: 0,
+          offset: 0,
+          limit: 50,
+          nextOffset: null,
+          loading: false,
+          error: null,
+          canViewAdminSpend: false,
+          billCode: null,
+          billDetail: null,
+          detailLoading: false,
+          detailError: null
+        };
+      }
+
+      function closeProductBillsModal({ restoreFocus = true } = {}) {
+        state.members.pbListController?.abort();
+        state.members.pbListController = null;
+        state.members.pbDetailController?.abort();
+        state.members.pbDetailController = null;
+        state.members.pbListSeq++;
+        state.members.pbDetailSeq++;
+        state.members.productBills = createEmptyProductBillsState();
+        const modal = $('#product-bills-modal');
+        const wasOpen = Boolean(modal && !modal.hidden);
+        if (modal) modal.hidden = true;
+        const head = $('#pb-modal-head');
+        if (head) head.replaceChildren();
+        const body = $('#pb-modal-body');
+        if (body) body.replaceChildren();
+        const foot = $('#pb-modal-foot');
+        if (foot) foot.replaceChildren();
+        if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden && (!$('#member-detail-drawer') || $('#member-detail-drawer').hidden)) {
+          document.body.classList.remove('modal-open');
+        }
+        if (wasOpen && restoreFocus && pbReturnFocus?.isConnected) {
+          pbReturnFocus.focus?.();
+        }
+        pbReturnFocus = null;
+      }
+
       function closeMemberDetailDrawer() {
+        closeProductBillsModal({ restoreFocus: false });
         state.members.detailController?.abort();
         state.members.detailController = null;
         state.members.detailId = null;
         state.members.detail = null;
         state.members.detailLoading = false;
         state.members.detailError = null;
+        state.members.productSearch = '';
         const drawer = $('#member-detail-drawer');
         if (drawer && !drawer.hidden) {
           drawer.hidden = true;
@@ -4339,10 +4609,14 @@
       const MEMBERS_HUB_REVALIDATE_MS = 20000;
       const memberHubCache = new Map();
       const memberDetailCache = new Map();
+      const memberProductBillsCache = new Map();
+      const memberBillDetailCache = new Map();
 
       function invalidateMembersCaches() {
         memberHubCache.clear();
         memberDetailCache.clear();
+        memberProductBillsCache.clear();
+        memberBillDetailCache.clear();
       }
 
       function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
@@ -4353,6 +4627,8 @@
         state.members.detailSeq++;
         invalidateMembersCaches();
         closeMemberDetailDrawer();
+        state.members.productSearch = '';
+        state.members.productBills = createEmptyProductBillsState();
         if (clearQuery) {
           state.members.query = '';
           const inp = $('#member-search');
@@ -4584,13 +4860,19 @@
           detailId: null,
           detailTab: 'overview',
           productFilter: 'all',
+          productSearch: '',
           detail: null,
           detailLoading: false,
           detailError: null,
+          productBills: createEmptyProductBillsState(),
           hubController: null,
           detailController: null,
+          pbListController: null,
+          pbDetailController: null,
           requestSeq: state.members.requestSeq + 1,
-          detailSeq: state.members.detailSeq + 1
+          detailSeq: state.members.detailSeq + 1,
+          pbListSeq: state.members.pbListSeq + 1,
+          pbDetailSeq: state.members.pbDetailSeq + 1
         };
         closeAllModalsAndDrawer();
       }
@@ -5675,18 +5957,23 @@
       }
 
       function closeModal(id) {
+        if (id === 'product-bills-modal') {
+          closeProductBillsModal();
+          return;
+        }
         const el = $(`#${id}`);
         if (!el || el.hidden) return;
         el.hidden = true;
         if (id === 'confirm-modal') state.confirmAction = null;
         if (id === 'alias-modal') state.editingAlias = null;
-        if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden) {
+        if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden && (!$('#member-detail-drawer') || $('#member-detail-drawer').hidden)) {
           document.body.classList.remove('modal-open');
         }
         state.lastFocused?.focus?.();
       }
 
       function closeAllModalsAndDrawer() {
+        closeProductBillsModal({ restoreFocus: false });
         $$('.modal-backdrop').forEach(m => { m.hidden = true; });
         $('#detail-drawer').hidden = true;
         const mDrawer = $('#member-detail-drawer');
@@ -6976,6 +7263,9 @@
         if (!$('#member-detail-drawer').hidden && state.members.detail) {
           renderMemberDrawer(state.members.detail);
         }
+        if (!$('#product-bills-modal').hidden && state.members.productBills.open) {
+          renderProductBillsModal();
+        }
       }
 
       function renderMembersCoverageBar() {
@@ -7730,13 +8020,17 @@
         state.members.detailController?.abort();
         const controller = new AbortController();
         state.members.detailController = controller;
+        const isSameMember = state.members.detailId === memberId;
         state.members.detailId = memberId;
         state.members.detailError = null;
         if (innerTab) state.members.detailTab = innerTab;
         else if (!['overview', 'products', 'orders_inquiries', 'profile'].includes(state.members.detailTab)) {
           state.members.detailTab = 'overview';
         }
-        state.members.productFilter = 'all';
+        if (!isSameMember || !forceRefresh) {
+          state.members.productFilter = 'all';
+          state.members.productSearch = '';
+        }
         state.lastFocused = document.activeElement;
 
         const cached = !forceRefresh ? memberDetailCache.get(memberId) : null;
@@ -7947,55 +8241,29 @@
             </div>
           `;
         } else if (tab === 'products') {
-          const pf = state.members.productFilter || 'all';
-          const filtered = products.filter(it => pf === 'all' || it.trendTag === pf);
-          const countsByTrend = {
-            all: products.length,
-            regular: products.filter(p => p.trendTag === 'regular').length,
-            dropped: products.filter(p => p.trendTag === 'dropped').length,
-            declining: products.filter(p => p.trendTag === 'declining').length
-          };
-          const chipDefs = [
-            { id: 'all', label: `ทั้งหมด (${countsByTrend.all})` },
-            { id: 'regular', label: `ซื้อประจำ (${countsByTrend.regular})` },
-            { id: 'dropped', label: `เคยสั่งแต่หยุดสั่ง (${countsByTrend.dropped})` },
-            { id: 'declining', label: `ยอดลดลง (${countsByTrend.declining})` }
-          ];
-          const prodRows = filtered.length
-            ? filtered.map(it => {
-                const tm = mhTrendMeta(it.trendTag);
-                return `
-                  <article class="mh-item-card">
-                    <div class="mh-item-top">
-                      <div style="min-width:0">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                          <strong>${escapeHtml(it.productName)}</strong>
-                          ${mhRenderPill(tm)}
-                        </div>
-                        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">
-                          ${it.sku ? `<span class="code-pill tabular">${escapeHtml(it.sku)}</span>` : ''}
-                          ${it.unit ? `<span>หน่วย: ${escapeHtml(it.unit)}</span>` : ''}
-                        </div>
-                      </div>
-                      <div style="text-align:right">
-                        <div class="tabular" style="font-weight:800;font-size:14px">${Number(it.totalQty ?? it.lastQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}</div>
-                        <div class="tabular" style="font-size:12px;color:var(--text-muted)">${Number(it.billCount ?? it.orderCount ?? 0).toLocaleString('th-TH')} บิล</div>
-                      </div>
-                    </div>
-                    <div class="tabular" style="font-size:12.5px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap">
-                      <span>ซื้อล่าสุด: ${escapeHtml(it.lastBoughtDate ? formatIncidentDate(it.lastBoughtDate) : '—')}</span>
-                      ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
-                    </div>
-                  </article>
-                `;
-              }).join('')
-            : `<div class="empty-state"><h3>ไม่มีสินค้าในตัวกรองนี้</h3></div>`;
-          body.innerHTML = `
-            <div class="mh-chips-row" role="group" aria-label="กรองประวัติสินค้า">
-              ${chipDefs.map(c => `<button class="mh-chip" type="button" data-md-prod-filter="${c.id}" aria-pressed="${String(pf === c.id)}">${escapeHtml(c.label)}</button>`).join('')}
-            </div>
-            <div style="display:grid;gap:10px">${prodRows}</div>
-          `;
+          let searchInp = $('#md-product-search');
+          let chipsHost = $('#md-products-chips');
+          let listHost = $('#md-products-list');
+          if (!searchInp || !chipsHost || !listHost) {
+            body.innerHTML = `
+              <div id="md-product-search-bar" class="md-prod-search-bar">
+                <div class="mh-search-wrap" style="flex:1 1 auto">
+                  <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="md-product-search" class="mh-search-input" type="search" placeholder="ค้นหาชื่อสินค้า หรือ รหัส SKU ที่เคยซื้อ..." autocomplete="off">
+                  <button id="md-product-search-clear" class="mh-search-clear" type="button" aria-label="ล้างคำค้นหาสินค้า" hidden>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="md-products-chips" class="mh-chips-row" role="group" aria-label="กรองประวัติสินค้า"></div>
+              <div id="md-products-list" class="md-products-list"></div>
+            `;
+            searchInp = $('#md-product-search');
+          }
+          if (searchInp && document.activeElement !== searchInp) {
+            searchInp.value = state.members.productSearch || '';
+          }
+          renderMemberProductsContent(products);
         } else if (tab === 'orders_inquiries') {
           const preHtml = preorders.length
             ? preorders.map(po => {
@@ -8118,6 +8386,427 @@
             `;
           }
         }
+      }
+
+      function pbNormalizeProductName(val) {
+        return String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function pbIsTargetProduct(item, pb) {
+        const targetSku = String(pb?.sku || '').trim().toUpperCase();
+        const itemSku = String(item?.sku || '').trim().toUpperCase();
+        if (targetSku) {
+          if (itemSku) return targetSku === itemSku;
+          const targetName = pbNormalizeProductName(pb?.productName);
+          const itemName = pbNormalizeProductName(item?.productName);
+          return Boolean(targetName && itemName && targetName === itemName);
+        }
+        const targetName = pbNormalizeProductName(pb?.productName);
+        const itemName = pbNormalizeProductName(item?.productName);
+        return Boolean(targetName && itemName && targetName === itemName);
+      }
+
+      function renderMemberProductsContent(products) {
+        const chipsHost = $('#md-products-chips');
+        const listHost = $('#md-products-list');
+        const clearBtn = $('#md-product-search-clear');
+        if (!chipsHost || !listHost) return;
+        const list = Array.isArray(products) ? products : [];
+        const rawQuery = String(state.members.productSearch || '');
+        const q = rawQuery.trim().toLowerCase();
+        if (clearBtn) clearBtn.hidden = !rawQuery;
+
+        const searched = q
+          ? list.filter(it => `${it.productName || ''} ${it.sku || ''}`.toLowerCase().includes(q))
+          : list;
+
+        const countsByTrend = {
+          all: searched.length,
+          regular: searched.filter(p => p.trendTag === 'regular').length,
+          dropped: searched.filter(p => p.trendTag === 'dropped').length,
+          declining: searched.filter(p => p.trendTag === 'declining').length
+        };
+        const pf = state.members.productFilter || 'all';
+        const chipDefs = [
+          { id: 'all', label: `ทั้งหมด (${countsByTrend.all})` },
+          { id: 'regular', label: `ซื้อประจำ (${countsByTrend.regular})` },
+          { id: 'dropped', label: `เคยสั่งแต่หยุดสั่ง (${countsByTrend.dropped})` },
+          { id: 'declining', label: `ยอดลดลง (${countsByTrend.declining})` }
+        ];
+        chipsHost.innerHTML = chipDefs.map(c => `<button class="mh-chip" type="button" data-md-prod-filter="${c.id}" aria-pressed="${String(pf === c.id)}">${escapeHtml(c.label)}</button>`).join('');
+
+        const filtered = searched.filter(it => pf === 'all' || it.trendTag === pf);
+        listHost.innerHTML = filtered.length
+          ? filtered.map(it => {
+              const tm = mhTrendMeta(it.trendTag);
+              return `
+                <article class="mh-item-card md-product-card" data-open-product-bills="1" data-sku="${escapeHtml(it.sku || '')}" data-product-name="${escapeHtml(it.productName || '')}" data-unit="${escapeHtml(it.unit || '')}" role="button" tabindex="0" aria-label="ดูบิลที่สั่ง ${escapeHtml(it.productName || '')}">
+                  <div class="mh-item-top">
+                    <div style="min-width:0">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <strong>${escapeHtml(it.productName)}</strong>
+                        ${mhRenderPill(tm)}
+                      </div>
+                      <div style="font-size:12px;color:var(--text-muted);margin-top:3px">
+                        ${it.sku ? `<span class="code-pill tabular">${escapeHtml(it.sku)}</span>` : ''}
+                        ${it.unit ? `<span>หน่วย: ${escapeHtml(it.unit)}</span>` : ''}
+                      </div>
+                    </div>
+                    <div style="text-align:right">
+                      <div class="tabular" style="font-weight:800;font-size:14px">${Number(it.totalQty ?? it.lastQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}</div>
+                      <div class="tabular" style="font-size:12px;color:var(--text-muted)">${Number(it.billCount ?? it.orderCount ?? 0).toLocaleString('th-TH')} บิล</div>
+                    </div>
+                  </div>
+                  <div class="md-prod-foot tabular">
+                    <div style="display:flex;gap:14px;flex-wrap:wrap">
+                      <span>ซื้อล่าสุด: ${escapeHtml(it.lastBoughtDate ? formatIncidentDate(it.lastBoughtDate) : '—')}</span>
+                      ${it.recent30dQty !== undefined ? `<span>30 วันล่าสุด: ${Number(it.recent30dQty || 0).toLocaleString('th-TH')} (ก่อนหน้าเฉลี่ย ${Number(it.prev60dAvg30dQty || 0).toLocaleString('th-TH')})</span>` : ''}
+                    </div>
+                    <span class="md-prod-bills-hint">ดูบิลที่สั่ง ›</span>
+                  </div>
+                </article>
+              `;
+            }).join('')
+          : `<div class="empty-state"><h3>${q ? 'ไม่พบสินค้าที่ตรงกับคำค้นหา' : 'ไม่มีสินค้าในตัวกรองนี้'}</h3>${q ? '<button class="btn btn-secondary btn-sm" type="button" data-action="clear-md-product-search">ล้างคำค้นหา</button>' : ''}</div>`;
+      }
+
+      async function openProductBillsModal({ sku = null, productName = '', unit = null } = {}) {
+        if (!isDashboardStaff(state.user)) return;
+        const member = state.members.detail?.member || {};
+        const memberId = mhMemberId(member) || state.members.detailId;
+        if (!memberId) return;
+        const cleanSku = sku ? String(sku).trim() : null;
+        const cleanName = String(productName || '').trim();
+        if (!cleanSku && !cleanName) return;
+
+        pbReturnFocus = document.activeElement;
+        state.members.pbListController?.abort();
+        state.members.pbDetailController?.abort();
+        const mLabel = `${mhMemberDisplayName(member)}${mhMemberCode(member) !== '—' ? ` (${mhMemberCode(member)})` : ''}`;
+        state.members.productBills = {
+          ...createEmptyProductBillsState(),
+          open: true,
+          view: 'list',
+          memberId,
+          memberLabel: mLabel,
+          sku: cleanSku || null,
+          productName: cleanName || cleanSku || 'สินค้า',
+          unit: unit ? String(unit).trim() : null,
+          canViewAdminSpend: Boolean(isExactAdminUser(state.user) && state.members.detail?.permissions?.canViewAdminSpend),
+          loading: true
+        };
+
+        const modal = $('#product-bills-modal');
+        if (modal) {
+          modal.hidden = false;
+          document.body.classList.add('modal-open');
+          renderProductBillsModal();
+          window.requestAnimationFrame(() => {
+            const card = modal.querySelector('.modal-card');
+            card?.focus?.();
+          });
+        }
+        await loadProductBillsList({ offset: 0, append: false });
+      }
+
+      async function loadProductBillsList({ offset = 0, append = false, forceRefresh = false } = {}) {
+        const pb = state.members.productBills;
+        if (!pb?.open || !pb.memberId) return;
+        const generation = state.accessGeneration;
+        const seq = ++state.members.pbListSeq;
+        state.members.pbListController?.abort();
+        const controller = new AbortController();
+        state.members.pbListController = controller;
+
+        const cacheKey = `${pb.memberId}::${String(pb.sku || '').trim().toUpperCase()}::${pbNormalizeProductName(pb.productName)}::${offset}::${pb.limit}::${isExactAdminUser(state.user) ? 'admin' : 'staff'}`;
+        const cached = !forceRefresh && !append && offset === 0 ? memberProductBillsCache.get(cacheKey) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+
+        if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
+          const data = cached.data;
+          pb.items = Array.isArray(data.items) ? data.items : [];
+          pb.total = Number(data.total ?? pb.items.length);
+          pb.offset = Number(data.offset ?? 0);
+          pb.nextOffset = Number.isSafeInteger(data.nextOffset) ? data.nextOffset : null;
+          if (typeof data.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = data.canViewAdminSpend;
+          pb.loading = false;
+          pb.error = null;
+          renderProductBillsModal();
+          if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+        } else {
+          pb.loading = true;
+          pb.error = null;
+          renderProductBillsModal();
+        }
+
+        try {
+          const payload = {
+            action: 'product_bills',
+            memberId: pb.memberId,
+            ...(pb.sku ? { sku: pb.sku } : {}),
+            ...(pb.productName ? { productName: pb.productName } : {}),
+            limit: pb.limit,
+            offset
+          };
+          const res = await membersHubPost(CASEBOT_MEMBER_PRODUCT_BILLS_URL, 'member-product-bills', payload, { controller });
+          if (generation !== state.accessGeneration || seq !== state.members.pbListSeq || !state.members.productBills.open) return;
+          const incoming = Array.isArray(res?.items) ? res.items : [];
+          if (!append && offset === 0) {
+            mhCacheSet(memberProductBillsCache, 40, cacheKey, res);
+            pb.items = incoming;
+          } else {
+            const seen = new Set(pb.items.map(x => x.billCode));
+            const merged = [...pb.items];
+            for (const row of incoming) {
+              if (!seen.has(row.billCode)) {
+                seen.add(row.billCode);
+                merged.push(row);
+              }
+            }
+            pb.items = merged;
+          }
+          pb.total = Number(res?.total ?? pb.items.length);
+          pb.offset = Number(res?.offset ?? offset);
+          pb.nextOffset = Number.isSafeInteger(res?.nextOffset) ? res.nextOffset : null;
+          if (typeof res?.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = res.canViewAdminSpend;
+          pb.loading = false;
+          pb.error = null;
+          renderProductBillsModal();
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (!cached && generation === state.accessGeneration && seq === state.members.pbListSeq && state.members.productBills.open) {
+            pb.loading = false;
+            pb.error = err?.message || 'โหลดรายการบิลไม่สำเร็จ';
+            renderProductBillsModal();
+          }
+        }
+      }
+
+      async function openBillDetailView(billCode, { forceRefresh = false } = {}) {
+        const pb = state.members.productBills;
+        if (!pb?.open || !pb.memberId || !billCode) return;
+        const cleanCode = String(billCode).trim();
+        if (!cleanCode) return;
+        const generation = state.accessGeneration;
+        const seq = ++state.members.pbDetailSeq;
+        state.members.pbDetailController?.abort();
+        const controller = new AbortController();
+        state.members.pbDetailController = controller;
+
+        pb.view = 'detail';
+        pb.billCode = cleanCode;
+        pb.detailError = null;
+
+        const cacheKey = `${pb.memberId}::${cleanCode}::${isExactAdminUser(state.user) ? 'admin' : 'staff'}`;
+        const cached = !forceRefresh ? memberBillDetailCache.get(cacheKey) : null;
+        const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
+
+        if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
+          pb.billDetail = cached.data.bill || cached.data;
+          if (typeof cached.data.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = cached.data.canViewAdminSpend;
+          pb.detailLoading = false;
+          renderProductBillsModal();
+          if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
+        } else {
+          pb.billDetail = null;
+          pb.detailLoading = true;
+          renderProductBillsModal();
+        }
+
+        try {
+          const res = await membersHubPost(CASEBOT_MEMBER_PRODUCT_BILLS_URL, 'member-product-bills', {
+            action: 'bill_detail',
+            memberId: pb.memberId,
+            billCode: cleanCode
+          }, { controller });
+          if (generation !== state.accessGeneration || seq !== state.members.pbDetailSeq || !state.members.productBills.open || state.members.productBills.view !== 'detail' || state.members.productBills.billCode !== cleanCode) return;
+          mhCacheSet(memberBillDetailCache, 50, cacheKey, res);
+          pb.billDetail = res?.bill || res;
+          if (typeof res?.canViewAdminSpend === 'boolean') pb.canViewAdminSpend = res.canViewAdminSpend;
+          pb.detailLoading = false;
+          pb.detailError = null;
+          renderProductBillsModal();
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (!cached && generation === state.accessGeneration && seq === state.members.pbDetailSeq && state.members.productBills.open && state.members.productBills.view === 'detail') {
+            pb.detailLoading = false;
+            pb.detailError = err?.message || 'โหลดรายละเอียดบิลไม่สำเร็จ';
+            renderProductBillsModal();
+          }
+        }
+      }
+
+      function renderProductBillsModal() {
+        const modal = $('#product-bills-modal');
+        const head = $('#pb-modal-head');
+        const body = $('#pb-modal-body');
+        const foot = $('#pb-modal-foot');
+        if (!modal || !head || !body || !foot) return;
+
+        const pb = state.members.productBills;
+        if (!pb.open) return;
+
+        const isAdmin = isExactAdminUser(state.user);
+        const canToggleSpend = Boolean(isAdmin && pb.canViewAdminSpend);
+        const showSpend = Boolean(canToggleSpend && state.members.showAdminSpend === true);
+        const spendToggleBtn = canToggleSpend
+          ? `<button class="btn btn-xs ${showSpend ? 'btn-secondary' : 'btn-ghost'}" type="button" data-action="toggle-admin-spend" aria-pressed="${String(showSpend)}" style="border:1px solid var(--border-strong);min-height:36px">${showSpend ? 'ซ่อนยอดเงิน (฿)' : 'แสดงยอดเงิน (฿)'}</button>`
+          : '';
+        const closeBtn = `<button class="btn btn-ghost mh-btn-icon-touch" type="button" data-close-modal="product-bills-modal" aria-label="ปิดหน้าต่าง"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+
+        if (pb.view === 'detail') {
+          const bill = pb.billDetail || {};
+          const items = Array.isArray(bill.items) ? [...bill.items].sort((a, b) => Number(a.lineNo ?? 0) - Number(b.lineNo ?? 0)) : [];
+          head.innerHTML = `
+            <div class="pb-modal-head-wrap">
+              <div class="pb-modal-head-main">
+                <div class="pb-modal-head-top">
+                  <button class="btn btn-secondary btn-xs" type="button" data-action="pb-back-list" style="min-height:32px">← กลับไปรายการบิล</button>
+                  <span class="code-pill tabular">${escapeHtml(pb.billCode || '—')}</span>
+                </div>
+                <h2 id="pb-modal-title">รายละเอียดบิล ${escapeHtml(pb.billCode || '')}</h2>
+                <p>${escapeHtml(pb.memberLabel || 'สมาชิก')}${pb.productName ? ` · สินค้าที่เลือก: ${escapeHtml(pb.productName)}` : ''}</p>
+              </div>
+              <div class="pb-modal-head-actions">
+                ${spendToggleBtn}
+                ${closeBtn}
+              </div>
+            </div>
+          `;
+
+          if (pb.detailLoading && !pb.billDetail) {
+            body.innerHTML = `<div class="mh-skeleton-wrap" style="padding:0" aria-busy="true"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>`;
+          } else if (pb.detailError && !pb.billDetail) {
+            body.innerHTML = `
+              <div class="form-error-box" role="alert">${escapeHtml(pb.detailError)}</div>
+              <div><button class="btn btn-secondary btn-sm" type="button" data-action="pb-retry-detail">ลองโหลดใหม่</button></div>
+            `;
+          } else {
+            const billTime = bill.soldAt ? mhFormatThaiDateTime(bill.soldAt) : mhFormatThaiDate(bill.soldDateBkk);
+            const lineCount = Number(bill.lineCount ?? items.length);
+            const rowsHtml = items.length
+              ? items.map((it, idx) => {
+                  const isTarget = pbIsTargetProduct(it, pb);
+                  const qtyStr = `${Number(it.qty ?? 0).toLocaleString('th-TH')} ${escapeHtml(it.unit || '')}`.trim();
+                  return `
+                    <tr class="${isTarget ? 'is-target-product' : ''}">
+                      <td class="tabular" style="color:var(--text-muted);width:44px">${Number(it.lineNo ?? idx + 1)}</td>
+                      <td>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                          <strong style="font-size:13px">${escapeHtml(it.productName || '—')}</strong>
+                          ${isTarget ? '<span class="pb-target-tag">สินค้านี้</span>' : ''}
+                        </div>
+                        ${it.sku ? `<div style="margin-top:3px"><span class="code-pill tabular">${escapeHtml(it.sku)}</span></div>` : ''}
+                      </td>
+                      <td class="num tabular"><strong>${qtyStr}</strong></td>
+                    </tr>
+                  `;
+                }).join('')
+              : `<tr><td colspan="3" style="text-align:center;color:var(--text-muted)">ไม่พบรายการสินค้าในบิลนี้</td></tr>`;
+
+            body.innerHTML = `
+              <div class="detail-box">
+                <div class="pb-detail-summary">
+                  <div class="fact-box"><span>เลขที่บิล</span><strong class="tabular">${escapeHtml(bill.billCode || pb.billCode || '—')}</strong></div>
+                  <div class="fact-box"><span>วันเวลาที่ขาย</span><strong class="tabular">${escapeHtml(billTime)}</strong></div>
+                  <div class="fact-box"><span>จำนวนรายการ</span><strong class="tabular">${lineCount.toLocaleString('th-TH')} รายการ</strong></div>
+                  <div class="fact-box"><span>แต้มที่ได้รับ</span><strong class="tabular">${Number(bill.earnedPoints ?? 0).toLocaleString('th-TH')} แต้ม</strong></div>
+                  ${showSpend ? `<div class="fact-box"><span>ยอดสุทธิ (ADMIN)</span><strong class="tabular" style="color:#92400e">${escapeHtml(mhFormatBahtFromSatang(bill.netSatang))}</strong></div>` : ''}
+                </div>
+              </div>
+              <div class="pb-items-wrap">
+                <table class="pb-items-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>สินค้า / รหัส SKU</th>
+                      <th class="num">จำนวน</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          foot.innerHTML = `
+            <button class="btn btn-secondary mh-btn-touch" type="button" data-action="pb-back-list">← กลับไปรายการบิล</button>
+            <button class="btn btn-secondary mh-btn-touch" type="button" data-close-modal="product-bills-modal">ปิด</button>
+          `;
+          return;
+        }
+
+        // View 1: Bills List
+        head.innerHTML = `
+          <div class="pb-modal-head-wrap">
+            <div class="pb-modal-head-main">
+              <div class="pb-modal-head-top">
+                ${pb.sku ? `<span class="code-pill tabular">${escapeHtml(pb.sku)}</span>` : ''}
+                ${pb.total > 0 ? `<span class="mh-tag-pill tabular">${Number(pb.total).toLocaleString('th-TH')} บิล</span>` : ''}
+              </div>
+              <h2 id="pb-modal-title">${escapeHtml(pb.productName || 'รายการบิลที่สั่งซื้อ')}</h2>
+              <p>${escapeHtml(pb.memberLabel || 'สมาชิก')}</p>
+            </div>
+            <div class="pb-modal-head-actions">
+              ${spendToggleBtn}
+              ${closeBtn}
+            </div>
+          </div>
+        `;
+
+        if (pb.loading && pb.items.length === 0) {
+          body.innerHTML = `<div class="mh-skeleton-wrap" style="padding:0" aria-busy="true"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>`;
+        } else if (pb.error && pb.items.length === 0) {
+          body.innerHTML = `
+            <div class="form-error-box" role="alert">${escapeHtml(pb.error)}</div>
+            <div><button class="btn btn-secondary btn-sm" type="button" data-action="pb-retry-list">ลองโหลดใหม่</button></div>
+          `;
+        } else if (!pb.items.length) {
+          body.innerHTML = `<div class="empty-state"><h3>ไม่พบบิลที่สั่งซื้อสินค้านี้</h3><p>อาจเป็นรายการที่ยังไม่มีข้อมูลหัวบิลหรือถูกยกเลิกแล้ว</p></div>`;
+        } else {
+          const cardsHtml = pb.items.map(b => {
+            const billTime = b.soldAt ? mhFormatThaiDateTime(b.soldAt) : mhFormatThaiDate(b.soldDateBkk);
+            const qtyLabel = `${Number(b.itemQty ?? 0).toLocaleString('th-TH')} ${escapeHtml(b.itemUnit || pb.unit || '')}`.trim();
+            const totalLines = Number(b.totalLines ?? b.lineCount ?? 0);
+            const pts = Number(b.earnedPoints ?? 0).toLocaleString('th-TH');
+            return `
+              <div class="pb-bill-row" data-open-bill-detail="${escapeHtml(b.billCode)}" role="button" tabindex="0" aria-label="ดูรายละเอียดบิล ${escapeHtml(b.billCode)}">
+                <div class="pb-bill-row-top">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span class="code-pill tabular">${escapeHtml(b.billCode)}</span>
+                    <span class="tabular" style="font-size:12.5px;color:var(--text-secondary);font-weight:600">${escapeHtml(billTime)}</span>
+                  </div>
+                  <div style="text-align:right">
+                    <div class="pb-bill-qty tabular">${qtyLabel}</div>
+                    ${showSpend ? `<div class="pb-bill-amount tabular">${escapeHtml(mhFormatBahtFromSatang(b.netSatang))}</div>` : ''}
+                  </div>
+                </div>
+                <div class="pb-bill-row-meta tabular">
+                  <div class="pb-bill-row-stats">
+                    <span>ทั้งบิล ${totalLines.toLocaleString('th-TH')} รายการ</span>
+                    <span>แต้มจากบิล ${pts} แต้ม</span>
+                  </div>
+                  <span class="md-prod-bills-hint">ดูทั้งบิล ›</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const loadMoreHtml = pb.nextOffset !== null
+            ? `<div style="text-align:center;padding-top:4px"><button class="btn btn-secondary btn-sm" type="button" data-action="pb-load-more" ${pb.loading ? 'disabled' : ''}>${pb.loading ? 'กำลังโหลดเพิ่ม...' : 'โหลดบิลเพิ่ม'}</button></div>`
+            : '';
+
+          body.innerHTML = `
+            ${pb.error ? `<div class="form-error-box" role="alert">${escapeHtml(pb.error)}</div>` : ''}
+            <div class="pb-bills-list">${cardsHtml}</div>
+            ${loadMoreHtml}
+          `;
+        }
+
+        foot.innerHTML = `
+          <span class="tabular" style="font-size:12px;color:var(--text-muted)">${pb.items.length ? `แสดง ${pb.items.length.toLocaleString('th-TH')} จาก ${pb.total.toLocaleString('th-TH')} บิล` : 'คลิกที่บิลเพื่อดูรายการสินค้าทั้งหมดในบิล'}</span>
+          <button class="btn btn-secondary mh-btn-touch" type="button" data-close-modal="product-bills-modal">ปิด</button>
+        `;
       }
 
       async function handleMemberProfileSave(e) {
@@ -8429,6 +9118,11 @@
         });
         document.addEventListener('keydown', e => {
           if (e.key !== 'Escape') return;
+          const pbModal = $('#product-bills-modal');
+          if (pbModal && !pbModal.hidden) {
+            closeProductBillsModal();
+            return;
+          }
           const openModals = $$('.modal-backdrop').filter(m => !m.hidden);
           if (openModals.length) {
             const top = openModals[openModals.length - 1];
@@ -8825,8 +9519,43 @@
           closeMemberDetailDrawer();
           void openInquiryModal(id);
         });
+        $('#member-detail-drawer').addEventListener('input', e => {
+          if (e.target?.id !== 'md-product-search') return;
+          state.members.productSearch = e.target.value;
+          const prods = Array.isArray(state.members.detail?.productHistory)
+            ? state.members.detail.productHistory
+            : Array.isArray(state.members.detail?.products)
+            ? state.members.detail.products
+            : [];
+          renderMemberProductsContent(prods);
+        });
+        $('#member-detail-drawer').addEventListener('keydown', e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          if (e.target.closest('button, a, input, select, textarea')) return;
+          const openPb = e.target.closest('[data-open-product-bills]');
+          if (openPb) {
+            e.preventDefault();
+            void openProductBillsModal({
+              sku: openPb.dataset.sku || null,
+              productName: openPb.dataset.productName || '',
+              unit: openPb.dataset.unit || null
+            });
+          }
+        });
         $('#member-detail-drawer').addEventListener('click', async e => {
           if (e.target === $('#member-detail-drawer')) { closeMemberDetailDrawer(); return; }
+          if (e.target.closest('#md-product-search-clear') || e.target.closest('[data-action="clear-md-product-search"]')) {
+            state.members.productSearch = '';
+            const inp = $('#md-product-search');
+            if (inp) { inp.value = ''; inp.focus(); }
+            const prods = Array.isArray(state.members.detail?.productHistory)
+              ? state.members.detail.productHistory
+              : Array.isArray(state.members.detail?.products)
+              ? state.members.detail.products
+              : [];
+            renderMemberProductsContent(prods);
+            return;
+          }
           const tabBtn = e.target.closest('[data-md-tab]');
           if (tabBtn) {
             state.members.detailTab = tabBtn.dataset.mdTab;
@@ -8837,6 +9566,15 @@
           if (prodFilterBtn) {
             state.members.productFilter = prodFilterBtn.dataset.mdProdFilter;
             if (state.members.detail) renderMemberDrawer(state.members.detail);
+            return;
+          }
+          const openPb = e.target.closest('[data-open-product-bills]');
+          if (openPb) {
+            void openProductBillsModal({
+              sku: openPb.dataset.sku || null,
+              productName: openPb.dataset.productName || '',
+              unit: openPb.dataset.unit || null
+            });
             return;
           }
           const act = e.target.closest('[data-action]')?.dataset?.action;
@@ -8882,6 +9620,60 @@
               toast(err.message || 'ปิดรายการฝากสั่งไม่สำเร็จ', 'err');
               closePoBtn.disabled = false;
             }
+          }
+        });
+
+        // Product Bills Pop-up Modal events
+        $('#product-bills-modal').addEventListener('click', e => {
+          if (e.target.closest('[data-close-modal="product-bills-modal"]')) {
+            closeProductBillsModal();
+            return;
+          }
+          const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'toggle-admin-spend') {
+            toggleAdminSpendVisibility();
+            return;
+          }
+          if (act === 'pb-back-list') {
+            state.members.pbDetailController?.abort();
+            state.members.pbDetailController = null;
+            state.members.pbDetailSeq++;
+            const pb = state.members.productBills;
+            pb.view = 'list';
+            pb.billCode = null;
+            pb.billDetail = null;
+            pb.detailLoading = false;
+            pb.detailError = null;
+            renderProductBillsModal();
+            return;
+          }
+          if (act === 'pb-load-more') {
+            const nextOff = state.members.productBills.nextOffset;
+            if (nextOff !== null && !state.members.productBills.loading) {
+              void loadProductBillsList({ offset: nextOff, append: true });
+            }
+            return;
+          }
+          if (act === 'pb-retry-list') {
+            void loadProductBillsList({ offset: 0, append: false, forceRefresh: true });
+            return;
+          }
+          if (act === 'pb-retry-detail' && state.members.productBills.billCode) {
+            void openBillDetailView(state.members.productBills.billCode, { forceRefresh: true });
+            return;
+          }
+          const billRow = e.target.closest('[data-open-bill-detail]');
+          if (billRow) {
+            void openBillDetailView(billRow.dataset.openBillDetail);
+          }
+        });
+        $('#product-bills-modal').addEventListener('keydown', e => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          if (e.target.closest('button, a, input, select, textarea')) return;
+          const billRow = e.target.closest('[data-open-bill-detail]');
+          if (billRow) {
+            e.preventDefault();
+            void openBillDetailView(billRow.dataset.openBillDetail);
           }
         });
 
