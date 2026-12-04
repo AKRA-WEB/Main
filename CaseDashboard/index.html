@@ -1305,6 +1305,60 @@
       font-size: 11px; font-weight: 700; background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa;
       white-space: nowrap;
     }
+    .mh-admin-churn-bar {
+      display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a;
+      min-width: 0; max-width: 100%;
+    }
+    .mh-admin-churn-label {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 700; color: #92400e; white-space: nowrap;
+    }
+    .mh-admin-churn-presets { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mh-admin-churn-inputs { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .mh-admin-num-field {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: #78350f;
+    }
+    .mh-admin-num-input {
+      width: 126px; min-height: 34px; padding: 4px 9px; border-radius: 8px;
+      border: 1px solid #fcd34d; background: var(--surface);
+      font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .mh-admin-num-input.days { width: 92px; }
+    .mh-admin-num-input:focus {
+      outline: none; border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .14);
+    }
+    .mh-mom-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      font-variant-numeric: tabular-nums; white-space: nowrap; border: 1px solid transparent;
+    }
+    .mh-mom-badge.up { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .mh-mom-badge.down { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .mh-mom-badge.flat { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .mh-mom-badge.neutral { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+    .mh-admin-metrics-cell { display: grid; gap: 3px; justify-items: end; font-size: 12px; }
+    .mh-admin-metrics-card {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      padding: 9px 11px; border-radius: 9px; background: #fffbeb; border: 1px solid #fde68a;
+    }
+    .mh-mom-panel {
+      padding: 12px 14px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a;
+      display: grid; gap: 10px;
+    }
+    .mh-mom-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .mh-mom-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); }
+    .mh-mom-card {
+      padding: 10px 12px; border-radius: 9px; background: var(--surface); border: 1px solid #fde68a;
+      display: grid; gap: 4px;
+    }
+    .mh-mom-card-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .mh-mom-card-val {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .mh-mom-card-sub { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     @media (max-width: 1023px) {
       .mh-desktop-table-wrap { overflow-x: auto; }
     }
@@ -1334,6 +1388,10 @@
       .pb-modal-card { width: 100vw; max-width: 100vw; max-height: 92dvh; border-radius: 18px 18px 0 0; }
       .pb-modal-head-wrap { flex-wrap: wrap; }
       .pb-modal-head-actions { width: 100%; justify-content: flex-end; }
+      .mh-admin-churn-bar { padding: 10px; gap: 8px; }
+      .mh-admin-churn-inputs { width: 100%; }
+      .mh-admin-num-field { flex: 1 1 130px; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; }
+      .mh-admin-num-input, .mh-admin-num-input.days { width: 100%; min-width: 0; font-size: 16px; min-height: 44px; }
     }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
@@ -1952,6 +2010,7 @@
                 </div>
               </div>
               <div id="mh-filter-chips" class="mh-chips-row" role="group" aria-label="กรองตามสถานะ"></div>
+              <div id="mh-admin-churn-bar" class="mh-admin-churn-bar" hidden></div>
             </div>
 
             <div id="members-list-container" aria-live="polite"></div>
@@ -2729,7 +2788,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.03';
+      const CURRENT_VERSION = '20261204.04';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3846,11 +3905,41 @@
           const isExactAdmin = roles.includes('ADMIN');
           const canEdit = roles.some(r => ['ADMIN', 'MANAGER', 'SUPERVISOR'].includes(r));
 
+          const computeDemoSpendMetrics = (m) => {
+            const byMonth = Array.isArray(m.points?.byMonth) ? m.points.byMonth : [];
+            const sorted = [...byMonth].sort((a, b) => String(b.month).localeCompare(String(a.month)));
+            const currentMonth = sorted[0]?.month || ts.slice(0, 7);
+            const prevMonth = sorted[1]?.month || '2026-11';
+            const currentMonthNetSatang = Number(sorted[0]?.netSatang || 0);
+            const prevMonthNetSatang = Number(sorted[1]?.netSatang || 0);
+            const prevMonthMtdNetSatang = prevMonthNetSatang > 0 ? Math.round(prevMonthNetSatang * 0.4) : 0;
+            const total90d = byMonth.reduce((acc, r) => acc + Number(r.netSatang || 0), 0);
+            const avgMonthlyNetSatang90d = Math.round(total90d / Math.max(1, Math.min(3, byMonth.length || 1)));
+            const momMtdDeltaPct = prevMonthMtdNetSatang > 0
+              ? Math.round(((currentMonthNetSatang - prevMonthMtdNetSatang) / prevMonthMtdNetSatang) * 1000) / 10
+              : null;
+            const momFullDeltaPct = prevMonthNetSatang > 0
+              ? Math.round(((currentMonthNetSatang - prevMonthNetSatang) / prevMonthNetSatang) * 1000) / 10
+              : null;
+            return {
+              currentMonth,
+              prevMonth,
+              mtdCutoffDay: Math.max(1, Math.min(31, Number(ts.slice(8, 10)) || 4)),
+              avgMonthlyNetSatang90d,
+              currentMonthNetSatang,
+              prevMonthMtdNetSatang,
+              prevMonthNetSatang,
+              momMtdDeltaPct,
+              momFullDeltaPct
+            };
+          };
+
           const enrichMember = (m) => {
             const prods = demoMemberProducts[m.id] || [];
             const dropped = prods.filter(p => p.trendTag === 'dropped');
             const openPreorders = demoPreorders.filter(po => po.memberId === m.id && po.status === 'open');
             const openInquiries = demoInquiries.filter(iq => iq.memberId === m.id && (iq.status === 'open' || iq.status === 'sourced'));
+            const spend = isExactAdmin ? computeDemoSpendMetrics(m) : null;
             return {
               memberId: m.id,
               memberCode: m.code,
@@ -3868,11 +3957,24 @@
               openInquiryCount: openInquiries.length,
               hasDroppedSku: dropped.length > 0,
               droppedSkuCount: dropped.length,
-              droppedSkusPreview: dropped.slice(0, 3).map(p => ({ sku: p.sku, productName: p.productName, unit: p.unit, lastBoughtDate: p.lastBoughtDate }))
+              droppedSkusPreview: dropped.slice(0, 3).map(p => ({ sku: p.sku, productName: p.productName, unit: p.unit, lastBoughtDate: p.lastBoughtDate })),
+              ...(spend ? {
+                adminMetrics: {
+                  avgMonthlyNetSatang90d: spend.avgMonthlyNetSatang90d,
+                  currentMonthNetSatang: spend.currentMonthNetSatang,
+                  prevMonthMtdNetSatang: spend.prevMonthMtdNetSatang,
+                  prevMonthNetSatang: spend.prevMonthNetSatang,
+                  momMtdDeltaPct: spend.momMtdDeltaPct,
+                  momFullDeltaPct: spend.momFullDeltaPct
+                }
+              } : {})
             };
           };
 
           if (endpoint === 'members-hub') {
+            if (!isExactAdmin && payload.minMonthlyBaht !== undefined && payload.minMonthlyBaht !== null) {
+              throw Object.assign(new Error('บัญชีนี้ไม่มีสิทธิ์ใช้งานตัวกรองยอดซื้อ (ADMIN)'), { status: 403, code: 'forbidden' });
+            }
             const view = String(payload.view || 'members');
             const q = String(payload.query || '').trim().toLowerCase();
             const offset = Number.isSafeInteger(payload.offset) && payload.offset >= 0 ? payload.offset : 0;
@@ -3919,6 +4021,12 @@
             const sortDir = String(payload.sortDir || 'asc').toLowerCase() === 'desc' ? 'desc' : 'asc';
             const hasPreorder = payload.hasPreorder;
             const hasInquiry = payload.hasInquiry;
+            const minMonthlyBaht = isExactAdmin && Number.isFinite(Number(payload.minMonthlyBaht)) && Number(payload.minMonthlyBaht) >= 1
+              ? Number(payload.minMonthlyBaht)
+              : null;
+            const minDaysAbsent = isExactAdmin && Number.isFinite(Number(payload.minDaysAbsent)) && Number(payload.minDaysAbsent) >= 1
+              ? Number(payload.minDaysAbsent)
+              : null;
             const allEnriched = demoMembers.map(enrichMember);
             const availableCustomerTags = [...new Set(allEnriched.flatMap(m => m.customerTags || []))].sort();
             const counts = {
@@ -3951,6 +4059,8 @@
               if (statusTag === 'dropped_sku' && !m.hasDroppedSku) return false;
               if (statusTag === 'lapsed' && !['lapsed_1m', 'lapsed_2m'].includes(m.cadence.statusCode)) return false;
               if (!['all', 'dropped_sku', 'lapsed'].includes(statusTag) && m.cadence.statusCode !== statusTag) return false;
+              if (minMonthlyBaht !== null && Number(m.adminMetrics?.avgMonthlyNetSatang90d ?? 0) < minMonthlyBaht * 100) return false;
+              if (minDaysAbsent !== null && Number(m.cadence?.daysSinceLast ?? -1) < minDaysAbsent) return false;
               return true;
             });
 
@@ -4017,7 +4127,8 @@
             const adminSpend = isExactAdmin ? {
               totalNetSatang: (basePoints.byYear || []).reduce((acc, y) => acc + (y.netSatang || 0), 0),
               byYear: (basePoints.byYear || []).map(y => ({ year: y.year, bills: y.bills, earnedPoints: y.earnedPoints, netSatang: y.netSatang || 0 })),
-              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints, netSatang: mo.netSatang || 0 }))
+              byMonth: (basePoints.byMonth || []).map(mo => ({ month: mo.month, bills: mo.bills, earnedPoints: mo.earnedPoints, netSatang: mo.netSatang || 0 })),
+              momComparison: computeDemoSpendMetrics(m)
             } : undefined;
             return {
               member: {
@@ -4306,6 +4417,8 @@
           freshness: 'unknown',
           dataCoverage: null,
           showAdminSpend: false,
+          minMonthlyBaht: null,
+          minDaysAbsent: null,
           loading: false,
           loaded: false,
           error: null,
@@ -4375,6 +4488,7 @@
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
       let memberSearchTimer = null;
+      let memberChurnTimer = null;
 
       // ===== Toast & Clipboard =====
       function toast(message, kind = 'ok') {
@@ -4621,6 +4735,7 @@
 
       function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
         window.clearTimeout(memberSearchTimer);
+        window.clearTimeout(memberChurnTimer);
         state.members.hubController?.abort();
         state.members.hubController = null;
         state.members.requestSeq++;
@@ -4639,6 +4754,8 @@
         state.members.openHeaderFilter = null;
         state.members.dataCoverage = null;
         state.members.showAdminSpend = false;
+        state.members.minMonthlyBaht = null;
+        state.members.minDaysAbsent = null;
         state.members.items = [];
         state.members.followupItems = [];
         state.members.preorders = [];
@@ -4652,6 +4769,8 @@
         if (!keepError) state.members.error = null;
         const container = $('#members-list-container');
         if (container) container.replaceChildren();
+        const churnBar = $('#mh-admin-churn-bar');
+        if (churnBar) { churnBar.hidden = true; churnBar.replaceChildren(); }
         const pag = $('#members-pagination');
         if (pag) pag.hidden = true;
         const sync = $('#members-sync-note');
@@ -4854,6 +4973,10 @@
           inquiries: [],
           lastSyncedAt: null,
           freshness: 'unknown',
+          dataCoverage: null,
+          showAdminSpend: false,
+          minMonthlyBaht: null,
+          minDaysAbsent: null,
           loading: false,
           loaded: false,
           error: null,
@@ -5145,8 +5268,37 @@
         if (aiNote) aiNote.textContent = isAdmin ? '' : 'เฉพาะ ADMIN / SUPERVISOR / MANAGER สามารถสั่งทดสอบ AI ได้';
         const preBtn = $('#btn-preorder-create');
         if (preBtn) preBtn.hidden = !isAdmin;
-        if (!isExactAdminUser(state.user)) state.members.showAdminSpend = false;
+        if (!isExactAdminUser(state.user)) {
+          const hadAdminState = state.members.showAdminSpend
+            || state.members.minMonthlyBaht != null
+            || state.members.minDaysAbsent != null;
+          state.members.showAdminSpend = false;
+          state.members.minMonthlyBaht = null;
+          state.members.minDaysAbsent = null;
+          if (hadAdminState) {
+            invalidateMembersCaches();
+            if (state.members.detail && Object.hasOwn(state.members.detail, 'adminSpend')) {
+              closeMemberDetailDrawer();
+            }
+          }
+          if (Array.isArray(state.members.items)) {
+            state.members.items = state.members.items.map(it => {
+              if (!it || !Object.hasOwn(it, 'adminMetrics')) return it;
+              const { adminMetrics: _drop, ...rest } = it;
+              return rest;
+            });
+          }
+          if (Array.isArray(state.members.followupItems)) {
+            state.members.followupItems = state.members.followupItems.map(it => {
+              if (!it || !Object.hasOwn(it, 'adminMetrics')) return it;
+              const { adminMetrics: _drop, ...rest } = it;
+              return rest;
+            });
+          }
+        }
         renderMembersAdminSpendToggle();
+        renderMembersToolbar();
+        if (state.members.loaded) renderMembersList();
       }
 
       function syncDashboardHeader() {
@@ -7256,10 +7408,12 @@
         if (!isExactAdminUser(state.user)) {
           state.members.showAdminSpend = false;
           renderMembersAdminSpendToggle();
+          renderMembersList();
           return;
         }
         state.members.showAdminSpend = !state.members.showAdminSpend;
         renderMembersAdminSpendToggle();
+        renderMembersList();
         if (!$('#member-detail-drawer').hidden && state.members.detail) {
           renderMemberDrawer(state.members.detail);
         }
@@ -7356,6 +7510,25 @@
         return `${(Number(satang) / 100).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท`;
       }
 
+      function mhFormatMomDelta(pct) {
+        if (pct === null || pct === undefined || pct === '' || !Number.isFinite(Number(pct))) {
+          return { text: 'ไม่มีฐานเดือนก่อน', cls: 'neutral', hasBase: false };
+        }
+        const num = Number(pct);
+        const sign = num > 0 ? '+' : '';
+        return {
+          text: `${sign}${num.toFixed(1)}%`,
+          cls: num > 0 ? 'up' : num < 0 ? 'down' : 'flat',
+          hasBase: true
+        };
+      }
+
+      function mhRenderMomBadge(pct, prefix = '') {
+        const info = mhFormatMomDelta(pct);
+        const label = prefix ? `${prefix} ${info.text}` : info.text;
+        return `<span class="mh-mom-badge ${info.cls}">${escapeHtml(label)}</span>`;
+      }
+
       function mhMemberDisplayName(m) {
         return m?.displayName || m?.name || m?.memberLabel || 'สมาชิก';
       }
@@ -7378,17 +7551,34 @@
         }
       }
 
+      function sanitizeMemberItemsForRole(items) {
+        const list = Array.isArray(items) ? items : [];
+        if (isExactAdminUser(state.user)) return list;
+        return list.map(it => {
+          if (!it || typeof it !== 'object' || !Object.hasOwn(it, 'adminMetrics')) return it;
+          const { adminMetrics: _drop, ...rest } = it;
+          return rest;
+        });
+      }
+
+      function sanitizeMemberDetailForRole(detail) {
+        if (!detail || typeof detail !== 'object' || isExactAdminUser(state.user)) return detail;
+        if (!Object.hasOwn(detail, 'adminSpend')) return detail;
+        const { adminSpend: _drop, ...rest } = detail;
+        return rest;
+      }
+
       function applyMembersHubResponse(view, res) {
         if (view === 'preorders') {
           state.members.preorders = Array.isArray(res?.items) ? res.items : [];
         } else if (view === 'inquiries') {
           state.members.inquiries = Array.isArray(res?.items) ? res.items : [];
         } else if (view === 'followup') {
-          state.members.followupItems = Array.isArray(res?.items) ? res.items : [];
+          state.members.followupItems = sanitizeMemberItemsForRole(res?.items);
           if (res?.counts) state.members.counts = res.counts;
           if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
         } else {
-          state.members.items = Array.isArray(res?.items) ? res.items : [];
+          state.members.items = sanitizeMemberItemsForRole(res?.items);
           if (res?.counts) state.members.counts = res.counts;
           if (Array.isArray(res?.availableCustomerTags)) state.members.availableTags = res.availableCustomerTags;
           if (Number.isFinite(res?.counts?.all)) state.members.allTotal = res.counts.all;
@@ -7488,6 +7678,59 @@
             chipsHost.replaceChildren();
           }
         }
+
+        const churnBar = $('#mh-admin-churn-bar');
+        if (churnBar) {
+          const showChurn = isExactAdminUser(state.user) && view === 'all';
+          if (!showChurn) {
+            churnBar.hidden = true;
+            churnBar.replaceChildren();
+          } else {
+            churnBar.hidden = false;
+            const minBaht = state.members.minMonthlyBaht;
+            const minDays = state.members.minDaysAbsent;
+            if (!churnBar.querySelector('#mh-min-baht-input')) {
+              churnBar.innerHTML = `
+                <span class="mh-admin-churn-label">ยอดซื้อสูง / เสี่ยงหาย (ADMIN)</span>
+                <div class="mh-admin-churn-presets" role="group" aria-label="ตัวกรองยอดซื้อเฉลี่ยต่อเดือน">
+                  <button class="mh-chip" type="button" data-mh-min-baht="" aria-pressed="true">ทั้งหมด</button>
+                  <button class="mh-chip" type="button" data-mh-min-baht="20000" aria-pressed="false">≥ ฿20,000/เดือน</button>
+                  <button class="mh-chip" type="button" data-mh-min-baht="50000" aria-pressed="false">≥ ฿50,000/เดือน</button>
+                  <button class="mh-chip mh-chip-danger" type="button" data-mh-min-days="30" aria-pressed="false">หาย ≥ 30 วัน</button>
+                </div>
+                <div class="mh-admin-churn-inputs">
+                  <label class="mh-admin-num-field">
+                    <span>ขั้นต่ำ/เดือน (฿)</span>
+                    <input id="mh-min-baht-input" class="mh-admin-num-input" type="number" min="1" max="100000000" step="1000" inputmode="numeric" placeholder="เช่น 20000" aria-label="ยอดซื้อเฉลี่ยต่อเดือนขั้นต่ำ (บาท)">
+                  </label>
+                  <label class="mh-admin-num-field">
+                    <span>หายอย่างน้อย (วัน)</span>
+                    <input id="mh-min-days-input" class="mh-admin-num-input days" type="number" min="1" max="3650" step="1" inputmode="numeric" placeholder="เช่น ≥ 30" aria-label="จำนวนวันที่ไม่ซื้ออย่างน้อย (วัน)">
+                  </label>
+                  <button class="btn btn-ghost btn-xs" type="button" data-mh-churn-reset="1" hidden>ล้างตัวกรองยอดสูง</button>
+                </div>
+              `;
+            }
+            churnBar.querySelectorAll('[data-mh-min-baht]').forEach(btn => {
+              const raw = btn.dataset.mhMinBaht;
+              const target = raw ? Number(raw) : null;
+              const pressed = target === null ? minBaht == null : minBaht === target;
+              btn.setAttribute('aria-pressed', String(pressed));
+            });
+            const daysBtn = churnBar.querySelector('[data-mh-min-days="30"]');
+            if (daysBtn) daysBtn.setAttribute('aria-pressed', String(minDays === 30));
+            const bahtInp = churnBar.querySelector('#mh-min-baht-input');
+            if (bahtInp && document.activeElement !== bahtInp) {
+              bahtInp.value = minBaht != null ? String(minBaht) : '';
+            }
+            const daysInp = churnBar.querySelector('#mh-min-days-input');
+            if (daysInp && document.activeElement !== daysInp) {
+              daysInp.value = minDays != null ? String(minDays) : '';
+            }
+            const resetBtn = churnBar.querySelector('[data-mh-churn-reset]');
+            if (resetBtn) resetBtn.hidden = minBaht == null && minDays == null;
+          }
+        }
       }
 
       async function loadMembersTab({ resetOffset = false, forceRefresh = false } = {}) {
@@ -7536,6 +7779,16 @@
             limit: MEMBERS_PAGE_SIZE,
             offset: state.members.offset
           };
+          if (isExactAdminUser(state.user)) {
+            const minBaht = Number(state.members.minMonthlyBaht);
+            const minDays = Number(state.members.minDaysAbsent);
+            if (Number.isFinite(minBaht) && minBaht >= 1) {
+              payload.minMonthlyBaht = Math.min(100000000, Math.round(minBaht));
+            }
+            if (Number.isFinite(minDays) && minDays >= 1) {
+              payload.minDaysAbsent = Math.min(3650, Math.round(minDays));
+            }
+          }
         }
 
         const cacheKey = `${endpointKey}:${JSON.stringify(payload)}`;
@@ -7674,7 +7927,7 @@
         return '';
       }
 
-      function mhRenderDesktopHeader() {
+      function mhRenderDesktopHeader(showAdminMetrics = false) {
         const st = state.members.statusTag || 'all';
         const ct = state.members.customerTag || 'all';
         const sb = state.members.sortBy || 'default';
@@ -7716,6 +7969,7 @@
                   </button>
                 </div>
               </th>
+              ${showAdminMetrics ? '<th class="num"><span>ยอดซื้อเฉลี่ย / เดือนนี้ (ADMIN)</span></th>' : ''}
               <th class="num">
                 <div class="mh-th-inner">
                   <button class="mh-th-sort-btn" type="button" data-mh-sort="pending_actions" data-active="${String(sb === 'pending_actions')}">
@@ -7776,6 +8030,28 @@
 
         const view = state.members.view;
         const canManagePre = hasAdminRole(state.user);
+        const showAdminMetrics = isExactAdminUser(state.user) && state.members.showAdminSpend === true;
+        const renderCardAdminMetrics = (m) => {
+          if (!showAdminMetrics) return '';
+          const am = m?.adminMetrics && typeof m.adminMetrics === 'object' ? m.adminMetrics : null;
+          if (!am) return '';
+          return `
+            <div class="mh-admin-metrics-card" data-admin-metrics-card="1">
+              <div class="mh-card-stat">
+                <span>เฉลี่ย/เดือน</span>
+                <strong>${escapeHtml(mhFormatBahtFromSatang(am.avgMonthlyNetSatang90d))}</strong>
+              </div>
+              <div class="mh-card-stat">
+                <span>เดือนนี้</span>
+                <strong>${escapeHtml(mhFormatBahtFromSatang(am.currentMonthNetSatang))}</strong>
+              </div>
+              <div class="mh-card-stat" style="grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <span>MoM %</span>
+                ${mhRenderMomBadge(am.momMtdDeltaPct)}
+              </div>
+            </div>
+          `;
+        };
 
         if (view === 'preorders') {
           const list = state.members.preorders || [];
@@ -7899,13 +8175,19 @@
                 </div>
                 <div style="font-size:13.5px;font-weight:700;color:var(--text)">${escapeHtml(cad.statusSummary || 'ติดตามจังหวะการซื้อ')}</div>
                 ${droppedText ? `<div style="font-size:12.5px;color:#9f1239;font-weight:600">${escapeHtml(droppedText)}</div>` : ''}
+                ${renderCardAdminMetrics(m)}
               </article>
             `;
           }).join('') + `</div>`;
         } else {
           const members = state.members.items || [];
           $('#members-count-badge').textContent = `${Number(state.members.total || members.length).toLocaleString('th-TH')} ราย`;
-          const hasAnyFilter = Boolean(state.members.query || state.members.statusTag !== 'all' || (state.members.customerTag && state.members.customerTag !== 'all'));
+          const hasAnyFilter = Boolean(
+            state.members.query
+            || state.members.statusTag !== 'all'
+            || (state.members.customerTag && state.members.customerTag !== 'all')
+            || (isExactAdminUser(state.user) && (state.members.minMonthlyBaht != null || state.members.minDaysAbsent != null))
+          );
           const tableRows = members.length
             ? members.map(m => {
                 const id = mhMemberId(m);
@@ -7918,6 +8200,16 @@
                   (m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : '',
                   (m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''
                 ].filter(Boolean).join('');
+                const am = showAdminMetrics && m?.adminMetrics && typeof m.adminMetrics === 'object' ? m.adminMetrics : null;
+                const adminCell = showAdminMetrics
+                  ? `<td class="num">
+                      ${am ? `<div class="mh-admin-metrics-cell tabular" data-admin-metrics-row="1">
+                        <div><span style="color:var(--text-muted)">เฉลี่ย/เดือน:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.avgMonthlyNetSatang90d))}</b></div>
+                        <div><span style="color:var(--text-muted)">เดือนนี้:</span> <b>${escapeHtml(mhFormatBahtFromSatang(am.currentMonthNetSatang))}</b></div>
+                        <div style="display:inline-flex;align-items:center;gap:5px"><span style="color:var(--text-muted)">MoM %:</span>${mhRenderMomBadge(am.momMtdDeltaPct)}</div>
+                      </div>` : '<span style="color:var(--text-muted)">—</span>'}
+                    </td>`
+                  : '';
                 return `
                   <tr data-row-member="${escapeHtml(id)}" class="${cad.statusCode === 'overdue' ? 'is-overdue' : ''}">
                     <td>
@@ -7944,13 +8236,14 @@
                       <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
                       ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
                     </td>
+                    ${adminCell}
                     <td class="num">
                       <button class="btn btn-ghost btn-sm" type="button" data-open-member="${escapeHtml(id)}" style="color:var(--text-secondary)">รายละเอียด ›</button>
                     </td>
                   </tr>
                 `;
               }).join('')
-            : `<tr><td colspan="4"><div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div></td></tr>`;
+            : `<tr><td colspan="${showAdminMetrics ? 5 : 4}"><div class="empty-state"><h3>ไม่พบสมาชิกตรงเงื่อนไข</h3><p>ลองล้างตัวกรองหรือค้นหาด้วยชื่อ ชื่อร้าน ชื่อเล่น หรือรหัสสมาชิก</p>${hasAnyFilter ? '<button class="btn btn-secondary btn-sm" type="button" data-action="reset-members-filters">ล้างตัวกรองทั้งหมด</button>' : ''}</div></td></tr>`;
 
           const mobileCards = members.length
             ? members.map(m => {
@@ -7982,6 +8275,7 @@
                         <strong>${escapeHtml(mhFormatPoints(m.pointsBalance))}</strong>
                       </div>
                     </div>
+                    ${renderCardAdminMetrics(m)}
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
                       ${(m.openPreorderCount || 0) > 0 ? `<span class="mh-flag-link tabular">ฝากสั่ง ${Number(m.openPreorderCount)}</span>` : ''}
                       ${(m.openInquiryCount || 0) > 0 ? `<span class="mh-flag-link inquiry tabular">ถามหา ${Number(m.openInquiryCount)}</span>` : ''}
@@ -7995,7 +8289,7 @@
           container.innerHTML = `
             <div class="mh-desktop-table-wrap">
               <table class="mh-table">
-                ${mhRenderDesktopHeader()}
+                ${mhRenderDesktopHeader(showAdminMetrics)}
                 <tbody>${tableRows}</tbody>
               </table>
             </div>
@@ -8036,11 +8330,12 @@
         const cached = !forceRefresh ? memberDetailCache.get(memberId) : null;
         const cacheAge = cached ? Date.now() - cached.fetchedAt : Infinity;
         if (cached && cacheAge < MEMBERS_HUB_CACHE_TTL_MS) {
-          state.members.detail = cached.data;
+          const safeCached = sanitizeMemberDetailForRole(cached.data);
+          state.members.detail = safeCached;
           state.members.detailLoading = false;
           $('#member-detail-drawer').hidden = false;
           document.body.classList.add('modal-open');
-          renderMemberDrawer(cached.data);
+          renderMemberDrawer(safeCached);
           if (cacheAge < MEMBERS_HUB_REVALIDATE_MS) return;
         } else {
           state.members.detail = null;
@@ -8056,8 +8351,9 @@
         }
 
         try {
-          const detail = await membersHubPost(CASEBOT_MEMBER_DETAIL_URL, 'member-detail', { memberId }, { controller });
+          const rawDetail = await membersHubPost(CASEBOT_MEMBER_DETAIL_URL, 'member-detail', { memberId }, { controller });
           if (generation !== state.accessGeneration || seq !== state.members.detailSeq) return;
+          const detail = sanitizeMemberDetailForRole(rawDetail);
           mhCacheSet(memberDetailCache, 30, memberId, detail);
           state.members.detail = detail;
           renderMemberDrawer(detail);
@@ -8158,6 +8454,37 @@
             ? ` · ช่วงข้อมูลบิล ${mhFormatThaiDate(pts.coverageFrom)} – ${mhFormatThaiDate(pts.coverageTo)}`
             : '';
 
+          const mom = showSpend && adminSpend?.momComparison && typeof adminSpend.momComparison === 'object'
+            ? adminSpend.momComparison
+            : null;
+          const momPanelHtml = showSpend ? `
+            <div class="mh-mom-panel" data-admin-spend-panel="1">
+              <div class="mh-mom-head">
+                <strong style="font-size:13px;color:#92400e">สรุปยอดซื้อ &amp; เปรียบเทียบ MoM % (ADMIN)</strong>
+                ${mom && (mom.currentMonth || mom.prevMonth)
+                  ? `<span class="mh-tag-pill tabular" style="background:#fff;border-color:#fcd34d;color:#92400e">${escapeHtml(mom.currentMonth || 'เดือนนี้')} เทียบ ${escapeHtml(mom.prevMonth || 'เดือนก่อน')}${mom.mtdCutoffDay ? ` (วันที่ 1–${Number(mom.mtdCutoffDay)})` : ''}</span>`
+                  : ''}
+              </div>
+              ${mom ? `<div class="mh-mom-grid">
+                <div class="mh-mom-card">
+                  <span class="mh-mom-card-label">เดือนนี้เทียบช่วงเดียวกันเดือนก่อน</span>
+                  <div class="mh-mom-card-val">${mhRenderMomBadge(mom.momMtdDeltaPct)}</div>
+                  <span class="mh-mom-card-sub">เดือนนี้ ${escapeHtml(mhFormatBahtFromSatang(mom.currentMonthNetSatang))} · ช่วงเดียวกันเดือนก่อน ${escapeHtml(mhFormatBahtFromSatang(mom.prevMonthMtdNetSatang))}</span>
+                </div>
+                <div class="mh-mom-card">
+                  <span class="mh-mom-card-label">เดือนนี้เทียบทั้งเดือนก่อน</span>
+                  <div class="mh-mom-card-val">${mhRenderMomBadge(mom.momFullDeltaPct)}</div>
+                  <span class="mh-mom-card-sub">ทั้งเดือนก่อน ${escapeHtml(mhFormatBahtFromSatang(mom.prevMonthNetSatang))}</span>
+                </div>
+                <div class="mh-mom-card">
+                  <span class="mh-mom-card-label">เฉลี่ย 3 เดือน (90 วัน)</span>
+                  <div class="mh-mom-card-val">${escapeHtml(mhFormatBahtFromSatang(mom.avgMonthlyNetSatang90d))}</div>
+                  <span class="mh-mom-card-sub">ยอดเฉลี่ยต่อเดือนย้อนหลัง 90 วัน</span>
+                </div>
+              </div>` : '<div style="font-size:12.5px;color:#92400e">ยังไม่มีข้อมูลเปรียบเทียบเดือนต่อเดือน (MoM)</div>'}
+            </div>
+          ` : '';
+
           body.innerHTML = `
             <div class="detail-box">
               <div class="detail-box-head">
@@ -8203,6 +8530,7 @@
                   <strong class="tabular">${escapeHtml(mhFormatBahtFromSatang(adminSpend.totalNetSatang))}</strong>
                 </div>` : ''}
               </div>
+              ${momPanelHtml}
               <p style="font-size:12.5px;color:var(--text-muted)">${escapeHtml(fetchedText)}${escapeHtml(covRangeText)}</p>
             </div>
 
@@ -9382,6 +9710,77 @@
             void loadMembersTab({ resetOffset: true });
           }
         });
+        const parsePositiveIntInput = (raw, maxVal) => {
+          const s = String(raw || '').trim();
+          if (!s) return null;
+          const n = Number(s);
+          if (!Number.isFinite(n) || n < 1) return null;
+          return Math.min(maxVal, Math.round(n));
+        };
+        const syncAdminChurnInputsToState = () => {
+          const bar = $('#mh-admin-churn-bar');
+          if (!bar || !isExactAdminUser(state.user)) return;
+          const bahtInp = bar.querySelector('#mh-min-baht-input');
+          const daysInp = bar.querySelector('#mh-min-days-input');
+          if (bahtInp) state.members.minMonthlyBaht = parsePositiveIntInput(bahtInp.value, 100000000);
+          if (daysInp) state.members.minDaysAbsent = parsePositiveIntInput(daysInp.value, 3650);
+        };
+        $('#mh-admin-churn-bar').addEventListener('click', e => {
+          if (!isExactAdminUser(state.user)) return;
+          const bahtBtn = e.target.closest('[data-mh-min-baht]');
+          if (bahtBtn) {
+            window.clearTimeout(memberChurnTimer);
+            const raw = bahtBtn.dataset.mhMinBaht;
+            state.members.minMonthlyBaht = raw ? Number(raw) : null;
+            const bahtInp = $('#mh-min-baht-input');
+            if (bahtInp) bahtInp.value = state.members.minMonthlyBaht != null ? String(state.members.minMonthlyBaht) : '';
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          const daysBtn = e.target.closest('[data-mh-min-days]');
+          if (daysBtn) {
+            window.clearTimeout(memberChurnTimer);
+            const target = Number(daysBtn.dataset.mhMinDays);
+            state.members.minDaysAbsent = state.members.minDaysAbsent === target ? null : target;
+            const daysInp = $('#mh-min-days-input');
+            if (daysInp) daysInp.value = state.members.minDaysAbsent != null ? String(state.members.minDaysAbsent) : '';
+            void loadMembersTab({ resetOffset: true });
+            return;
+          }
+          if (e.target.closest('[data-mh-churn-reset]')) {
+            window.clearTimeout(memberChurnTimer);
+            state.members.minMonthlyBaht = null;
+            state.members.minDaysAbsent = null;
+            const bahtInp = $('#mh-min-baht-input');
+            const daysInp = $('#mh-min-days-input');
+            if (bahtInp) bahtInp.value = '';
+            if (daysInp) daysInp.value = '';
+            void loadMembersTab({ resetOffset: true });
+          }
+        });
+        $('#mh-admin-churn-bar').addEventListener('input', e => {
+          if (!isExactAdminUser(state.user)) return;
+          if (!e.target.closest('#mh-min-baht-input, #mh-min-days-input')) return;
+          syncAdminChurnInputsToState();
+          renderMembersToolbar();
+          window.clearTimeout(memberChurnTimer);
+          memberChurnTimer = window.setTimeout(() => void loadMembersTab({ resetOffset: true }), 260);
+        });
+        $('#mh-admin-churn-bar').addEventListener('change', e => {
+          if (!isExactAdminUser(state.user)) return;
+          if (!e.target.closest('#mh-min-baht-input, #mh-min-days-input')) return;
+          window.clearTimeout(memberChurnTimer);
+          syncAdminChurnInputsToState();
+          void loadMembersTab({ resetOffset: true });
+        });
+        $('#mh-admin-churn-bar').addEventListener('keydown', e => {
+          if (e.key !== 'Enter' || !isExactAdminUser(state.user)) return;
+          if (!e.target.closest('#mh-min-baht-input, #mh-min-days-input')) return;
+          e.preventDefault();
+          window.clearTimeout(memberChurnTimer);
+          syncAdminChurnInputsToState();
+          void loadMembersTab({ resetOffset: true });
+        });
         $('#member-search').addEventListener('input', e => {
           state.members.query = e.target.value;
           $('#member-search-clear').hidden = !state.members.query;
@@ -9465,13 +9864,20 @@
             return;
           }
           if (e.target.closest('[data-mh-pop-reset]') || e.target.closest('[data-action="reset-members-filters"]')) {
+            window.clearTimeout(memberChurnTimer);
             state.members.statusTag = 'all';
             state.members.customerTag = 'all';
             state.members.sortBy = 'default';
             state.members.sortDir = 'asc';
+            state.members.minMonthlyBaht = null;
+            state.members.minDaysAbsent = null;
             state.members.query = '';
             const inp = $('#member-search');
             if (inp) inp.value = '';
+            const bahtInp = $('#mh-min-baht-input');
+            if (bahtInp) bahtInp.value = '';
+            const daysInp = $('#mh-min-days-input');
+            if (daysInp) daysInp.value = '';
             state.members.openHeaderFilter = null;
             void loadMembersTab({ resetOffset: true });
             return;
