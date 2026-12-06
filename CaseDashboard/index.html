@@ -1423,6 +1423,109 @@
       .mh-admin-num-field { flex: 1 1 130px; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; }
       .mh-admin-num-input, .mh-admin-num-input.days { width: 100%; min-width: 0; font-size: 16px; min-height: 44px; }
     }
+    /* ===== Low-Stock Read-Only View (Phase 4) ===== */
+    .ls-shell { display: grid; gap: 14px; min-width: 0; max-width: 100%; }
+    .ls-readonly-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      background: var(--indigo-soft); color: var(--indigo-text); border: 1px solid var(--indigo-border);
+      white-space: nowrap; max-width: 100%;
+    }
+    .ls-cutoff-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap;
+      padding: 9px 22px; background: #f8fafc; border-bottom: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+    .ls-cutoff-pill {
+      display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      font-weight: 600; color: var(--text-secondary);
+    }
+    .ls-cutoff-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: #64748b;
+    }
+    .ls-cutoff-pill.fresh .ls-cutoff-dot { background: var(--emerald); }
+    .ls-cutoff-pill.fresh { color: var(--emerald-text); }
+    .ls-cutoff-pill.stale .ls-cutoff-dot { background: var(--amber); }
+    .ls-cutoff-pill.stale { color: var(--amber-text); }
+    .ls-cutoff-pill.unknown .ls-cutoff-dot { background: #64748b; }
+    .ls-pill-count {
+      padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      background: rgba(15, 23, 42, .08); color: inherit;
+    }
+    .ls-pill[aria-pressed="true"] .ls-pill-count {
+      background: rgba(255, 255, 255, .22); color: #fff;
+    }
+    .ls-pill.ls-pill-out[aria-pressed="true"] { background: #be123c; border-color: #be123c; color: #fff; }
+    .ls-pill.ls-pill-low[aria-pressed="true"] { background: #b45309; border-color: #b45309; color: #fff; }
+    .ls-pill.ls-pill-clear[aria-pressed="true"] { background: #047857; border-color: #047857; color: #fff; }
+    .ls-pill.ls-pill-unresolved[aria-pressed="true"] { background: #4338ca; border-color: #4338ca; color: #fff; }
+    .ls-desktop-table-wrap { width: 100%; overflow-x: auto; }
+    .ls-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .ls-table th {
+      padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--text-muted);
+      background: #f8fafc; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .ls-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle;
+    }
+    .ls-table th.num, .ls-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ls-table tbody tr:hover { background: #f8fafc; }
+    .ls-table tbody tr.is-out:hover { background: #fff8f9; }
+    .ls-status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 2px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid transparent; white-space: nowrap; line-height: 1.45;
+    }
+    .ls-status-badge::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: currentColor;
+    }
+    .ls-status-badge.out { background: var(--rose-soft); color: var(--rose-text); border-color: var(--rose-border); }
+    .ls-status-badge.low { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+    .ls-status-badge.clear { background: var(--emerald-soft); color: var(--emerald-text); border-color: var(--emerald-border); }
+    .ls-status-badge.unresolved { background: var(--indigo-soft); color: var(--indigo-text); border-color: var(--indigo-border); }
+    .ls-reason-note {
+      margin-top: 4px; font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+    }
+    .ls-oversold-tag {
+      display: inline-flex; align-items: center; gap: 4px; margin-top: 3px;
+      padding: 1px 6px; border-radius: 5px; font-size: 11px; font-weight: 700;
+      background: var(--rose-soft); color: var(--rose-text); border: 1px solid var(--rose-border);
+      white-space: nowrap;
+    }
+    .ls-mobile-cards { display: grid; padding: 14px; gap: 10px; min-width: 0; }
+    .ls-card {
+      padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow-sm); display: grid; gap: 10px; min-width: 0; max-width: 100%;
+    }
+    .ls-card.is-out { border-left: 3px solid var(--rose); }
+    .ls-card.is-low { border-left: 3px solid var(--amber); }
+    .ls-card.is-clear { border-left: 3px solid var(--emerald); }
+    .ls-card.is-unresolved { border-left: 3px solid var(--indigo-text); }
+    .ls-card-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0;
+    }
+    .ls-card-name {
+      font-size: 14px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; min-width: 0;
+    }
+    .ls-card-meta {
+      display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+      font-size: 12.5px; color: var(--text-muted); min-width: 0;
+    }
+    .ls-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap;
+      font-size: 12px; color: var(--text-muted); padding-top: 2px; border-top: 1px dashed var(--border);
+    }
+    .ls-banner-wrap { padding: 18px 22px; }
+    #low-stock-list-container { transition: opacity .12s ease; min-width: 0; max-width: 100%; }
+    #low-stock-list-container.is-refreshing { opacity: .55; pointer-events: none; }
+    @media (max-width: 767px) {
+      .ls-cutoff-bar, .ls-banner-wrap { padding-inline: 14px; }
+      .ls-readonly-badge { white-space: normal; font-size: 11.5px; }
+      .ls-desktop-table-wrap { display: none; }
+      .ls-mobile-cards { display: grid; }
+      .ls-pill { min-height: 40px; }
+      #low-stock-search { font-size: 16px; min-height: 44px; }
+    }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
     }
@@ -1520,6 +1623,14 @@
             <span>สมาชิก</span>
           </span>
           <span id="nav-badge-members" class="cb-nav-badge">—</span>
+        </button>
+
+        <button id="nav-tab-low-stock" class="cb-nav-item" type="button" data-tab="low-stock" aria-controls="tab-low-stock" hidden>
+          <span class="cb-nav-left">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>สต็อกต่ำ</span>
+          </span>
+          <span id="nav-badge-low-stock" class="cb-nav-badge">—</span>
         </button>
 
         <button class="cb-nav-item" type="button" data-tab="sops">
@@ -2056,6 +2167,77 @@
               <div style="display:flex;gap:8px">
                 <button id="members-prev-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าก่อน</button>
                 <button id="members-next-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าถัดไป</button>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ===== LOW-STOCK READ-ONLY VIEW (PHASE 4, ALL ACTIVE STAFF) ===== -->
+        <section id="tab-low-stock" class="ls-shell" aria-label="รายการสต็อกต่ำ" hidden>
+          <section class="panel mh-panel">
+            <div class="mh-panel-head">
+              <div class="mh-panel-title-group">
+                <h2 class="panel-title">รายการสต็อกต่ำ</h2>
+                <span id="low-stock-count-badge" class="mh-count-text tabular">—</span>
+                <span id="low-stock-readonly-badge" class="ls-readonly-badge">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>อ่านอย่างเดียว · ไม่ส่งข้อความ LINE</span>
+                </span>
+              </div>
+              <div class="mh-head-actions">
+                <button id="btn-low-stock-refresh" class="btn btn-secondary mh-btn-touch" type="button" title="รีเฟรชรายการสต็อกต่ำ" aria-label="รีเฟรชรายการสต็อกต่ำ">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
+                  <span>รีเฟรช</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="low-stock-cutoff-bar" class="ls-cutoff-bar" hidden>
+              <span id="low-stock-cutoff" class="ls-cutoff-pill"></span>
+            </div>
+
+            <div class="mh-toolbar" id="ls-toolbar">
+              <div class="mh-search-row">
+                <div class="mh-search-wrap">
+                  <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="low-stock-search" class="mh-search-input" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="ค้นหา SKU หรือชื่อสินค้า..." aria-label="ค้นหา SKU หรือชื่อสินค้า">
+                  <button id="low-stock-search-clear" class="mh-search-clear" type="button" aria-label="ล้างคำค้น" hidden>
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="ls-filter-pills" class="mh-chips-row ls-filter-pills" role="group" aria-label="กรองตามสถานะสต็อก">
+                <button class="mh-chip ls-pill ls-pill-all" type="button" data-ls-status="all" aria-pressed="true">
+                  <span>ทั้งหมด</span>
+                  <span class="ls-pill-count tabular" data-ls-count="all">—</span>
+                </button>
+                <button class="mh-chip ls-pill ls-pill-out" type="button" data-ls-status="out" aria-pressed="false">
+                  <span>หมดสต็อก</span>
+                  <span class="ls-pill-count tabular" data-ls-count="out">—</span>
+                </button>
+                <button class="mh-chip ls-pill ls-pill-low" type="button" data-ls-status="low" aria-pressed="false">
+                  <span>ใกล้หมด</span>
+                  <span class="ls-pill-count tabular" data-ls-count="low">—</span>
+                </button>
+                <button class="mh-chip ls-pill ls-pill-clear" type="button" data-ls-status="clear" aria-pressed="false">
+                  <span>ปกติ</span>
+                  <span class="ls-pill-count tabular" data-ls-count="clear">—</span>
+                </button>
+                <button class="mh-chip ls-pill ls-pill-unresolved" type="button" data-ls-status="unresolved" aria-pressed="false">
+                  <span>รอตรวจสอบ</span>
+                  <span class="ls-pill-count tabular" data-ls-count="unresolved">—</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="low-stock-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+            <div id="low-stock-list-container"></div>
+
+            <div id="low-stock-pagination" class="mh-pagination" hidden>
+              <span id="low-stock-page-info" class="tabular" style="font-size:13px;color:var(--text-muted)"></span>
+              <div style="display:flex;gap:8px">
+                <button id="low-stock-prev-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าก่อน</button>
+                <button id="low-stock-next-btn" class="btn btn-secondary mh-btn-touch" type="button">หน้าถัดไป</button>
               </div>
             </div>
           </section>
@@ -2824,7 +3006,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261204.06';
+      const CURRENT_VERSION = '20261206.01';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -2987,6 +3169,7 @@
       const CASEBOT_MEMBER_DETAIL_URL = new URL('./staff/member-detail', CASEBOT_ADMIN_URL).href;
       const CASEBOT_MEMBER_PRODUCT_BILLS_URL = new URL('./staff/member-product-bills', CASEBOT_ADMIN_URL).href;
       const CASEBOT_MEMBER_INQUIRIES_URL = new URL('./staff/member-inquiries', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_LOW_STOCK_URL = new URL('./staff/low-stock', CASEBOT_ADMIN_URL).href;
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -3339,6 +3522,25 @@
           pbListSeq: 0,
           pbDetailSeq: 0
         },
+        lowStock: {
+          status: 'all',
+          query: '',
+          page: 1,
+          pageSize: 20,
+          total: 0,
+          readOnly: true,
+          sourceSyncedAt: null,
+          sourceFresh: null,
+          maxAgeMinutes: null,
+          counts: { all: 0, out: 0, low: 0, clear: 0, unresolved: 0 },
+          items: [],
+          loading: false,
+          loaded: false,
+          error: null,
+          errorKind: null,
+          controller: null,
+          requestSeq: 0
+        },
         accessGeneration: 0,
         dashboardRequest: 0,
         dashboardController: null,
@@ -3377,6 +3579,7 @@
       let mdProductSearchTimer = null;
       let memberSearchTimer = null;
       let memberChurnTimer = null;
+      let lowStockSearchTimer = null;
 
       // ===== Toast & Clipboard =====
       function toast(message, kind = 'ok') {
@@ -3795,6 +3998,156 @@
         }
       }
 
+      const LOW_STOCK_PAGE_SIZE = 20;
+      const LOW_STOCK_STATUS_KEYS = ['all', 'out', 'low', 'clear', 'unresolved'];
+      const LOW_STOCK_STATUS_META = {
+        out: { label: 'หมดสต็อก', tone: 'out' },
+        low: { label: 'ใกล้หมด', tone: 'low' },
+        clear: { label: 'ปกติ', tone: 'clear' },
+        unresolved: { label: 'รอตรวจสอบ', tone: 'unresolved' }
+      };
+      const LOW_STOCK_REASON_LABELS = {
+        stale_stock: 'ข้อมูลสต็อกเก่ากว่ากำหนด',
+        missing_stock: 'ไม่พบข้อมูลสต็อก',
+        unit_mismatch: 'หน่วยนับไม่ตรงกัน',
+        missing_unit: 'ไม่ระบุหน่วยนับ'
+      };
+
+      function createEmptyLowStockCounts() {
+        return { all: 0, out: 0, low: 0, clear: 0, unresolved: 0 };
+      }
+
+      function resetLowStockResultsOnly() {
+        state.lowStock.total = 0;
+        state.lowStock.sourceSyncedAt = null;
+        state.lowStock.sourceFresh = null;
+        state.lowStock.maxAgeMinutes = null;
+        state.lowStock.counts = createEmptyLowStockCounts();
+        state.lowStock.items = [];
+        state.lowStock.loaded = false;
+      }
+
+      function clearLowStock({ clearQuery = true, keepError = false } = {}) {
+        window.clearTimeout(lowStockSearchTimer);
+        state.lowStock.controller?.abort();
+        state.lowStock.controller = null;
+        state.lowStock.requestSeq++;
+        resetLowStockResultsOnly();
+        state.lowStock.page = 1;
+        state.lowStock.loading = false;
+        if (clearQuery) {
+          state.lowStock.status = 'all';
+          state.lowStock.query = '';
+          const inp = $('#low-stock-search');
+          if (inp) inp.value = '';
+          const clearBtn = $('#low-stock-search-clear');
+          if (clearBtn) clearBtn.hidden = true;
+        }
+        if (!keepError) {
+          state.lowStock.error = null;
+          state.lowStock.errorKind = null;
+        }
+        const container = $('#low-stock-list-container');
+        if (container) {
+          container.classList.remove('is-refreshing');
+          container.removeAttribute('aria-busy');
+          container.replaceChildren();
+        }
+        const liveStatus = $('#low-stock-live-status');
+        if (liveStatus) liveStatus.textContent = '';
+        const pag = $('#low-stock-pagination');
+        if (pag) pag.hidden = true;
+        const pageInfo = $('#low-stock-page-info');
+        if (pageInfo) pageInfo.textContent = '';
+        const cutoffBar = $('#low-stock-cutoff-bar');
+        if (cutoffBar) cutoffBar.hidden = true;
+        const cutoffEl = $('#low-stock-cutoff');
+        if (cutoffEl) {
+          cutoffEl.className = 'ls-cutoff-pill';
+          cutoffEl.replaceChildren();
+        }
+        const countBadge = $('#low-stock-count-badge');
+        if (countBadge) countBadge.textContent = '—';
+        const navBadge = $('#nav-badge-low-stock');
+        if (navBadge) navBadge.textContent = '—';
+        $$('[data-ls-count]').forEach(el => { el.textContent = '—'; });
+        $$('[data-ls-status]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.lsStatus === state.lowStock.status));
+        });
+      }
+
+      async function lowStockPost(payload = {}, { controller = null } = {}) {
+        const generation = state.accessGeneration;
+        if (state.demo) {
+          await new Promise(r => window.setTimeout(r, 80));
+          if (generation !== state.accessGeneration || controller?.signal?.aborted) {
+            throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+          }
+          return {
+            ok: true,
+            readOnly: true,
+            sourceSyncedAt: new Date().toISOString(),
+            sourceFresh: true,
+            maxAgeMinutes: 60,
+            counts: { all: 0, out: 0, low: 0, clear: 0, unresolved: 0 },
+            page: payload.page || 1,
+            pageSize: payload.pageSize || LOW_STOCK_PAGE_SIZE,
+            total: 0,
+            items: []
+          };
+        }
+        let token = '';
+        try { token = dashboardToken(); } catch (_) { token = ''; }
+        if (!state.user?.id || !token) {
+          clearLowStock({ clearQuery: true });
+          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+          throw Object.assign(new Error('unauthorized'), { status: 401 });
+        }
+        const activeController = controller || new AbortController();
+        const timeout = window.setTimeout(() => activeController.abort(), 20000);
+        const hasSameSession = () => {
+          try {
+            return generation === state.accessGeneration && dashboardToken() === token && Boolean(state.user?.id);
+          } catch (_) {
+            return false;
+          }
+        };
+        try {
+          const response = await fetch(CASEBOT_LOW_STOCK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify(payload),
+            cache: 'no-store',
+            signal: activeController.signal
+          });
+          const data = await response.json().catch(() => null);
+          if (!hasSameSession()) {
+            throw Object.assign(new Error('session_changed'), { name: 'AbortError', aborted: true });
+          }
+          if (response.status === 401) {
+            clearLowStock({ clearQuery: true });
+            handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
+            throw Object.assign(new Error('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่'), { status: 401 });
+          }
+          if (response.status === 403) {
+            const msg = data?.message || 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงรายการสต็อกต่ำ';
+            throw Object.assign(new Error(msg), { status: 403, code: data?.error || 'forbidden', kind: 'forbidden' });
+          }
+          if (!response.ok) {
+            const msg = data?.message || 'ขณะนี้ไม่สามารถตรวจสอบรายการสต็อกต่ำได้ กรุณาลองใหม่อีกครั้ง';
+            throw Object.assign(new Error(msg), { status: response.status, code: data?.error || 'unavailable', kind: 'unavailable' });
+          }
+          return data || {};
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError' || err?.status === 401 || err?.status === 403 || err?.kind) {
+            throw err;
+          }
+          throw Object.assign(new Error('เชื่อมต่อระบบสต็อกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'), { status: 0, kind: 'unavailable' });
+        } finally {
+          window.clearTimeout(timeout);
+        }
+      }
+
       // ===== Auth & Session Management =====
       function readStoredToken() {
         const sso = new URLSearchParams(window.location.search).get('sso');
@@ -3944,6 +4297,7 @@
         state.casesFilterKey = '';
         state.casesViewDirty = false;
         clearMembersHub({ clearQuery: true });
+        clearLowStock({ clearQuery: true });
         $('#drawer-body').replaceChildren();
         state.members = {
           view: 'all',
@@ -4017,14 +4371,15 @@
           refreshed: (newToken, newUser) => {
             if (!isDashboardStaff(newUser)) { denyDashboardAccess(); return; }
             if (dashboardAccessKey(newUser) !== dashboardAccessKey(state.user)) clearDashboardAccess();
-            else if (newToken !== state.token && (state.members.hubController || state.members.detailController)) {
+            else if (newToken !== state.token && (state.members.hubController || state.members.detailController || state.lowStock.controller)) {
               clearMembersHub({ clearQuery: false });
+              clearLowStock({ clearQuery: false });
             }
             state.token = newToken;
             state.user = newUser;
             renderUserChip();
             syncTabVisibility();
-            if (hasAdminRole(newUser) && state.activeTab !== 'members') void loadDashboard();
+            if (hasAdminRole(newUser) && state.activeTab !== 'members' && state.activeTab !== 'low-stock') void loadDashboard();
           }
         });
       }
@@ -4069,6 +4424,7 @@
           ? window.AkraModule.sessionStamp()
           : null;
         const urlTab = new URLSearchParams(window.location.search).get('tab');
+        if (urlTab === 'low-stock') return null;
         const wantsMembersTab = urlTab === 'members' || urlTab === 'directory';
         const cachedHint = readCachedUserHint();
         const hintIsStaffOnly = Boolean(cachedHint && isDashboardStaff(cachedHint) && !hasAdminRole(cachedHint));
@@ -4128,6 +4484,7 @@
         renderUserChip();
         const urlTab = new URLSearchParams(window.location.search).get('tab');
         if (urlTab === 'members' || urlTab === 'directory') state.activeTab = 'members';
+        else if (urlTab === 'low-stock') state.activeTab = 'low-stock';
         syncTabVisibility();
         if (hydratedDashboard && state.dashboard && hasAdminRole(state.user)) {
           renderDashboard();
@@ -4135,7 +4492,10 @@
         if (state.activeTab === 'members' && !hydratedMembers && !state.members.loaded && !state.members.loading) {
           void loadMembersTab();
         }
-        if (hasAdminRole(state.user) && state.activeTab !== 'members' && !hydratedDashboard) {
+        if (state.activeTab === 'low-stock' && !state.lowStock.loaded && !state.lowStock.loading) {
+          void loadLowStockTab();
+        }
+        if (hasAdminRole(state.user) && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && !hydratedDashboard) {
           await loadDashboard();
         }
       }
@@ -4374,14 +4734,17 @@
         const isStaff = isDashboardStaff(state.user);
         const isAdmin = hasAdminRole(state.user);
         $('#nav-tab-members').hidden = !isStaff;
+        $('#nav-tab-low-stock').hidden = !isStaff;
         $$('.cb-nav-item').forEach(btn => {
-          if (btn.dataset.tab !== 'members') btn.hidden = !isAdmin;
+          if (btn.dataset.tab !== 'members' && btn.dataset.tab !== 'low-stock') btn.hidden = !isAdmin;
         });
         $('.cb-sidebar-tip').hidden = !isAdmin;
-        if (!isAdmin && isStaff && state.activeTab !== 'members') {
+        if (!isAdmin && isStaff && state.activeTab !== 'members' && state.activeTab !== 'low-stock') {
           switchTab('members', $('#app-shell').contains(document.activeElement));
         } else if (state.activeTab === 'members') {
           switchTab('members', false);
+        } else if (state.activeTab === 'low-stock') {
+          switchTab('low-stock', false);
         }
         syncDashboardHeader();
         const aiBtn = $('#btn-ai-verify');
@@ -4432,7 +4795,7 @@
       }
 
       function syncDashboardHeader() {
-        const showLegacy = state.activeTab !== 'members' && hasAdminRole(state.user);
+        const showLegacy = state.activeTab !== 'members' && state.activeTab !== 'low-stock' && hasAdminRole(state.user);
         $('#dashboard-case-actions').hidden = !showLegacy;
         $('#sync-status-pill').hidden = !showLegacy;
         if (!showLegacy) $('#global-error').hidden = true;
@@ -4441,7 +4804,7 @@
       function switchTab(tab, moveFocus = false) {
         if (!state.user?.id) return;
         if (tab === 'directory') tab = 'members';
-        if (!hasAdminRole(state.user)) tab = 'members';
+        if (!hasAdminRole(state.user) && tab !== 'low-stock') tab = 'members';
         state.activeTab = tab;
         const titles = {
           cases: 'ภาพรวมและเคสทั้งหมด',
@@ -4449,6 +4812,7 @@
           line: 'คำสั่ง LINE & การเชื่อมต่อ',
           aliases: 'คำย่อสินค้าสำหรับค้นหาใน DATA',
           members: 'สมาชิกและศูนย์ลูกค้า',
+          'low-stock': 'รายการสต็อกต่ำ',
           review: 'คำถามที่บอตยังตอบไม่ได้ & บันทึกคำถาม'
         };
         $('#topbar-title').textContent = titles[tab] || titles.cases;
@@ -4465,6 +4829,7 @@
         const sidebarWasOpen = $('#cb-sidebar').classList.contains('is-open');
         closeMobileSidebar();
         if (moveFocus && tab === 'members') $('#member-search')?.focus();
+        else if (moveFocus && tab === 'low-stock') $('#low-stock-search')?.focus();
         else if (moveFocus && sidebarWasOpen) $('#main-workspace').focus();
         if (tab === 'cases' && hasAdminRole(state.user)) {
           if (!state.dashboard && !state.loading) void loadDashboard();
@@ -4485,6 +4850,9 @@
             if (state.members.loaded && !state.members.loading) renderMembersList();
           }
           if (!state.members.loaded && !state.members.loading) void loadMembersTab();
+        }
+        if (tab === 'low-stock' && isDashboardStaff(state.user)) {
+          if (!state.lowStock.loaded && !state.lowStock.loading) void loadLowStockTab();
         }
         if (tab === 'review' && hasAdminRole(state.user)) {
           if (!state.review.loaded && !state.review.loading) void refreshReviewTab();
@@ -8935,6 +9303,342 @@
         }
       }
 
+      // ===== Low-Stock Read-Only Tab (Phase 4) =====
+      function formatLowStockTime(iso) {
+        if (!iso) return 'ไม่ทราบเวลาอัปเดต';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return 'ไม่ทราบเวลาอัปเดต';
+        const formatted = thLongDateTimeFormat.format(d);
+        return formatted.endsWith('น.') ? formatted : `${formatted} น.`;
+      }
+
+      function formatExactDecimal(val) {
+        if (val === null || val === undefined || val === '') return '—';
+        let raw = typeof val === 'number'
+          ? (Number.isFinite(val) ? String(val) : '')
+          : String(val).trim();
+        if (!raw) return '—';
+        const match = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(raw);
+        if (!match) return raw;
+        const sign = match[1] === '-' ? '-' : '';
+        const intPart = match[2].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        const fracPart = match[3] !== undefined ? `.${match[3]}` : '';
+        return `${sign}${intPart}${fracPart}`;
+      }
+
+      function formatQtyWithUnit(val, unit) {
+        const num = formatExactDecimal(val);
+        if (num === '—') return '—';
+        const cleanUnit = unit ? String(unit).trim() : '';
+        return cleanUnit ? `${num} ${cleanUnit}` : num;
+      }
+
+      function lowStockStatusMeta(status) {
+        return LOW_STOCK_STATUS_META[status] || { label: status || 'รอตรวจสอบ', tone: 'unresolved' };
+      }
+
+      function lowStockReasonLabel(reason) {
+        if (!reason) return '';
+        return LOW_STOCK_REASON_LABELS[reason] || String(reason);
+      }
+
+      function renderLowStockStatusBadge(status, reason) {
+        const meta = lowStockStatusMeta(status);
+        const reasonText = lowStockReasonLabel(reason);
+        return `
+          <div>
+            <span class="ls-status-badge ${escapeHtml(meta.tone)}">${escapeHtml(meta.label)}</span>
+            ${reasonText ? `<div class="ls-reason-note">${escapeHtml(reasonText)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      function renderLowStockHeaderAndFilters() {
+        const ls = state.lowStock;
+        const counts = ls.counts || createEmptyLowStockCounts();
+        const showCounts = ls.loaded && !ls.error;
+        const countBadge = $('#low-stock-count-badge');
+        if (countBadge) {
+          countBadge.textContent = showCounts ? `${Number(ls.total || 0).toLocaleString('th-TH')} รายการ` : '—';
+        }
+        const navBadge = $('#nav-badge-low-stock');
+        if (navBadge) {
+          if (showCounts) {
+            const urgent = Number(counts.out || 0) + Number(counts.low || 0);
+            navBadge.textContent = String(urgent > 0 ? urgent : Number(counts.all || 0));
+          } else {
+            navBadge.textContent = '—';
+          }
+        }
+        LOW_STOCK_STATUS_KEYS.forEach(key => {
+          const pill = $(`[data-ls-status="${key}"]`);
+          if (pill) pill.setAttribute('aria-pressed', String(ls.status === key));
+          const countEl = $(`[data-ls-count="${key}"]`);
+          if (countEl) {
+            countEl.textContent = showCounts ? Number(counts[key] ?? 0).toLocaleString('th-TH') : '—';
+          }
+        });
+
+        const cutoffBar = $('#low-stock-cutoff-bar');
+        const cutoffEl = $('#low-stock-cutoff');
+        if (cutoffBar && cutoffEl) {
+          if (!showCounts) {
+            cutoffBar.hidden = true;
+            cutoffEl.className = 'ls-cutoff-pill';
+            cutoffEl.replaceChildren();
+          } else {
+            cutoffBar.hidden = false;
+            const hasTimestamp = Boolean(ls.sourceSyncedAt && !Number.isNaN(new Date(ls.sourceSyncedAt).getTime()));
+            const formatted = hasTimestamp ? formatLowStockTime(ls.sourceSyncedAt) : '';
+            let cls = 'unknown';
+            let text = 'ไม่ทราบเวลาอัปเดต';
+            if (ls.sourceFresh === false) {
+              cls = 'stale';
+              text = hasTimestamp
+                ? `ข้อมูลเก่ากว่ากำหนด · อัปเดตล่าสุด ${formatted}`
+                : 'ข้อมูลเก่ากว่ากำหนด · ไม่ทราบเวลาอัปเดต';
+            } else if (hasTimestamp) {
+              cls = 'fresh';
+              text = `อัปเดตล่าสุด ${formatted}`;
+            }
+            cutoffEl.className = `ls-cutoff-pill ${cls}`;
+            cutoffEl.innerHTML = `<span class="ls-cutoff-dot" aria-hidden="true"></span><span>${escapeHtml(text)}</span>`;
+          }
+        }
+
+        const clearBtn = $('#low-stock-search-clear');
+        if (clearBtn) clearBtn.hidden = !ls.query;
+      }
+
+      function renderLowStockList() {
+        const container = $('#low-stock-list-container');
+        if (!container) return;
+        const ls = state.lowStock;
+        const pag = $('#low-stock-pagination');
+        const liveStatus = $('#low-stock-live-status');
+        renderLowStockHeaderAndFilters();
+
+        if (pag) pag.hidden = true;
+
+        if (ls.loading && !ls.loaded) {
+          container.classList.remove('is-refreshing');
+          container.setAttribute('aria-busy', 'true');
+          container.innerHTML = `<div class="mh-skeleton-wrap" aria-label="กำลังโหลดรายการสต็อกต่ำ"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>`;
+          return;
+        }
+
+        if (ls.error) {
+          container.classList.remove('is-refreshing');
+          container.removeAttribute('aria-busy');
+          const isForbidden = ls.errorKind === 'forbidden';
+          const title = isForbidden ? 'ไม่มีสิทธิ์เข้าถึงข้อมูลสต็อกต่ำ' : 'ไม่สามารถโหลดรายการสต็อกต่ำได้';
+          const bannerClass = isForbidden ? 'alert-banner' : 'alert-banner warn';
+          const retryHtml = isForbidden
+            ? ''
+            : `<button class="btn btn-secondary btn-sm" type="button" data-action="retry-low-stock">ลองอีกครั้ง</button>`;
+          container.innerHTML = `
+            <div class="ls-banner-wrap">
+              <div class="${bannerClass}" role="alert" data-ls-error-kind="${escapeHtml(ls.errorKind || 'unavailable')}">
+                <div>
+                  <strong>${escapeHtml(title)}</strong>
+                  <p>${escapeHtml(ls.error)}</p>
+                </div>
+                ${retryHtml}
+              </div>
+            </div>
+          `;
+          if (liveStatus) liveStatus.textContent = `${title}: ${ls.error}`;
+          return;
+        }
+
+        const items = Array.isArray(ls.items) ? ls.items : [];
+        const total = Number(ls.total || 0);
+        const page = Math.max(1, Number(ls.page || 1));
+        const pageSize = Math.max(1, Number(ls.pageSize || LOW_STOCK_PAGE_SIZE));
+        const hasFilter = Boolean(ls.query || ls.status !== 'all');
+
+        if (!items.length) {
+          const emptyMsg = hasFilter
+            ? 'ลองเปลี่ยนสถานะที่เลือกหรือล้างคำค้นหาเพื่อดูรายการทั้งหมด'
+            : 'ยังไม่มีรายการสต็อกต่ำที่ต้องติดตามในขณะนี้';
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>ไม่พบรายการสต็อกตรงเงื่อนไข</h3>
+              <p>${escapeHtml(emptyMsg)}</p>
+              ${hasFilter ? '<button class="btn btn-secondary mh-btn-touch" type="button" data-action="reset-low-stock-filters">ล้างตัวกรองทั้งหมด</button>' : ''}
+            </div>
+          `;
+          if (liveStatus) liveStatus.textContent = 'ไม่พบรายการสต็อกตรงเงื่อนไข';
+          return;
+        }
+
+        if (mobileMq.matches) {
+          const cardsHtml = items.map(item => {
+            const meta = lowStockStatusMeta(item.status);
+            const qtyLabel = formatQtyWithUnit(item.qty, item.stockUnit);
+            const thresholdLabel = formatQtyWithUnit(item.threshold, item.ruleUnit);
+            const timeLabel = formatLowStockTime(item.sourceSyncedAt || ls.sourceSyncedAt);
+            const oversoldHtml = item.oversold === true
+              ? `<span class="ls-oversold-tag">ขายเกินสต็อก</span>`
+              : '';
+            return `
+              <article class="ls-card is-${escapeHtml(meta.tone)}" data-ls-rule-id="${escapeHtml(item.ruleId || '')}" data-ls-status-row="${escapeHtml(item.status || '')}">
+                <div class="ls-card-head">
+                  <div class="ls-card-name">${escapeHtml(item.name || '—')}</div>
+                  ${renderLowStockStatusBadge(item.status, item.reason)}
+                </div>
+                <div class="ls-card-meta">
+                  <span class="code-pill tabular">${escapeHtml(item.sku || '—')}</span>
+                  ${item.scopeLabel ? `<span>${escapeHtml(item.scopeLabel)}</span>` : ''}
+                </div>
+                <div class="mh-card-grid">
+                  <div class="mh-card-stat">
+                    <span>คงเหลือ</span>
+                    <strong>${escapeHtml(qtyLabel)}</strong>
+                    ${oversoldHtml}
+                  </div>
+                  <div class="mh-card-stat">
+                    <span>เกณฑ์เตือน</span>
+                    <strong>${escapeHtml(thresholdLabel)}</strong>
+                  </div>
+                </div>
+                <div class="ls-card-foot">
+                  <span>เวลาข้อมูล</span>
+                  <span class="tabular">${escapeHtml(timeLabel)}</span>
+                </div>
+              </article>
+            `;
+          }).join('');
+          container.innerHTML = `<div class="ls-mobile-cards">${cardsHtml}</div>`;
+        } else {
+          const rowsHtml = items.map(item => {
+            const meta = lowStockStatusMeta(item.status);
+            const qtyLabel = formatQtyWithUnit(item.qty, item.stockUnit);
+            const thresholdLabel = formatQtyWithUnit(item.threshold, item.ruleUnit);
+            const timeLabel = formatLowStockTime(item.sourceSyncedAt || ls.sourceSyncedAt);
+            const oversoldHtml = item.oversold === true
+              ? `<div><span class="ls-oversold-tag">ขายเกินสต็อก</span></div>`
+              : '';
+            return `
+              <tr class="is-${escapeHtml(meta.tone)}" data-ls-rule-id="${escapeHtml(item.ruleId || '')}" data-ls-status-row="${escapeHtml(item.status || '')}">
+                <td><span class="code-pill tabular">${escapeHtml(item.sku || '—')}</span></td>
+                <td style="font-weight:700;color:var(--text)">${escapeHtml(item.name || '—')}</td>
+                <td style="color:var(--text-secondary)">${escapeHtml(item.scopeLabel || '—')}</td>
+                <td class="num">
+                  <div style="font-weight:700;color:var(--text)">${escapeHtml(qtyLabel)}</div>
+                  ${oversoldHtml}
+                </td>
+                <td class="num" style="color:var(--text-secondary);font-weight:600">${escapeHtml(thresholdLabel)}</td>
+                <td>${renderLowStockStatusBadge(item.status, item.reason)}</td>
+                <td class="tabular" style="font-size:12.5px;color:var(--text-muted);white-space:nowrap">${escapeHtml(timeLabel)}</td>
+              </tr>
+            `;
+          }).join('');
+          container.innerHTML = `
+            <div class="ls-desktop-table-wrap">
+              <table class="ls-table" aria-label="ตารางรายการสต็อกต่ำ">
+                <thead>
+                  <tr>
+                    <th scope="col">SKU</th>
+                    <th scope="col">สินค้า</th>
+                    <th scope="col">กลุ่ม/ขอบเขต</th>
+                    <th scope="col" class="num">คงเหลือ</th>
+                    <th scope="col" class="num">เกณฑ์เตือน</th>
+                    <th scope="col">สถานะ</th>
+                    <th scope="col">เวลาข้อมูล</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (pag && (total > pageSize || page > 1)) {
+          pag.hidden = false;
+          const start = (page - 1) * pageSize + 1;
+          const end = Math.min(total, start + items.length - 1);
+          $('#low-stock-page-info').textContent = `แสดง ${start.toLocaleString('th-TH')}–${end.toLocaleString('th-TH')} จาก ${total.toLocaleString('th-TH')} รายการ (หน้า ${page.toLocaleString('th-TH')} / ${totalPages.toLocaleString('th-TH')})`;
+          $('#low-stock-prev-btn').disabled = page <= 1 || ls.loading;
+          $('#low-stock-next-btn').disabled = page >= totalPages || ls.loading;
+        }
+        if (liveStatus) {
+          liveStatus.textContent = `แสดง ${items.length.toLocaleString('th-TH')} จาก ${total.toLocaleString('th-TH')} รายการสต็อก`;
+        }
+      }
+
+      async function loadLowStockTab({ resetPage = false } = {}) {
+        if (!isDashboardStaff(state.user)) return;
+        if (resetPage) state.lowStock.page = 1;
+
+        const generation = state.accessGeneration;
+        const reqSeq = ++state.lowStock.requestSeq;
+        state.lowStock.controller?.abort();
+        const controller = new AbortController();
+        state.lowStock.controller = controller;
+
+        const container = $('#low-stock-list-container');
+        const canDim = state.lowStock.loaded && !state.lowStock.error && Boolean(container && container.children.length);
+        state.lowStock.loading = true;
+        state.lowStock.error = null;
+        state.lowStock.errorKind = null;
+        if (canDim) {
+          container.classList.add('is-refreshing');
+          container.setAttribute('aria-busy', 'true');
+          renderLowStockHeaderAndFilters();
+        } else {
+          renderLowStockList();
+        }
+
+        const payload = {
+          status: state.lowStock.status || 'all',
+          query: (state.lowStock.query || '').trim(),
+          page: Math.max(1, Number(state.lowStock.page || 1)),
+          pageSize: state.lowStock.pageSize || LOW_STOCK_PAGE_SIZE
+        };
+
+        try {
+          const res = await lowStockPost(payload, { controller });
+          if (generation !== state.accessGeneration || reqSeq !== state.lowStock.requestSeq) return;
+          const counts = res?.counts && typeof res.counts === 'object' ? res.counts : {};
+          state.lowStock.readOnly = res?.readOnly !== false;
+          state.lowStock.sourceSyncedAt = typeof res?.sourceSyncedAt === 'string' && res.sourceSyncedAt.trim()
+            ? res.sourceSyncedAt.trim()
+            : null;
+          state.lowStock.sourceFresh = typeof res?.sourceFresh === 'boolean' ? res.sourceFresh : null;
+          state.lowStock.maxAgeMinutes = Number.isFinite(Number(res?.maxAgeMinutes)) ? Number(res.maxAgeMinutes) : null;
+          state.lowStock.counts = {
+            all: Number(counts.all || 0),
+            out: Number(counts.out || 0),
+            low: Number(counts.low || 0),
+            clear: Number(counts.clear || 0),
+            unresolved: Number(counts.unresolved || 0)
+          };
+          state.lowStock.page = Math.max(1, Number(res?.page || payload.page || 1));
+          state.lowStock.pageSize = Math.max(1, Number(res?.pageSize || payload.pageSize || LOW_STOCK_PAGE_SIZE));
+          state.lowStock.total = Math.max(0, Number(res?.total ?? (Array.isArray(res?.items) ? res.items.length : 0)));
+          state.lowStock.items = Array.isArray(res?.items) ? res.items : [];
+          state.lowStock.loaded = true;
+          state.lowStock.error = null;
+          state.lowStock.errorKind = null;
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError' || err?.status === 401) return;
+          if (generation !== state.accessGeneration || reqSeq !== state.lowStock.requestSeq) return;
+          resetLowStockResultsOnly();
+          state.lowStock.error = err?.message || 'ขณะนี้ไม่สามารถตรวจสอบรายการสต็อกต่ำได้ กรุณาลองใหม่อีกครั้ง';
+          state.lowStock.errorKind = err?.status === 403 || err?.kind === 'forbidden' ? 'forbidden' : 'unavailable';
+        } finally {
+          if (generation === state.accessGeneration && reqSeq === state.lowStock.requestSeq) {
+            state.lowStock.loading = false;
+            if (state.lowStock.controller === controller) state.lowStock.controller = null;
+            container?.classList.remove('is-refreshing');
+            container?.removeAttribute('aria-busy');
+            renderLowStockList();
+          }
+        }
+      }
+
       // ===== Event Wiring =====
       function bindEvents() {
         $('#login-form').addEventListener('submit', handleLoginSubmit);
@@ -8963,7 +9667,72 @@
 
         window.addEventListener('pagehide', () => {
           clearMembersHub({ clearQuery: true });
+          clearLowStock({ clearQuery: true });
           invalidateAdminDetailCaches();
+        });
+
+        // Low-Stock Tab events (strictly read-only)
+        $('#btn-low-stock-refresh').addEventListener('click', () => {
+          void loadLowStockTab();
+        });
+        $('#ls-filter-pills').addEventListener('click', e => {
+          const btn = e.target.closest('[data-ls-status]');
+          if (!btn) return;
+          const nextStatus = btn.dataset.lsStatus || 'all';
+          if (nextStatus === state.lowStock.status && state.lowStock.loaded && !state.lowStock.error) return;
+          state.lowStock.status = nextStatus;
+          state.lowStock.page = 1;
+          renderLowStockHeaderAndFilters();
+          void loadLowStockTab({ resetPage: true });
+        });
+        $('#low-stock-search').addEventListener('input', e => {
+          state.lowStock.query = e.target.value;
+          $('#low-stock-search-clear').hidden = !state.lowStock.query;
+          window.clearTimeout(lowStockSearchTimer);
+          lowStockSearchTimer = window.setTimeout(() => {
+            void loadLowStockTab({ resetPage: true });
+          }, 220);
+        });
+        $('#low-stock-search').addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            window.clearTimeout(lowStockSearchTimer);
+            state.lowStock.query = e.target.value;
+            void loadLowStockTab({ resetPage: true });
+          }
+        });
+        $('#low-stock-search-clear').addEventListener('click', () => {
+          window.clearTimeout(lowStockSearchTimer);
+          state.lowStock.query = '';
+          $('#low-stock-search').value = '';
+          $('#low-stock-search-clear').hidden = true;
+          $('#low-stock-search').focus();
+          void loadLowStockTab({ resetPage: true });
+        });
+        $('#low-stock-prev-btn').addEventListener('click', () => {
+          if (state.lowStock.page <= 1) return;
+          state.lowStock.page = Math.max(1, state.lowStock.page - 1);
+          void loadLowStockTab();
+        });
+        $('#low-stock-next-btn').addEventListener('click', () => {
+          const totalPages = Math.max(1, Math.ceil((state.lowStock.total || 0) / (state.lowStock.pageSize || LOW_STOCK_PAGE_SIZE)));
+          if (state.lowStock.page >= totalPages) return;
+          state.lowStock.page += 1;
+          void loadLowStockTab();
+        });
+        $('#low-stock-list-container').addEventListener('click', e => {
+          const act = e.target.closest('[data-action]')?.dataset?.action;
+          if (act === 'retry-low-stock') {
+            void loadLowStockTab();
+          } else if (act === 'reset-low-stock-filters') {
+            window.clearTimeout(lowStockSearchTimer);
+            state.lowStock.status = 'all';
+            state.lowStock.query = '';
+            state.lowStock.page = 1;
+            $('#low-stock-search').value = '';
+            $('#low-stock-search-clear').hidden = true;
+            void loadLowStockTab({ resetPage: true });
+          }
         });
 
         // KPI & Status filters
@@ -9789,6 +10558,9 @@
             renderMembersList();
           } else if (state.members.loaded) {
             state.members.toolbarDirty = true;
+          }
+          if (state.activeTab === 'low-stock' && (state.lowStock.loaded || state.lowStock.error)) {
+            renderLowStockList();
           }
         };
         if (typeof mobileMq.addEventListener === 'function') {
