@@ -1526,6 +1526,122 @@
       .ls-pill { min-height: 40px; }
       #low-stock-search { font-size: 16px; min-height: 44px; }
     }
+    /* ===== Damage / Claim Follow-up (Plan 20261207-009) ===== */
+    .dc-shell { display: grid; gap: 14px; min-width: 0; max-width: 100%; }
+    .dc-kpi-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); min-width: 0; }
+    .dc-kpi-grid .kpi-card { min-width: 0; cursor: pointer; font: inherit; color: inherit; }
+    .dc-kpi-grid .kpi-label { overflow-wrap: anywhere; }
+    .dc-kpi-grid .kpi-card:focus-visible { outline: 3px solid rgba(234, 88, 12, .35); outline-offset: 2px; }
+    .dc-status-wrap { padding: 18px 22px; }
+    .dc-panels, .dc-list { min-width: 0; max-width: 100%; }
+    .dc-list { transition: opacity .12s ease; }
+    .dc-list.is-refreshing { opacity: .55; pointer-events: none; }
+    .dc-select { max-width: 100%; }
+    .dc-badge {
+      display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+      padding: 2px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-secondary);
+      line-height: 1.45; overflow-wrap: anywhere;
+    }
+    .dc-badge.amber { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+    .dc-badge.rose { background: var(--rose-soft); color: var(--rose-text); border-color: var(--rose-border); }
+    .dc-badge.emerald { background: var(--emerald-soft); color: var(--emerald-text); border-color: var(--emerald-border); }
+    .dc-badge.blue { background: var(--blue-soft); color: var(--blue-text); border-color: var(--blue-border); }
+    .dc-badge.indigo { background: var(--indigo-soft); color: var(--indigo-text); border-color: var(--indigo-border); }
+    .dc-cards { display: grid; gap: 12px; padding: 14px 22px 18px; min-width: 0; }
+    .dc-card {
+      padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow-sm); display: grid; gap: 10px; min-width: 0; max-width: 100%;
+    }
+    .dc-card.tone-rose { border-left: 3px solid var(--rose); }
+    .dc-card.tone-amber { border-left: 3px solid var(--amber); }
+    .dc-card.tone-blue { border-left: 3px solid var(--blue); }
+    .dc-card.tone-emerald { border-left: 3px solid var(--emerald); }
+    .dc-card.tone-indigo { border-left: 3px solid var(--indigo-text); }
+    .dc-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-width: 0; }
+    .dc-card-head > div { min-width: 0; display: grid; gap: 4px; }
+    .dc-card-title { font-size: 14.5px; font-weight: 800; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+    .dc-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .dc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: var(--text-muted); min-width: 0; overflow-wrap: anywhere; }
+    .dc-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 8px; min-width: 0; }
+    .dc-info { min-width: 0; padding: 8px 10px; border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--border); }
+    .dc-info span { display: block; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .dc-info strong { display: block; font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .dc-info small { display: block; font-size: 11px; color: var(--text-muted); }
+    .dc-info.due { background: var(--blue-soft); border-color: var(--blue-border); }
+    .dc-info.due.overdue { background: var(--rose-soft); border-color: var(--rose-border); }
+    .dc-info.due.overdue strong { color: var(--rose-text); }
+    .dc-section-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin: 0 0 4px; }
+    .dc-items { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+    .dc-items li {
+      display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; min-width: 0;
+      font-size: 12.5px; color: var(--text-secondary); padding: 6px 0; border-top: 1px dashed var(--border);
+    }
+    .dc-items li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .dc-items li > span:last-child { font-weight: 700; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dc-timeline { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); min-width: 0; }
+    .dc-timeline summary {
+      min-height: 40px; padding: 8px 12px; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; font-weight: 700; color: var(--text-secondary);
+    }
+    .dc-timeline ol {
+      list-style: none; margin: 0 12px 12px 18px; padding: 0 0 0 16px; border-left: 2px solid var(--border);
+      display: grid; gap: 10px; min-width: 0;
+    }
+    .dc-timeline li { position: relative; display: grid; gap: 2px; min-width: 0; font-size: 12.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .dc-timeline li::before {
+      content: ""; position: absolute; left: -23px; top: 4px; width: 10px; height: 10px; border-radius: 50%;
+      background: var(--blue); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border-strong);
+    }
+    .dc-tl-head { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+    .dc-tl-head strong { color: var(--text); font-size: 12.5px; }
+    .dc-tl-head time, .dc-tl-actor { font-size: 11.5px; color: var(--text-muted); }
+    .dc-tl-note { white-space: pre-wrap; }
+    .dc-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--border); min-width: 0; }
+    .dc-inline-form {
+      display: grid; gap: 10px; padding: 12px; border-radius: 10px; min-width: 0;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    .dc-inline-form h4 { margin: 0; font-size: 13px; font-weight: 800; color: var(--accent-hover); }
+    .dc-form-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .dc-form .field input[type="number"] {
+      width: 100%; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 13.5px;
+    }
+    .dc-form .field textarea { resize: vertical; min-height: 72px; }
+    .dc-chip-list { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+    .dc-chip {
+      padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; max-width: 100%; overflow-wrap: anywhere;
+      background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid var(--emerald-border);
+    }
+    .dc-chip.warn { background: var(--amber-soft); color: var(--amber-text); border-color: var(--amber-border); }
+    .dc-chip.muted { background: var(--bg); color: var(--text-secondary); border-color: var(--border); }
+    .dc-steps { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .dc-policy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; padding: 14px 22px 18px; min-width: 0; }
+    .dc-table-wrap { width: 100%; overflow-x: auto; }
+    .dc-table-wrap .ls-table td:nth-child(1),
+    .dc-table-wrap .ls-table td:nth-child(4),
+    .dc-table-wrap .ls-table td:nth-child(7) { white-space: nowrap; }
+    .dc-table-wrap .ls-table td:nth-child(2) { max-width: 260px; overflow-wrap: anywhere; }
+    .dc-table-wrap .ls-table td:nth-child(3) { max-width: 200px; overflow-wrap: anywhere; }
+    @media (max-width: 1023px) {
+      .dc-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .dc-kpi-grid { gap: 10px; }
+      .dc-kpi-grid .kpi-card { padding: 12px; }
+      .dc-kpi-grid .kpi-card.active { padding: 11px; }
+      .dc-kpi-grid .kpi-value { font-size: 22px; }
+      .dc-kpi-grid .kpi-icon { display: none; }
+      .dc-cards, .dc-policy-grid { padding: 12px 14px; }
+      .dc-status-wrap { padding-inline: 14px; }
+      .dc-table-wrap { display: none; }
+      .dc-select { flex: 1 1 100%; max-width: none; min-height: 44px; font-size: 16px; }
+      #dc-damaged-search, #dc-claims-search, #dc-policy-search { font-size: 16px; min-height: 44px; }
+      .dc-actions .btn, .dc-form-actions .btn { flex: 1 1 auto; min-height: 44px; }
+      .dc-form .field input, .dc-form .field textarea, .dc-form .field select { font-size: 16px; }
+      .dc-panel-head-actions { width: 100%; }
+      .dc-panel-head-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+    }
     @media (max-width: 1023px) {
       .cb-sidebar:not(.is-open) { visibility: hidden; }
     }
@@ -1631,6 +1747,14 @@
             <span>สต็อกต่ำ</span>
           </span>
           <span id="nav-badge-low-stock" class="cb-nav-badge">—</span>
+        </button>
+
+        <button id="nav-tab-damage-claims" class="cb-nav-item" type="button" data-tab="damage-claims" aria-controls="tab-damage-claims" hidden>
+          <span class="cb-nav-left">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>
+            <span>ของเสีย / เคลม</span>
+          </span>
+          <span id="nav-badge-damage-claims" class="cb-nav-badge">—</span>
         </button>
 
         <button class="cb-nav-item" type="button" data-tab="sops">
@@ -2242,6 +2366,129 @@
             </div>
           </section>
         </section>
+
+        <!-- ===== DAMAGE / CLAIM FOLLOW-UP (PLAN 20261207-009, ALL ACTIVE STAFF; WRITES FOR ADMIN/MANAGER/SUPERVISOR) ===== -->
+        <section id="tab-damage-claims" class="dc-shell" aria-label="ของเสียและการเคลมสินค้า" hidden>
+          <div class="dc-kpi-grid" role="group" aria-label="สรุปงานของเสียและเคลม">
+            <button class="kpi-card amber" type="button" data-dc-kpi="damaged">
+              <span class="kpi-top"><span class="kpi-label">ของเสียรอเคลม</span><span class="kpi-icon" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg></span></span>
+              <span class="kpi-val-row"><span id="dc-kpi-damaged" class="kpi-value tabular">—</span><span class="kpi-unit">รายการ</span></span>
+              <span id="dc-kpi-damaged-foot" class="kpi-foot">ค้างอยู่ในคลังของเสีย</span>
+            </button>
+            <button class="kpi-card blue" type="button" data-dc-kpi="scheduled">
+              <span class="kpi-top"><span class="kpi-label">นัดรับของเปลี่ยนคืน</span><span class="kpi-icon" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span></span>
+              <span class="kpi-val-row"><span id="dc-kpi-scheduled" class="kpi-value tabular">—</span><span class="kpi-unit">ใบ</span></span>
+              <span class="kpi-foot">Vendor นัดนำสินค้ามาเปลี่ยน</span>
+            </button>
+            <button class="kpi-card slate" type="button" data-dc-kpi="discount">
+              <span class="kpi-top"><span class="kpi-label">รอหักส่วนลด / CN</span><span class="kpi-icon" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 15h6"/></svg></span></span>
+              <span class="kpi-val-row"><span id="dc-kpi-discount" class="kpi-value tabular">—</span><span class="kpi-unit">ใบ</span></span>
+              <span class="kpi-foot">รอหักใบบิล / ลดหนี้รอบถัดไป</span>
+            </button>
+            <button class="kpi-card rose" type="button" data-dc-kpi="overdue">
+              <span class="kpi-top"><span class="kpi-label">เลยกำหนด / ค้างนาน</span><span class="kpi-icon" aria-hidden="true"><svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></span>
+              <span class="kpi-val-row"><span id="dc-kpi-overdue" class="kpi-value tabular">—</span><span class="kpi-unit">ใบ</span></span>
+              <span class="kpi-foot">ต้องตาม Vendor ด่วน</span>
+            </button>
+          </div>
+
+          <section class="panel mh-panel">
+            <div class="mh-panel-head">
+              <div class="mh-panel-title-group">
+                <h2 class="panel-title">ของเสีย / เคลมสินค้า</h2>
+                <span id="dc-asof" class="mh-count-text tabular">—</span>
+                <span id="dc-access-badge" class="ls-readonly-badge">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span id="dc-access-text">อ่านอย่างเดียว · ไม่แสดงราคา/ต้นทุน</span>
+                </span>
+              </div>
+              <div class="mh-head-actions dc-panel-head-actions">
+                <button id="btn-dc-refresh" class="btn btn-secondary mh-btn-touch" type="button" title="รีเฟรชข้อมูลของเสียและเคลม" aria-label="รีเฟรชข้อมูลของเสียและเคลม">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
+                  <span>รีเฟรช</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mh-subtabs" role="tablist" aria-label="มุมมองของเสียและเคลม">
+              <button id="dc-subtab-damaged" class="mh-subtab" type="button" role="tab" data-dc-subtab="damaged" aria-controls="dc-panel-damaged" aria-selected="true">
+                <span>ของเสียค้างคลัง</span><span class="mh-subtab-badge" data-dc-subcount="damaged">—</span>
+              </button>
+              <button id="dc-subtab-claims" class="mh-subtab" type="button" role="tab" data-dc-subtab="claims" aria-controls="dc-panel-claims" aria-selected="false" tabindex="-1">
+                <span>ใบเคลมและวันนัด</span><span class="mh-subtab-badge" data-dc-subcount="claims">—</span>
+              </button>
+              <button id="dc-subtab-policies" class="mh-subtab" type="button" role="tab" data-dc-subtab="policies" aria-controls="dc-panel-policies" aria-selected="false" tabindex="-1">
+                <span>เงื่อนไข Vendor</span><span class="mh-subtab-badge" data-dc-subcount="policies">—</span>
+              </button>
+            </div>
+
+            <div id="dc-status-container"></div>
+
+            <div id="dc-panels" class="dc-panels" hidden>
+              <div id="dc-panel-damaged" role="tabpanel" aria-labelledby="dc-subtab-damaged">
+                <div class="mh-toolbar">
+                  <div class="mh-search-row">
+                    <div class="mh-search-wrap">
+                      <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input id="dc-damaged-search" class="mh-search-input" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="ค้นหา SKU ชื่อสินค้า หรือ Vendor..." aria-label="ค้นหาของเสียค้างคลัง">
+                      <button class="mh-search-clear" type="button" data-dc-clear="dc-damaged-search" aria-label="ล้างคำค้น" hidden>
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <select id="dc-damaged-vendor" class="mh-select dc-select" aria-label="กรองตาม Vendor">
+                      <option value="">ทุก Vendor</option>
+                    </select>
+                  </div>
+                  <div class="mh-chips-row" role="group" aria-label="กรองตามสถานะของเสีย">
+                    <button class="mh-chip" type="button" data-dc-dstatus="all" aria-pressed="true">ทั้งหมด</button>
+                    <button class="mh-chip" type="button" data-dc-dstatus="รอเคลม" aria-pressed="false">รอเคลม</button>
+                    <button class="mh-chip" type="button" data-dc-dstatus="เข้าคลังของเสีย - ไม่เคลม" aria-pressed="false">เข้าคลังของเสีย - ไม่เคลม</button>
+                  </div>
+                </div>
+                <div id="dc-damaged-list" class="dc-list"></div>
+              </div>
+
+              <div id="dc-panel-claims" role="tabpanel" aria-labelledby="dc-subtab-claims" hidden>
+                <div class="mh-toolbar">
+                  <div class="mh-search-row">
+                    <div class="mh-search-wrap">
+                      <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input id="dc-claims-search" class="mh-search-input" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="ค้นหาเลขใบเคลม Vendor หรือ SKU..." aria-label="ค้นหาใบเคลม">
+                      <button class="mh-search-clear" type="button" data-dc-clear="dc-claims-search" aria-label="ล้างคำค้น" hidden>
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="mh-chips-row" role="group" aria-label="กรองใบเคลม">
+                    <button class="mh-chip ls-pill" type="button" data-dc-cfilter="all" aria-pressed="true"><span>ทั้งหมด</span><span class="ls-pill-count tabular" data-dc-ccount="all">—</span></button>
+                    <button class="mh-chip ls-pill" type="button" data-dc-cfilter="scheduled" aria-pressed="false"><span>นัดรับของเปลี่ยนคืน</span><span class="ls-pill-count tabular" data-dc-ccount="scheduled">—</span></button>
+                    <button class="mh-chip ls-pill" type="button" data-dc-cfilter="discount" aria-pressed="false"><span>รอหักส่วนลด / CN</span><span class="ls-pill-count tabular" data-dc-ccount="discount">—</span></button>
+                    <button class="mh-chip ls-pill mh-chip-danger" type="button" data-dc-cfilter="overdue" aria-pressed="false"><span>เลยกำหนด</span><span class="ls-pill-count tabular" data-dc-ccount="overdue">—</span></button>
+                    <button class="mh-chip ls-pill" type="button" data-dc-cfilter="closed" aria-pressed="false"><span>ปิดงานแล้ว</span><span class="ls-pill-count tabular" data-dc-ccount="closed">—</span></button>
+                  </div>
+                </div>
+                <div id="dc-claims-list" class="dc-list"></div>
+              </div>
+
+              <div id="dc-panel-policies" role="tabpanel" aria-labelledby="dc-subtab-policies" hidden>
+                <div class="mh-toolbar">
+                  <div class="mh-search-row">
+                    <div class="mh-search-wrap">
+                      <svg class="icon icon-sm icon-search" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input id="dc-policy-search" class="mh-search-input" type="search" maxlength="120" autocomplete="off" enterkeyhint="search" placeholder="ค้นหาชื่อ Vendor หรือชื่อเรียก..." aria-label="ค้นหาเงื่อนไข Vendor">
+                      <button class="mh-search-clear" type="button" data-dc-clear="dc-policy-search" aria-label="ล้างคำค้น" hidden>
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                      </button>
+                    </div>
+                    <button id="btn-dc-policy-add" class="btn btn-primary mh-btn-touch" type="button" hidden>+ เพิ่ม / แก้ไขเงื่อนไข Vendor</button>
+                  </div>
+                </div>
+                <div id="dc-policies-list" class="dc-list"></div>
+              </div>
+            </div>
+            <div id="dc-live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+          </section>
+        </section>
       </main>
     </div>
   </div>
@@ -2810,6 +3057,74 @@
     </section>
   </div>
 
+  <!-- ===== Damage / Claim: Vendor Policy Editor (ADMIN / MANAGER / SUPERVISOR) ===== -->
+  <div id="dc-policy-modal" class="modal-backdrop" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dc-policy-modal-title" tabindex="-1">
+      <header class="modal-head">
+        <div class="modal-head-left">
+          <div class="modal-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+          </div>
+          <div>
+            <h2 id="dc-policy-modal-title">เพิ่ม / แก้ไขเงื่อนไข Vendor</h2>
+            <p>บันทึกเงื่อนไขการเคลม เพื่อให้ทีมและ Case-Bot ตอบได้ตรงกัน (ไม่บันทึกราคา/ต้นทุน)</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm" type="button" data-close-modal="dc-policy-modal" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <form id="dc-policy-form" class="modal-body dc-form" novalidate>
+        <div id="dc-policy-error" class="form-error-box" role="alert" hidden></div>
+        <div class="form-grid">
+          <label class="field full">
+            <span class="field-label">ชื่อ Vendor <span class="req">*</span></span>
+            <input id="dc-policy-vendor" type="text" maxlength="120" placeholder="เช่น ปลามังกร" required>
+            <small>ถ้าชื่อตรงกับ Vendor เดิม ระบบจะแก้ไขเงื่อนไขเดิม</small>
+          </label>
+          <label class="field full">
+            <span class="field-label">ชื่อเรียกอื่น (คั่นด้วยจุลภาค)</span>
+            <input id="dc-policy-aliases" type="text" maxlength="300" placeholder="เช่น มังกร, ปลามังกรทอง">
+          </label>
+          <label class="field">
+            <span class="field-label">รับเคลมหรือไม่</span>
+            <select id="dc-policy-accepts">
+              <option value="true">รับเคลม</option>
+              <option value="false">ไม่รับเคลม</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">ติดตามซ้ำทุก (วัน)</span>
+            <input id="dc-policy-days" type="number" inputmode="numeric" min="1" max="90" step="1" placeholder="เช่น 14">
+          </label>
+          <label class="field full">
+            <span class="field-label">วิธีชดเชยที่ Vendor รับ (บรรทัดละ 1 รายการ)</span>
+            <textarea id="dc-policy-resolutions" rows="2" maxlength="1000" placeholder="เช่น คืนสินค้าหักใบบิล"></textarea>
+          </label>
+          <label class="field full">
+            <span class="field-label">เงื่อนไขที่ไม่รับเคลม (บรรทัดละ 1 รายการ)</span>
+            <textarea id="dc-policy-excluded" rows="2" maxlength="1000" placeholder="เช่น สินค้าใกล้หมดอายุ"></textarea>
+          </label>
+          <label class="field full">
+            <span class="field-label">ขั้นตอนการเคลม (บรรทัดละ 1 ขั้นตอน)</span>
+            <textarea id="dc-policy-steps" rows="3" maxlength="2000" placeholder="เช่น แจ้งชนิดและจำนวนที่คืนกับเซลล์"></textarea>
+          </label>
+          <label class="field full">
+            <span class="field-label">หมายเหตุ</span>
+            <textarea id="dc-policy-notes" rows="2" maxlength="1000"></textarea>
+          </label>
+        </div>
+      </form>
+      <footer class="modal-foot">
+        <span style="font-size:12px;color:var(--text-muted)"><span class="req">*</span> ข้อมูลที่ต้องระบุ</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" type="button" data-close-modal="dc-policy-modal">ยกเลิก</button>
+          <button id="btn-dc-policy-save" class="btn btn-primary" type="submit" form="dc-policy-form">บันทึกเงื่อนไข</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
   <!-- ===== Modal 8: Confirmation Dialog ===== -->
   <div id="confirm-modal" class="modal-backdrop confirm-modal-backdrop" hidden>
     <section class="modal-card" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" tabindex="-1">
@@ -3006,7 +3321,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261206.01';
+      const CURRENT_VERSION = '20261207.01';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3170,6 +3485,7 @@
       const CASEBOT_MEMBER_PRODUCT_BILLS_URL = new URL('./staff/member-product-bills', CASEBOT_ADMIN_URL).href;
       const CASEBOT_MEMBER_INQUIRIES_URL = new URL('./staff/member-inquiries', CASEBOT_ADMIN_URL).href;
       const CASEBOT_LOW_STOCK_URL = new URL('./staff/low-stock', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_DAMAGE_CLAIMS_URL = new URL('./staff/damage-claims', CASEBOT_ADMIN_URL).href;
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -3540,6 +3856,32 @@
           errorKind: null,
           controller: null,
           requestSeq: 0
+        },
+        damageClaims: {
+          subtab: 'damaged',
+          damagedQuery: '',
+          damagedVendor: '',
+          damagedStatus: 'all',
+          claimsQuery: '',
+          claimFilter: 'all',
+          policyQuery: '',
+          asOfBkk: null,
+          canWrite: false,
+          kpi: null,
+          damagedItems: [],
+          claimBills: [],
+          vendorPolicies: [],
+          loading: false,
+          loaded: false,
+          error: null,
+          errorKind: null,
+          controller: null,
+          requestSeq: 0,
+          epoch: 0,
+          openForm: null,
+          expanded: new Set(),
+          saving: false,
+          editingPolicyId: null
         },
         accessGeneration: 0,
         dashboardRequest: 0,
@@ -4148,6 +4490,157 @@
         }
       }
 
+      // ===== Damage / Claim Follow-up: state + API client (Plan 20261207-009) =====
+      const DAMAGE_CLAIMS_SUBTABS = ['damaged', 'claims', 'policies'];
+      const DAMAGE_CLAIM_FILTERS = ['all', 'scheduled', 'discount', 'overdue', 'closed'];
+      const DAMAGE_STATUS_FILTERS = ['all', 'รอเคลม', 'เข้าคลังของเสีย - ไม่เคลม'];
+      const RETURNITEM_APP_URL = 'https://akra-web.github.io/Returnitem/';
+
+      function resetDamageClaimsResultsOnly() {
+        const dc = state.damageClaims;
+        dc.asOfBkk = null;
+        dc.canWrite = false;
+        dc.kpi = null;
+        dc.damagedItems = [];
+        dc.claimBills = [];
+        dc.vendorPolicies = [];
+        dc.loaded = false;
+        dc.openForm = null;
+        dc.expanded = new Set();
+      }
+
+      function clearDamageClaims({ clearQuery = true } = {}) {
+        const dc = state.damageClaims;
+        dc.controller?.abort();
+        dc.controller = null;
+        dc.requestSeq++;
+        dc.epoch++;
+        resetDamageClaimsResultsOnly();
+        dc.loading = false;
+        dc.saving = false;
+        dc.error = null;
+        dc.errorKind = null;
+        dc.editingPolicyId = null;
+        if (clearQuery) {
+          dc.subtab = 'damaged';
+          dc.damagedQuery = '';
+          dc.damagedVendor = '';
+          dc.damagedStatus = 'all';
+          dc.claimsQuery = '';
+          dc.claimFilter = 'all';
+          dc.policyQuery = '';
+          ['#dc-damaged-search', '#dc-claims-search', '#dc-policy-search'].forEach(sel => {
+            const el = $(sel);
+            if (el) el.value = '';
+          });
+          $$('[data-dc-clear]').forEach(btn => { btn.hidden = true; });
+        }
+        ['#dc-damaged-list', '#dc-claims-list', '#dc-policies-list', '#dc-status-container'].forEach(sel => {
+          const el = $(sel);
+          if (!el) return;
+          el.classList.remove('is-refreshing');
+          el.removeAttribute('aria-busy');
+          el.replaceChildren();
+        });
+        const vendorSel = $('#dc-damaged-vendor');
+        if (vendorSel) vendorSel.innerHTML = '<option value="">ทุก Vendor</option>';
+        const panels = $('#dc-panels');
+        if (panels) panels.hidden = true;
+        const live = $('#dc-live-status');
+        if (live) live.textContent = '';
+        const policyModal = $('#dc-policy-modal');
+        if (policyModal && !policyModal.hidden) closeModal('dc-policy-modal');
+        $('#dc-policy-form')?.reset();
+        renderDamageClaimsHeader();
+      }
+
+      function denyDamageClaims(message) {
+        clearDamageClaims({ clearQuery: true });
+        state.damageClaims.error = message || 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงข้อมูลของเสียและเคลม';
+        state.damageClaims.errorKind = 'forbidden';
+        renderDamageClaims();
+      }
+
+      async function damageClaimsPost(payload = {}, { controller = null } = {}) {
+        const generation = state.accessGeneration;
+        const isWrite = payload.action !== 'read';
+        if (state.demo) {
+          await new Promise(r => window.setTimeout(r, 80));
+          if (generation !== state.accessGeneration || controller?.signal?.aborted) {
+            throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+          }
+          if (isWrite) return { ok: true };
+          return {
+            ok: true,
+            asOfBkk: new Date().toISOString(),
+            canWrite: hasAdminRole(state.user),
+            kpi: { openDamagedRows: 0, openDamagedQty: 0, scheduledReplacementCount: 0, pendingDiscountCount: 0, overdueCount: 0, policyCount: 0 },
+            damagedItems: [],
+            claimBills: [],
+            vendorPolicies: []
+          };
+        }
+        let token = '';
+        try { token = dashboardToken(); } catch (_) { token = ''; }
+        if (!state.user?.id || !token) {
+          clearDamageClaims({ clearQuery: true });
+          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+          throw Object.assign(new Error('unauthorized'), { status: 401 });
+        }
+        const hasSameSession = () => {
+          try {
+            return generation === state.accessGeneration && dashboardToken() === token && Boolean(state.user?.id);
+          } catch (_) {
+            return false;
+          }
+        };
+        const run = async () => {
+          const activeController = controller || new AbortController();
+          const timeout = window.setTimeout(() => activeController.abort(), 20000);
+          try {
+            const response = await fetch(CASEBOT_DAMAGE_CLAIMS_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+              body: JSON.stringify(payload),
+              cache: 'no-store',
+              signal: activeController.signal
+            });
+            const data = await response.json().catch(() => null);
+            if (!hasSameSession()) {
+              throw Object.assign(new Error('session_changed'), { name: 'AbortError', aborted: true });
+            }
+            if (response.status === 401) {
+              clearDamageClaims({ clearQuery: true });
+              handleSessionInvalid('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่');
+              throw Object.assign(new Error('เซสชันหมดอายุหรือถูกถอน กรุณาเข้าสู่ระบบใหม่'), { status: 401, handled: true });
+            }
+            if (response.status === 403) {
+              const msg = data?.message || (isWrite
+                ? 'บัญชีนี้ไม่มีสิทธิ์บันทึกข้อมูลเคลม ระบบล้างข้อมูลบนหน้านี้แล้ว'
+                : 'บัญชีนี้ไม่มีสิทธิ์เข้าถึงข้อมูลของเสียและเคลม');
+              denyDamageClaims(msg);
+              throw Object.assign(new Error(msg), { status: 403, kind: 'forbidden', handled: true });
+            }
+            if (!response.ok || data?.ok === false) {
+              const msg = data?.message || (isWrite
+                ? 'บันทึกไม่สำเร็จ กรุณาตรวจสอบข้อมูลแล้วลองใหม่อีกครั้ง'
+                : 'ขณะนี้ไม่สามารถโหลดข้อมูลของเสียและเคลมได้ กรุณาลองใหม่อีกครั้ง');
+              throw Object.assign(new Error(msg), { status: response.status, code: data?.error || 'unavailable', kind: 'unavailable' });
+            }
+            return data || {};
+          } catch (err) {
+            if (err?.aborted || err?.name === 'AbortError' || err?.status === 401 || err?.status === 403 || err?.kind) {
+              throw err;
+            }
+            throw Object.assign(new Error('เชื่อมต่อระบบของเสีย/เคลมไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'), { status: 0, kind: 'unavailable' });
+          } finally {
+            window.clearTimeout(timeout);
+          }
+        };
+        if (isWrite && window.AkraModule?.runMutation) return window.AkraModule.runMutation(run);
+        return run();
+      }
+
       // ===== Auth & Session Management =====
       function readStoredToken() {
         const sso = new URLSearchParams(window.location.search).get('sso');
@@ -4298,6 +4791,7 @@
         state.casesViewDirty = false;
         clearMembersHub({ clearQuery: true });
         clearLowStock({ clearQuery: true });
+        clearDamageClaims({ clearQuery: true });
         $('#drawer-body').replaceChildren();
         state.members = {
           view: 'all',
@@ -4371,15 +4865,16 @@
           refreshed: (newToken, newUser) => {
             if (!isDashboardStaff(newUser)) { denyDashboardAccess(); return; }
             if (dashboardAccessKey(newUser) !== dashboardAccessKey(state.user)) clearDashboardAccess();
-            else if (newToken !== state.token && (state.members.hubController || state.members.detailController || state.lowStock.controller)) {
+            else if (newToken !== state.token && (state.members.hubController || state.members.detailController || state.lowStock.controller || state.damageClaims.controller || state.damageClaims.saving)) {
               clearMembersHub({ clearQuery: false });
               clearLowStock({ clearQuery: false });
+              clearDamageClaims({ clearQuery: false });
             }
             state.token = newToken;
             state.user = newUser;
             renderUserChip();
             syncTabVisibility();
-            if (hasAdminRole(newUser) && state.activeTab !== 'members' && state.activeTab !== 'low-stock') void loadDashboard();
+            if (hasAdminRole(newUser) && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims') void loadDashboard();
           }
         });
       }
@@ -4424,7 +4919,7 @@
           ? window.AkraModule.sessionStamp()
           : null;
         const urlTab = new URLSearchParams(window.location.search).get('tab');
-        if (urlTab === 'low-stock') return null;
+        if (urlTab === 'low-stock' || urlTab === 'damage-claims') return null;
         const wantsMembersTab = urlTab === 'members' || urlTab === 'directory';
         const cachedHint = readCachedUserHint();
         const hintIsStaffOnly = Boolean(cachedHint && isDashboardStaff(cachedHint) && !hasAdminRole(cachedHint));
@@ -4485,6 +4980,7 @@
         const urlTab = new URLSearchParams(window.location.search).get('tab');
         if (urlTab === 'members' || urlTab === 'directory') state.activeTab = 'members';
         else if (urlTab === 'low-stock') state.activeTab = 'low-stock';
+        else if (urlTab === 'damage-claims') state.activeTab = 'damage-claims';
         syncTabVisibility();
         if (hydratedDashboard && state.dashboard && hasAdminRole(state.user)) {
           renderDashboard();
@@ -4495,7 +4991,10 @@
         if (state.activeTab === 'low-stock' && !state.lowStock.loaded && !state.lowStock.loading) {
           void loadLowStockTab();
         }
-        if (hasAdminRole(state.user) && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && !hydratedDashboard) {
+        if (state.activeTab === 'damage-claims' && !state.damageClaims.loaded && !state.damageClaims.loading) {
+          void loadDamageClaimsTab();
+        }
+        if (hasAdminRole(state.user) && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims' && !hydratedDashboard) {
           await loadDashboard();
         }
       }
@@ -4735,17 +5234,21 @@
         const isAdmin = hasAdminRole(state.user);
         $('#nav-tab-members').hidden = !isStaff;
         $('#nav-tab-low-stock').hidden = !isStaff;
+        $('#nav-tab-damage-claims').hidden = !isStaff;
         $$('.cb-nav-item').forEach(btn => {
-          if (btn.dataset.tab !== 'members' && btn.dataset.tab !== 'low-stock') btn.hidden = !isAdmin;
+          if (btn.dataset.tab !== 'members' && btn.dataset.tab !== 'low-stock' && btn.dataset.tab !== 'damage-claims') btn.hidden = !isAdmin;
         });
         $('.cb-sidebar-tip').hidden = !isAdmin;
-        if (!isAdmin && isStaff && state.activeTab !== 'members' && state.activeTab !== 'low-stock') {
+        if (!isAdmin && isStaff && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims') {
           switchTab('members', $('#app-shell').contains(document.activeElement));
         } else if (state.activeTab === 'members') {
           switchTab('members', false);
         } else if (state.activeTab === 'low-stock') {
           switchTab('low-stock', false);
+        } else if (state.activeTab === 'damage-claims') {
+          switchTab('damage-claims', false);
         }
+        if (state.damageClaims.loaded || state.damageClaims.error) renderDamageClaims();
         syncDashboardHeader();
         const aiBtn = $('#btn-ai-verify');
         const aiNote = $('#ai-admin-note');
@@ -4795,7 +5298,7 @@
       }
 
       function syncDashboardHeader() {
-        const showLegacy = state.activeTab !== 'members' && state.activeTab !== 'low-stock' && hasAdminRole(state.user);
+        const showLegacy = state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims' && hasAdminRole(state.user);
         $('#dashboard-case-actions').hidden = !showLegacy;
         $('#sync-status-pill').hidden = !showLegacy;
         if (!showLegacy) $('#global-error').hidden = true;
@@ -4804,7 +5307,7 @@
       function switchTab(tab, moveFocus = false) {
         if (!state.user?.id) return;
         if (tab === 'directory') tab = 'members';
-        if (!hasAdminRole(state.user) && tab !== 'low-stock') tab = 'members';
+        if (!hasAdminRole(state.user) && tab !== 'low-stock' && tab !== 'damage-claims') tab = 'members';
         state.activeTab = tab;
         const titles = {
           cases: 'ภาพรวมและเคสทั้งหมด',
@@ -4813,6 +5316,7 @@
           aliases: 'คำย่อสินค้าสำหรับค้นหาใน DATA',
           members: 'สมาชิกและศูนย์ลูกค้า',
           'low-stock': 'รายการสต็อกต่ำ',
+          'damage-claims': 'ของเสียและการเคลมสินค้า',
           review: 'คำถามที่บอตยังตอบไม่ได้ & บันทึกคำถาม'
         };
         $('#topbar-title').textContent = titles[tab] || titles.cases;
@@ -4830,6 +5334,7 @@
         closeMobileSidebar();
         if (moveFocus && tab === 'members') $('#member-search')?.focus();
         else if (moveFocus && tab === 'low-stock') $('#low-stock-search')?.focus();
+        else if (moveFocus && tab === 'damage-claims') $('#dc-subtab-damaged')?.focus();
         else if (moveFocus && sidebarWasOpen) $('#main-workspace').focus();
         if (tab === 'cases' && hasAdminRole(state.user)) {
           if (!state.dashboard && !state.loading) void loadDashboard();
@@ -4853,6 +5358,9 @@
         }
         if (tab === 'low-stock' && isDashboardStaff(state.user)) {
           if (!state.lowStock.loaded && !state.lowStock.loading) void loadLowStockTab();
+        }
+        if (tab === 'damage-claims' && isDashboardStaff(state.user)) {
+          if (!state.damageClaims.loaded && !state.damageClaims.loading) void loadDamageClaimsTab();
         }
         if (tab === 'review' && hasAdminRole(state.user)) {
           if (!state.review.loaded && !state.review.loading) void refreshReviewTab();
@@ -9639,6 +10147,739 @@
         }
       }
 
+      // ===== Damage / Claim Follow-up Tab: rendering + actions (Plan 20261207-009) =====
+      const dcDateTimeFormat = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      });
+      const DAMAGE_CLAIM_EVENT_LABELS = {
+        created: 'เปิดใบเคลม',
+        claim_created: 'เปิดใบเคลม',
+        delivery_scheduled: 'Vendor นัดส่งของเปลี่ยน',
+        vendor_response: 'บันทึกผล Vendor',
+        follow_up: 'บันทึกการติดตาม',
+        note: 'บันทึกการติดตาม',
+        discount_pending: 'รอหักส่วนลด / CN',
+        received: 'รับของเปลี่ยนคืนแล้ว',
+        mark_received: 'รับของเปลี่ยนคืนแล้ว',
+        closed: 'ปิดงาน'
+      };
+
+      function dcText(value) {
+        return String(value ?? '').trim();
+      }
+
+      function dcList(value) {
+        return Array.isArray(value) ? value.map(dcText).filter(Boolean) : [];
+      }
+
+      function dcCount(value) {
+        const n = Number(value);
+        return Number.isFinite(n) && n > 0 ? n : 0;
+      }
+
+      function formatDcDate(value) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dcText(value));
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+      }
+
+      function formatDcDateTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return dcDateTimeFormat.format(d).replace(',', '');
+      }
+
+      function dcMatches(query, fields) {
+        const needle = dcText(query).toLowerCase();
+        if (!needle) return true;
+        return fields.some(f => String(f ?? '').toLowerCase().includes(needle));
+      }
+
+      function damageClaimsCanWrite() {
+        const dc = state.damageClaims;
+        return dc.canWrite === true && dc.loaded && !dc.error && hasAdminRole(state.user);
+      }
+
+      function damageClaimCategory(bill) {
+        const status = dcText(bill?.status);
+        const resolution = dcText(bill?.expectedResolution);
+        const discountRe = /ส่วนลด|CN|ลดหนี้|หักใบ|หักบิล/i;
+        const closed = bill?.isClosed === true || /ปิดงาน|ปิดแล้ว|เสร็จสิ้น|รับของครบ|รับสินค้าครบ|ยกเลิก/.test(status);
+        const scheduled = !closed && (/รอรับสินค้า|นัดรับ|นัดส่ง|รอเปลี่ยน/.test(status)
+          || (!discountRe.test(status) && /เปลี่ยนสินค้า|รับสินค้าใหม่/.test(resolution)));
+        const discount = !closed && !scheduled && discountRe.test(`${status} ${resolution}`);
+        const overdue = !closed && bill?.isOverdue === true;
+        const tone = closed ? 'emerald' : overdue ? 'rose' : scheduled ? 'blue' : discount ? 'amber' : 'indigo';
+        return { closed, scheduled, discount, overdue, tone };
+      }
+
+      function countDamageClaimFilters(bills) {
+        const counts = { all: 0, scheduled: 0, discount: 0, overdue: 0, closed: 0 };
+        bills.forEach(bill => {
+          const cat = damageClaimCategory(bill);
+          counts.all++;
+          if (cat.scheduled) counts.scheduled++;
+          if (cat.discount) counts.discount++;
+          if (cat.overdue) counts.overdue++;
+          if (cat.closed) counts.closed++;
+        });
+        return counts;
+      }
+
+      function filteredDamagedItems() {
+        const dc = state.damageClaims;
+        return dc.damagedItems.filter(item => {
+          if (dc.damagedStatus !== 'all' && dcText(item.status) !== dc.damagedStatus) return false;
+          if (dc.damagedVendor && dcText(item.vendorName) !== dc.damagedVendor) return false;
+          return dcMatches(dc.damagedQuery, [item.sku, item.productName, item.vendorName, item.warehouse, item.remark]);
+        });
+      }
+
+      function filteredClaimBills() {
+        const dc = state.damageClaims;
+        return dc.claimBills.filter(bill => {
+          if (dc.claimFilter !== 'all' && !damageClaimCategory(bill)[dc.claimFilter]) return false;
+          const items = Array.isArray(bill.items) ? bill.items : [];
+          return dcMatches(dc.claimsQuery, [
+            bill.claimNumber, bill.vendorName, bill.status, bill.warehouse, bill.expectedResolution, bill.vendorNote,
+            ...items.flatMap(it => [it?.sku, it?.productName])
+          ]);
+        });
+      }
+
+      function filteredVendorPolicies() {
+        const dc = state.damageClaims;
+        return dc.vendorPolicies.filter(p => dcMatches(dc.policyQuery, [p.vendorName, ...dcList(p.aliases), p.notes]));
+      }
+
+      function renderDcDaysBadge(days) {
+        const n = Number(days);
+        if (days === null || days === undefined || days === '' || !Number.isFinite(n) || n < 0) return '';
+        const d = Math.floor(n);
+        const tone = d >= 14 ? 'rose' : d >= 7 ? 'amber' : '';
+        return `<span class="dc-badge ${tone}">${d === 0 ? 'เข้าวันนี้' : `ค้าง ${escapeHtml(d.toLocaleString('th-TH'))} วัน`}</span>`;
+      }
+
+      function renderDcDamagedStatusBadge(status) {
+        const text = dcText(status) || 'ไม่ระบุสถานะ';
+        const tone = text === 'รอเคลม' ? 'amber' : text === 'เข้าคลังของเสีย - ไม่เคลม' ? 'indigo' : '';
+        return `<span class="dc-badge ${tone}">${escapeHtml(text)}</span>`;
+      }
+
+      function renderDamageClaimsHeader() {
+        const dc = state.damageClaims;
+        const show = dc.loaded && !dc.error;
+        const kpi = show && dc.kpi ? dc.kpi : null;
+        const setText = (sel, text) => { const el = $(sel); if (el) el.textContent = text; };
+        const fmt = v => dcCount(v).toLocaleString('th-TH');
+        setText('#dc-kpi-damaged', kpi ? fmt(kpi.openDamagedRows) : '—');
+        setText('#dc-kpi-damaged-foot', kpi ? `จำนวนรวม ${formatExactDecimal(dcCount(kpi.openDamagedQty))} (คละหน่วย)` : 'ค้างอยู่ในคลังของเสีย');
+        setText('#dc-kpi-scheduled', kpi ? fmt(kpi.scheduledReplacementCount) : '—');
+        setText('#dc-kpi-discount', kpi ? fmt(kpi.pendingDiscountCount) : '—');
+        setText('#dc-kpi-overdue', kpi ? fmt(kpi.overdueCount) : '—');
+        setText('#nav-badge-damage-claims', kpi ? String(dcCount(kpi.openDamagedRows)) : '—');
+        const asOf = show ? formatDcDateTime(dc.asOfBkk) : '';
+        setText('#dc-asof', show ? (asOf ? `ข้อมูล ณ ${asOf} น.` : 'ไม่ทราบเวลาข้อมูล') : '—');
+        const canWrite = damageClaimsCanWrite();
+        setText('#dc-access-text', canWrite
+          ? 'บันทึกผลได้ (หัวหน้า/ผู้ดูแล) · ไม่แสดงราคา/ต้นทุน'
+          : 'อ่านอย่างเดียว · ไม่แสดงราคา/ต้นทุน');
+        const addBtn = $('#btn-dc-policy-add');
+        if (addBtn) {
+          addBtn.hidden = !canWrite;
+          addBtn.disabled = dc.saving;
+        }
+        DAMAGE_CLAIMS_SUBTABS.forEach(key => {
+          const selected = dc.subtab === key;
+          const btn = $(`[data-dc-subtab="${key}"]`);
+          if (btn) {
+            btn.setAttribute('aria-selected', String(selected));
+            btn.tabIndex = selected ? 0 : -1;
+          }
+          const panel = $(`#dc-panel-${key}`);
+          if (panel) panel.hidden = !selected;
+        });
+        const counts = show ? countDamageClaimFilters(dc.claimBills) : null;
+        setText('[data-dc-subcount="damaged"]', show ? dc.damagedItems.length.toLocaleString('th-TH') : '—');
+        setText('[data-dc-subcount="claims"]', counts ? (counts.all - counts.closed).toLocaleString('th-TH') : '—');
+        setText('[data-dc-subcount="policies"]', show ? dc.vendorPolicies.length.toLocaleString('th-TH') : '—');
+        $$('[data-dc-dstatus]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.dcDstatus === dc.damagedStatus)));
+        DAMAGE_CLAIM_FILTERS.forEach(key => {
+          const btn = $(`[data-dc-cfilter="${key}"]`);
+          if (btn) btn.setAttribute('aria-pressed', String(dc.claimFilter === key));
+          setText(`[data-dc-ccount="${key}"]`, counts ? counts[key].toLocaleString('th-TH') : '—');
+        });
+        $$('[data-dc-kpi]').forEach(card => {
+          const key = card.dataset.dcKpi;
+          const active = show && (key === 'damaged' ? dc.subtab === 'damaged' : dc.subtab === 'claims' && dc.claimFilter === key);
+          card.classList.toggle('active', active);
+          card.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function renderDcVendorOptions() {
+        const sel = $('#dc-damaged-vendor');
+        if (!sel) return;
+        const dc = state.damageClaims;
+        const vendors = [...new Set(dc.damagedItems.map(i => dcText(i?.vendorName)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+        if (dc.damagedVendor && !vendors.includes(dc.damagedVendor)) dc.damagedVendor = '';
+        sel.innerHTML = `<option value="">ทุก Vendor (${escapeHtml(vendors.length.toLocaleString('th-TH'))})</option>`
+          + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        sel.value = dc.damagedVendor;
+      }
+
+      function renderDcEmpty(title, message, resetAction) {
+        return `
+          <div class="empty-state">
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(message)}</p>
+            ${resetAction ? `<button class="btn btn-secondary mh-btn-touch" type="button" data-dc-action="${escapeHtml(resetAction)}">ล้างตัวกรองทั้งหมด</button>` : ''}
+          </div>
+        `;
+      }
+
+      function renderDcDamaged() {
+        const container = $('#dc-damaged-list');
+        if (!container) return;
+        const dc = state.damageClaims;
+        const items = filteredDamagedItems();
+        const hasFilter = Boolean(dcText(dc.damagedQuery) || dc.damagedVendor || dc.damagedStatus !== 'all');
+        const live = $('#dc-live-status');
+        if (!items.length) {
+          container.innerHTML = hasFilter
+            ? renderDcEmpty('ไม่พบของเสียตรงเงื่อนไข', 'ลองเปลี่ยน Vendor สถานะ หรือล้างคำค้นหา', 'reset-damaged')
+            : renderDcEmpty('ไม่มีของเสียค้างคลัง', 'ยังไม่มีรายการของเสียที่ต้องติดตามในขณะนี้', '');
+          if (live) live.textContent = 'ไม่พบของเสียตรงเงื่อนไข';
+          return;
+        }
+        if (mobileMq.matches) {
+          container.innerHTML = `<div class="dc-cards">${items.map(item => {
+            const statusText = dcText(item.status);
+            const tone = statusText === 'รอเคลม' ? 'amber' : 'indigo';
+            const intake = formatDcDate(item.intakeDate);
+            return `
+              <article class="dc-card tone-${tone}" data-dc-damaged-id="${escapeHtml(item.id || '')}">
+                <div class="dc-card-head">
+                  <div>
+                    <div class="dc-card-title">${escapeHtml(item.productName || '—')}</div>
+                    <div class="dc-meta"><span class="code-pill tabular">${escapeHtml(item.sku || '—')}</span><span>${escapeHtml(item.vendorName || 'ไม่ระบุ Vendor')}</span></div>
+                  </div>
+                  <div class="dc-badges">${renderDcDamagedStatusBadge(item.status)}${renderDcDaysBadge(item.daysOpen)}</div>
+                </div>
+                <div class="mh-card-grid">
+                  <div class="mh-card-stat"><span>จำนวนของเสีย</span><strong>${escapeHtml(formatQtyWithUnit(item.damagedQty, item.unit))}</strong></div>
+                  <div class="mh-card-stat"><span>ยังไม่เปิดเคลม</span><strong>${escapeHtml(formatQtyWithUnit(item.availableQty, item.unit))}</strong></div>
+                  <div class="mh-card-stat"><span>คลัง</span><strong>${escapeHtml(item.warehouse || '—')}</strong></div>
+                  <div class="mh-card-stat"><span>รับเข้า (ว/ด/ป ค.ศ.)</span><strong>${escapeHtml(intake || '—')}</strong></div>
+                </div>
+                ${dcText(item.remark) ? `<div class="dc-meta">หมายเหตุ: ${escapeHtml(item.remark)}</div>` : ''}
+              </article>
+            `;
+          }).join('')}</div>`;
+        } else {
+          const rowsHtml = items.map(item => `
+            <tr data-dc-damaged-id="${escapeHtml(item.id || '')}">
+              <td><span class="code-pill tabular">${escapeHtml(item.sku || '—')}</span></td>
+              <td style="font-weight:700;color:var(--text)">${escapeHtml(item.productName || '—')}${dcText(item.remark) ? `<div class="ls-reason-note">${escapeHtml(item.remark)}</div>` : ''}</td>
+              <td style="color:var(--text-secondary)">${escapeHtml(item.vendorName || '—')}</td>
+              <td>${escapeHtml(item.warehouse || '—')}</td>
+              <td class="num"><div style="font-weight:700;color:var(--text)">${escapeHtml(formatQtyWithUnit(item.damagedQty, item.unit))}</div>${dcCount(item.allocatedQty) > 0 ? `<div class="ls-reason-note">เปิดเคลมแล้ว ${escapeHtml(formatExactDecimal(item.allocatedQty))}</div>` : ''}</td>
+              <td class="tabular" style="white-space:nowrap">${escapeHtml(formatDcDate(item.intakeDate) || '—')}</td>
+              <td>${renderDcDaysBadge(item.daysOpen) || '—'}</td>
+              <td>${renderDcDamagedStatusBadge(item.status)}</td>
+            </tr>
+          `).join('');
+          container.innerHTML = `
+            <div class="dc-table-wrap">
+              <table class="ls-table" aria-label="ตารางของเสียค้างคลัง">
+                <thead>
+                  <tr>
+                    <th scope="col">SKU</th>
+                    <th scope="col">สินค้า</th>
+                    <th scope="col">Vendor</th>
+                    <th scope="col">คลัง</th>
+                    <th scope="col" class="num">จำนวน</th>
+                    <th scope="col">รับเข้า (ว/ด/ป ค.ศ.)</th>
+                    <th scope="col">ค้าง</th>
+                    <th scope="col">สถานะ</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        }
+        if (live) live.textContent = `แสดงของเสีย ${items.length.toLocaleString('th-TH')} จาก ${dc.damagedItems.length.toLocaleString('th-TH')} รายการ`;
+      }
+
+      function renderDcFollowUpForm(bill) {
+        const id = dcText(bill.id);
+        const dateValue = /^\d{4}-\d{2}-\d{2}/.test(dcText(bill.expectedActionDate)) ? dcText(bill.expectedActionDate).slice(0, 10) : '';
+        return `
+          <form class="dc-inline-form dc-form" data-dc-form="followup" data-dc-bill="${escapeHtml(id)}" novalidate>
+            <h4>บันทึกผล Vendor · ${escapeHtml(bill.claimNumber || '')}</h4>
+            <div class="form-grid">
+              <label class="field full">
+                <span class="field-label">ผลการติดต่อ / ข้อความจาก Vendor <span class="req">*</span></span>
+                <textarea name="note" rows="3" maxlength="1000" required placeholder="เช่น ขนส่งจะนำสินค้ามาเปลี่ยนให้วันศุกร์"></textarea>
+              </label>
+              <label class="field">
+                <span class="field-label">วันนัด / ติดตามครั้งถัดไป</span>
+                <input type="date" name="expectedActionDate" value="${escapeHtml(dateValue)}">
+              </label>
+              <label class="field">
+                <span class="field-label">ผลที่คาดว่าจะได้รับ</span>
+                <input type="text" name="expectedResolution" maxlength="200" value="${escapeHtml(bill.expectedResolution || '')}">
+              </label>
+            </div>
+            <div class="form-error-box" role="alert" data-dc-form-error hidden></div>
+            <div class="dc-form-actions">
+              <button class="btn btn-secondary" type="button" data-dc-action="cancel-form">ยกเลิก</button>
+              <button class="btn btn-primary" type="submit">บันทึกผล Vendor</button>
+            </div>
+          </form>
+        `;
+      }
+
+      function renderDcReceiveForm(bill) {
+        const id = dcText(bill.id);
+        return `
+          <form class="dc-inline-form dc-form" data-dc-form="receive" data-dc-bill="${escapeHtml(id)}" novalidate>
+            <h4>ยืนยันรับของเปลี่ยนคืนครบ · ${escapeHtml(bill.claimNumber || '')}</h4>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">เก็บสินค้าที่คลัง / ตำแหน่ง <span class="req">*</span></span>
+                <input type="text" name="receiptLocation" maxlength="120" required value="${escapeHtml(bill.warehouse || '')}">
+              </label>
+              <label class="field full">
+                <span class="field-label">หมายเหตุ</span>
+                <textarea name="note" rows="2" maxlength="1000" placeholder="เช่น รับครบตามจำนวนเคลม"></textarea>
+              </label>
+            </div>
+            <div class="form-error-box" role="alert" data-dc-form-error hidden></div>
+            <div class="dc-form-actions">
+              <button class="btn btn-secondary" type="button" data-dc-action="cancel-form">ยกเลิก</button>
+              <button class="btn btn-primary" type="submit">ยืนยันรับของครบแล้ว</button>
+            </div>
+          </form>
+        `;
+      }
+
+      function renderDcClaims() {
+        const container = $('#dc-claims-list');
+        if (!container) return;
+        const dc = state.damageClaims;
+        const bills = filteredClaimBills();
+        const live = $('#dc-live-status');
+        const hasFilter = Boolean(dcText(dc.claimsQuery) || dc.claimFilter !== 'all');
+        if (!bills.length) {
+          container.innerHTML = hasFilter
+            ? renderDcEmpty('ไม่พบใบเคลมตรงเงื่อนไข', 'ลองเปลี่ยนตัวกรองหรือล้างคำค้นหา', 'reset-claims')
+            : renderDcEmpty('ยังไม่มีใบเคลม', 'เมื่อเปิดใบเคลมใน Returnitem หรือผ่าน Case-Bot รายการจะแสดงที่นี่', '');
+          if (live) live.textContent = 'ไม่พบใบเคลมตรงเงื่อนไข';
+          return;
+        }
+        const canWrite = damageClaimsCanWrite();
+        container.innerHTML = `<div class="dc-cards">${bills.map(bill => {
+          const id = dcText(bill.id);
+          const cat = damageClaimCategory(bill);
+          const followUps = (Array.isArray(bill.followUps) ? bill.followUps.filter(f => f && typeof f === 'object') : [])
+            .slice()
+            .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));
+          const latestNote = dcText(bill.vendorNote) || dcText(followUps.find(f => dcText(f.note))?.note);
+          const due = formatDcDate(bill.expectedActionDate);
+          const items = Array.isArray(bill.items) ? bill.items.filter(it => it && typeof it === 'object') : [];
+          const statusText = dcText(bill.status) || 'ไม่ระบุสถานะ';
+          const itemsHtml = items.length
+            ? `<ul class="dc-items">${items.map(it => {
+              const resolved = dcCount(it.resolvedQty);
+              return `<li><span><span class="code-pill tabular">${escapeHtml(it.sku || '—')}</span> ${escapeHtml(it.productName || '')}</span><span>${escapeHtml(formatQtyWithUnit(it.claimQty, it.unit))}${resolved > 0 ? ` · ได้รับแล้ว ${escapeHtml(formatExactDecimal(it.resolvedQty))}` : ''}</span></li>`;
+            }).join('')}</ul>`
+            : '<p class="dc-meta" style="margin:0">ไม่มีรายการสินค้าในใบเคลม</p>';
+          const timelineHtml = followUps.length
+            ? `<details class="dc-timeline" data-dc-timeline="${escapeHtml(id)}"${dc.expanded.has(id) ? ' open' : ''}>
+                <summary>ประวัติการติดตาม (${escapeHtml(followUps.length.toLocaleString('th-TH'))})</summary>
+                <ol>${followUps.map(f => {
+                  const fDue = formatDcDate(f.expectedActionDate);
+                  const fRes = dcText(f.expectedResolution);
+                  const label = DAMAGE_CLAIM_EVENT_LABELS[dcText(f.eventType)] || dcText(f.eventType) || 'บันทึกการติดตาม';
+                  const when = formatDcDateTime(f.createdAt);
+                  return `<li>
+                    <div class="dc-tl-head"><strong>${escapeHtml(label)}</strong>${when ? `<time>${escapeHtml(when)} น.</time>` : ''}</div>
+                    ${dcText(f.actorName) ? `<div class="dc-tl-actor">โดย ${escapeHtml(f.actorName)}</div>` : ''}
+                    ${dcText(f.note) ? `<div class="dc-tl-note">${escapeHtml(f.note)}</div>` : ''}
+                    ${fDue || fRes ? `<div class="dc-tl-actor">${fDue ? `นัด/ติดตาม ${escapeHtml(fDue)}` : ''}${fDue && fRes ? ' · ' : ''}${escapeHtml(fRes)}</div>` : ''}
+                  </li>`;
+                }).join('')}</ol>
+              </details>`
+            : '';
+          let formHtml = '';
+          if (canWrite && dc.openForm?.billId === id) {
+            formHtml = dc.openForm.kind === 'receive' ? renderDcReceiveForm(bill) : renderDcFollowUpForm(bill);
+          }
+          const actionsHtml = canWrite ? `
+            <div class="dc-actions">
+              ${!cat.closed ? `<button class="btn btn-secondary btn-sm mh-btn-touch" type="button" data-dc-action="open-followup" data-dc-bill="${escapeHtml(id)}">บันทึกผล Vendor</button>` : ''}
+              ${statusText === 'รอรับสินค้าใหม่' ? `<button class="btn btn-primary btn-sm mh-btn-touch" type="button" data-dc-action="open-receive" data-dc-bill="${escapeHtml(id)}">ยืนยันรับของครบแล้ว</button>` : ''}
+              <a class="btn btn-ghost btn-sm mh-btn-touch" href="${escapeHtml(RETURNITEM_APP_URL)}" target="_blank" rel="noopener noreferrer">เปิด Returnitem (พิมพ์ / ยอด CN)</a>
+            </div>
+          ` : '';
+          return `
+            <article class="dc-card tone-${cat.tone}" data-dc-claim-id="${escapeHtml(id)}">
+              <div class="dc-card-head">
+                <div>
+                  <div class="dc-meta"><span class="code-pill tabular">${escapeHtml(bill.claimNumber || '—')}</span>${formatDcDate(bill.claimDate) ? `<span>เปิดเคลม ${escapeHtml(formatDcDate(bill.claimDate))}</span>` : ''}${dcText(bill.warehouse) ? `<span>คลัง ${escapeHtml(bill.warehouse)}</span>` : ''}</div>
+                  <div class="dc-card-title">${escapeHtml(bill.vendorName || 'ไม่ระบุ Vendor')}</div>
+                </div>
+                <div class="dc-badges">
+                  <span class="dc-badge ${cat.tone}">${escapeHtml(statusText)}</span>
+                  ${cat.overdue ? '<span class="dc-badge rose">เลยกำหนด</span>' : ''}
+                  ${renderDcDaysBadge(bill.daysOpen)}
+                </div>
+              </div>
+              <div class="dc-info-grid">
+                <div class="dc-info due${cat.overdue ? ' overdue' : ''}">
+                  <span>วันนัด / กำหนดติดตาม</span>
+                  <strong class="tabular">${escapeHtml(due || 'ยังไม่กำหนด')}</strong>
+                  ${due ? '<small>รูปแบบ วัน/เดือน/ปี ค.ศ.</small>' : ''}
+                </div>
+                <div class="dc-info">
+                  <span>ผลที่คาดว่าจะได้รับ</span>
+                  <strong>${escapeHtml(dcText(bill.expectedResolution) || '—')}</strong>
+                </div>
+                <div class="dc-info">
+                  <span>ข้อความล่าสุดจาก Vendor</span>
+                  <strong>${escapeHtml(latestNote || '—')}</strong>
+                </div>
+              </div>
+              <div>
+                <p class="dc-section-label">รายการเคลม (${escapeHtml(items.length.toLocaleString('th-TH'))})</p>
+                ${itemsHtml}
+              </div>
+              ${timelineHtml}
+              ${formHtml}
+              ${actionsHtml}
+            </article>
+          `;
+        }).join('')}</div>`;
+        if (live) live.textContent = `แสดงใบเคลม ${bills.length.toLocaleString('th-TH')} จาก ${dc.claimBills.length.toLocaleString('th-TH')} ใบ`;
+      }
+
+      function renderDcPolicies() {
+        const container = $('#dc-policies-list');
+        if (!container) return;
+        const dc = state.damageClaims;
+        const policies = filteredVendorPolicies();
+        const live = $('#dc-live-status');
+        if (!policies.length) {
+          container.innerHTML = dcText(dc.policyQuery)
+            ? renderDcEmpty('ไม่พบเงื่อนไข Vendor ตรงคำค้น', 'ลองค้นด้วยชื่อเรียกอื่นหรือล้างคำค้นหา', 'reset-policies')
+            : renderDcEmpty('ยังไม่มีเงื่อนไข Vendor', 'เพิ่มเงื่อนไขการเคลมเพื่อให้ทีมตอบลูกค้าและ Vendor ได้ตรงกัน', '');
+          if (live) live.textContent = 'ไม่พบเงื่อนไข Vendor';
+          return;
+        }
+        const canWrite = damageClaimsCanWrite();
+        container.innerHTML = `<div class="dc-policy-grid">${policies.map(p => {
+          const aliases = dcList(p.aliases);
+          const allowed = dcList(p.allowedResolutions);
+          const excluded = dcList(p.excludedConditions);
+          const steps = dcList(p.claimSteps);
+          const accepts = p.acceptsClaim === true ? 'yes' : p.acceptsClaim === false ? 'no' : 'unknown';
+          const days = Number(p.defaultFollowupDays);
+          const updated = formatDcDateTime(p.updatedAt);
+          return `
+            <article class="dc-card tone-${accepts === 'yes' ? 'emerald' : accepts === 'no' ? 'rose' : 'indigo'}" data-dc-policy-id="${escapeHtml(p.id || '')}">
+              <div class="dc-card-head">
+                <div>
+                  <div class="dc-card-title">${escapeHtml(p.vendorName || '—')}</div>
+                  ${aliases.length ? `<div class="dc-meta">ชื่อเรียก: ${escapeHtml(aliases.join(', '))}</div>` : ''}
+                </div>
+                <div class="dc-badges">
+                  <span class="dc-badge ${accepts === 'yes' ? 'emerald' : accepts === 'no' ? 'rose' : ''}">${accepts === 'yes' ? 'รับเคลม' : accepts === 'no' ? 'ไม่รับเคลม' : 'ยังไม่ระบุ'}</span>
+                  ${Number.isFinite(days) && days > 0 ? `<span class="dc-badge blue">ติดตามทุก ${escapeHtml(days.toLocaleString('th-TH'))} วัน</span>` : ''}
+                </div>
+              </div>
+              <div>
+                <p class="dc-section-label">วิธีชดเชยที่รับ</p>
+                <div class="dc-chip-list">${allowed.length ? allowed.map(a => `<span class="dc-chip">${escapeHtml(a)}</span>`).join('') : '<span class="dc-chip muted">ไม่ระบุ</span>'}</div>
+              </div>
+              ${excluded.length ? `<div>
+                <p class="dc-section-label">ไม่รับเคลมกรณี</p>
+                <div class="dc-chip-list">${excluded.map(x => `<span class="dc-chip warn">⚠ ${escapeHtml(x)}</span>`).join('')}</div>
+              </div>` : ''}
+              <div>
+                <p class="dc-section-label">ขั้นตอนการเคลม</p>
+                ${steps.length ? `<ol class="dc-steps">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>` : '<p class="dc-meta" style="margin:0">ยังไม่ระบุขั้นตอน</p>'}
+              </div>
+              ${dcText(p.notes) ? `<div class="dc-info"><span>หมายเหตุ</span><strong>${escapeHtml(p.notes)}</strong></div>` : ''}
+              ${updated || dcText(p.updatedBy) ? `<div class="dc-meta">อัปเดต${updated ? ` ${escapeHtml(updated)} น.` : ''}${dcText(p.updatedBy) ? ` · โดย ${escapeHtml(p.updatedBy)}` : ''}</div>` : ''}
+              ${canWrite ? `<div class="dc-actions"><button class="btn btn-secondary btn-sm mh-btn-touch" type="button" data-dc-action="edit-policy" data-dc-policy="${escapeHtml(p.id || '')}">แก้ไขเงื่อนไข</button></div>` : ''}
+            </article>
+          `;
+        }).join('')}</div>`;
+        if (live) live.textContent = `แสดงเงื่อนไข Vendor ${policies.length.toLocaleString('th-TH')} รายการ`;
+      }
+
+      function renderDamageClaims() {
+        const dc = state.damageClaims;
+        renderDamageClaimsHeader();
+        const statusEl = $('#dc-status-container');
+        const panels = $('#dc-panels');
+        const live = $('#dc-live-status');
+        if (!statusEl || !panels) return;
+        if (dc.loading && !dc.loaded) {
+          panels.hidden = true;
+          statusEl.setAttribute('aria-busy', 'true');
+          statusEl.innerHTML = '<div class="mh-skeleton-wrap" aria-label="กำลังโหลดข้อมูลของเสียและเคลม"><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div><div class="mh-skeleton-row"></div></div>';
+          return;
+        }
+        statusEl.removeAttribute('aria-busy');
+        if (dc.error) {
+          panels.hidden = true;
+          const isForbidden = dc.errorKind === 'forbidden';
+          const title = isForbidden ? 'ไม่มีสิทธิ์เข้าถึงข้อมูลของเสียและเคลม' : 'ไม่สามารถโหลดข้อมูลของเสียและเคลมได้';
+          statusEl.innerHTML = `
+            <div class="dc-status-wrap">
+              <div class="${isForbidden ? 'alert-banner' : 'alert-banner warn'}" role="alert" data-dc-error-kind="${escapeHtml(dc.errorKind || 'unavailable')}">
+                <div>
+                  <strong>${escapeHtml(title)}</strong>
+                  <p>${escapeHtml(dc.error)}</p>
+                </div>
+                ${isForbidden ? '' : '<button class="btn btn-secondary btn-sm" type="button" data-dc-action="retry">ลองอีกครั้ง</button>'}
+              </div>
+            </div>
+          `;
+          if (live) live.textContent = `${title}: ${dc.error}`;
+          return;
+        }
+        statusEl.replaceChildren();
+        if (!dc.loaded) {
+          panels.hidden = true;
+          return;
+        }
+        panels.hidden = false;
+        renderDcVendorOptions();
+        if (dc.subtab === 'claims') renderDcClaims();
+        else if (dc.subtab === 'policies') renderDcPolicies();
+        else renderDcDamaged();
+      }
+
+      function applyDamageClaimsResponse(res) {
+        const dc = state.damageClaims;
+        const kpi = res?.kpi && typeof res.kpi === 'object' ? res.kpi : {};
+        const objects = value => (Array.isArray(value) ? value.filter(x => x && typeof x === 'object') : []);
+        dc.kpi = {
+          openDamagedRows: dcCount(kpi.openDamagedRows),
+          openDamagedQty: dcCount(kpi.openDamagedQty),
+          scheduledReplacementCount: dcCount(kpi.scheduledReplacementCount),
+          pendingDiscountCount: dcCount(kpi.pendingDiscountCount),
+          overdueCount: dcCount(kpi.overdueCount),
+          policyCount: dcCount(kpi.policyCount)
+        };
+        dc.asOfBkk = typeof res?.asOfBkk === 'string' && res.asOfBkk.trim() ? res.asOfBkk.trim() : null;
+        dc.canWrite = res?.canWrite === true;
+        dc.damagedItems = objects(res?.damagedItems);
+        dc.claimBills = objects(res?.claimBills);
+        dc.vendorPolicies = objects(res?.vendorPolicies);
+        dc.loaded = true;
+        dc.error = null;
+        dc.errorKind = null;
+        if (dc.openForm && !dc.claimBills.some(b => dcText(b.id) === dc.openForm.billId)) dc.openForm = null;
+      }
+
+      async function loadDamageClaimsTab() {
+        if (!isDashboardStaff(state.user)) return;
+        const dc = state.damageClaims;
+        const generation = state.accessGeneration;
+        const reqSeq = ++dc.requestSeq;
+        dc.controller?.abort();
+        const controller = new AbortController();
+        dc.controller = controller;
+        const lists = $$('#tab-damage-claims .dc-list');
+        const canDim = dc.loaded && !dc.error;
+        dc.loading = true;
+        dc.error = null;
+        dc.errorKind = null;
+        if (canDim) {
+          lists.forEach(el => { el.classList.add('is-refreshing'); el.setAttribute('aria-busy', 'true'); });
+        } else {
+          renderDamageClaims();
+        }
+        try {
+          const res = await damageClaimsPost({ action: 'read' }, { controller });
+          if (generation !== state.accessGeneration || reqSeq !== dc.requestSeq) return;
+          applyDamageClaimsResponse(res);
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError' || err?.handled || err?.status === 401) return;
+          if (generation !== state.accessGeneration || reqSeq !== dc.requestSeq) return;
+          resetDamageClaimsResultsOnly();
+          dc.error = err?.message || 'ขณะนี้ไม่สามารถโหลดข้อมูลของเสียและเคลมได้ กรุณาลองใหม่อีกครั้ง';
+          dc.errorKind = 'unavailable';
+        } finally {
+          if (generation === state.accessGeneration && reqSeq === dc.requestSeq) {
+            dc.loading = false;
+            if (dc.controller === controller) dc.controller = null;
+            lists.forEach(el => { el.classList.remove('is-refreshing'); el.removeAttribute('aria-busy'); });
+            renderDamageClaims();
+          }
+        }
+      }
+
+      function setDcSavingUi(saving) {
+        $$('#tab-damage-claims .dc-inline-form button, #tab-damage-claims [data-dc-action^="open-"], #tab-damage-claims [data-dc-action="edit-policy"], #btn-dc-policy-save, #btn-dc-policy-add')
+          .forEach(btn => { btn.disabled = saving; });
+      }
+
+      async function submitDamageClaimsWrite(payload, successMessage) {
+        const dc = state.damageClaims;
+        if (!damageClaimsCanWrite() || dc.saving) return false;
+        const generation = state.accessGeneration;
+        const epoch = dc.epoch;
+        dc.saving = true;
+        setDcSavingUi(true);
+        try {
+          await damageClaimsPost(payload);
+          if (generation !== state.accessGeneration || epoch !== dc.epoch) return false;
+          toast(successMessage, 'ok');
+          return true;
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError' || err?.handled || err?.status === 401) return false;
+          if (generation !== state.accessGeneration || epoch !== dc.epoch) return false;
+          throw err;
+        } finally {
+          if (generation === state.accessGeneration && epoch === dc.epoch) {
+            dc.saving = false;
+            setDcSavingUi(false);
+          }
+        }
+      }
+
+      async function handleDcInlineFormSubmit(form) {
+        const dc = state.damageClaims;
+        const kind = form.dataset.dcForm;
+        const billId = form.dataset.dcBill || '';
+        const errBox = form.querySelector('[data-dc-form-error]');
+        const showErr = msg => { if (errBox) { errBox.textContent = msg; errBox.hidden = !msg; } };
+        showErr('');
+        if (!dc.claimBills.some(b => dcText(b.id) === billId)) {
+          showErr('ไม่พบใบเคลมนี้แล้ว กรุณารีเฟรช');
+          return;
+        }
+        let payload;
+        let successMessage;
+        if (kind === 'followup') {
+          const note = form.elements.note.value.trim();
+          const expectedActionDate = form.elements.expectedActionDate.value.trim();
+          const expectedResolution = form.elements.expectedResolution.value.trim();
+          if (!note) {
+            showErr('กรุณากรอกผลการติดต่อ Vendor');
+            form.elements.note.focus();
+            return;
+          }
+          if (expectedActionDate && !/^\d{4}-\d{2}-\d{2}$/.test(expectedActionDate)) {
+            showErr('รูปแบบวันนัดไม่ถูกต้อง');
+            form.elements.expectedActionDate.focus();
+            return;
+          }
+          payload = { action: 'add_follow_up', claimBillId: billId, note, expectedActionDate: expectedActionDate || null, expectedResolution };
+          successMessage = 'บันทึกผล Vendor แล้ว';
+        } else if (kind === 'receive') {
+          const receiptLocation = form.elements.receiptLocation.value.trim();
+          const note = form.elements.note.value.trim();
+          if (!receiptLocation) {
+            showErr('กรุณาระบุคลังหรือตำแหน่งที่เก็บสินค้า');
+            form.elements.receiptLocation.focus();
+            return;
+          }
+          payload = { action: 'mark_received', claimBillId: billId, receiptLocation, note };
+          successMessage = 'ยืนยันรับของครบแล้ว';
+        } else {
+          return;
+        }
+        try {
+          const ok = await submitDamageClaimsWrite(payload, successMessage);
+          if (!ok) return;
+          dc.openForm = null;
+          await loadDamageClaimsTab();
+        } catch (err) {
+          showErr(err?.message || 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        }
+      }
+
+      function openDcPolicyModal(policyId = '') {
+        if (!damageClaimsCanWrite()) return;
+        const dc = state.damageClaims;
+        const policy = policyId ? dc.vendorPolicies.find(p => dcText(p.id) === policyId) : null;
+        dc.editingPolicyId = policy ? dcText(policy.id) : null;
+        $('#dc-policy-form').reset();
+        $('#dc-policy-error').hidden = true;
+        $('#dc-policy-modal-title').textContent = policy ? 'แก้ไขเงื่อนไข Vendor' : 'เพิ่ม / แก้ไขเงื่อนไข Vendor';
+        $('#dc-policy-vendor').value = dcText(policy?.vendorName);
+        $('#dc-policy-aliases').value = dcList(policy?.aliases).join(', ');
+        $('#dc-policy-accepts').value = policy?.acceptsClaim === false ? 'false' : 'true';
+        const days = Number(policy?.defaultFollowupDays);
+        $('#dc-policy-days').value = policy && Number.isFinite(days) ? String(days) : '';
+        $('#dc-policy-resolutions').value = dcList(policy?.allowedResolutions).join('\n');
+        $('#dc-policy-excluded').value = dcList(policy?.excludedConditions).join('\n');
+        $('#dc-policy-steps').value = dcList(policy?.claimSteps).join('\n');
+        $('#dc-policy-notes').value = dcText(policy?.notes);
+        $('#btn-dc-policy-save').disabled = dc.saving;
+        openModal('dc-policy-modal');
+      }
+
+      async function handleDcPolicySubmit(e) {
+        e.preventDefault();
+        const errEl = $('#dc-policy-error');
+        const showErr = msg => { errEl.textContent = msg; errEl.hidden = !msg; };
+        showErr('');
+        const lines = value => String(value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const vendorName = $('#dc-policy-vendor').value.trim();
+        if (!vendorName) {
+          showErr('กรุณาระบุชื่อ Vendor');
+          $('#dc-policy-vendor').focus();
+          return;
+        }
+        const daysRaw = $('#dc-policy-days').value.trim();
+        let defaultFollowupDays = null;
+        if (daysRaw) {
+          const n = Number(daysRaw);
+          if (!Number.isInteger(n) || n < 1 || n > 90) {
+            showErr('จำนวนวันติดตามต้องเป็นจำนวนเต็ม 1–90');
+            $('#dc-policy-days').focus();
+            return;
+          }
+          defaultFollowupDays = n;
+        }
+        const payload = {
+          action: 'upsert_policy',
+          vendorName,
+          aliases: $('#dc-policy-aliases').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean),
+          acceptsClaim: $('#dc-policy-accepts').value === 'true',
+          allowedResolutions: lines($('#dc-policy-resolutions').value),
+          excludedConditions: lines($('#dc-policy-excluded').value),
+          claimSteps: lines($('#dc-policy-steps').value),
+          notes: $('#dc-policy-notes').value.trim(),
+          defaultFollowupDays
+        };
+        try {
+          const ok = await submitDamageClaimsWrite(payload, 'บันทึกเงื่อนไข Vendor แล้ว');
+          if (!ok) return;
+          state.damageClaims.editingPolicyId = null;
+          closeModal('dc-policy-modal');
+          await loadDamageClaimsTab();
+        } catch (err) {
+          showErr(err?.message || 'บันทึกเงื่อนไขไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        }
+      }
+
+      function setDcSubtab(key, moveFocus = false) {
+        if (!DAMAGE_CLAIMS_SUBTABS.includes(key)) return;
+        state.damageClaims.subtab = key;
+        renderDamageClaims();
+        if (moveFocus) $(`[data-dc-subtab="${key}"]`)?.focus();
+      }
+
       // ===== Event Wiring =====
       function bindEvents() {
         $('#login-form').addEventListener('submit', handleLoginSubmit);
@@ -9668,6 +10909,7 @@
         window.addEventListener('pagehide', () => {
           clearMembersHub({ clearQuery: true });
           clearLowStock({ clearQuery: true });
+          clearDamageClaims({ clearQuery: true });
           invalidateAdminDetailCaches();
         });
 
@@ -9734,6 +10976,109 @@
             void loadLowStockTab({ resetPage: true });
           }
         });
+
+        // Damage / Claim tab events (Plan 20261207-009)
+        $('#btn-dc-refresh').addEventListener('click', () => { void loadDamageClaimsTab(); });
+        $$('[data-dc-subtab]').forEach(btn => btn.addEventListener('click', () => setDcSubtab(btn.dataset.dcSubtab)));
+        $('#tab-damage-claims .mh-subtabs').addEventListener('keydown', e => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const idx = DAMAGE_CLAIMS_SUBTABS.indexOf(state.damageClaims.subtab);
+          const step = e.key === 'ArrowRight' ? 1 : -1;
+          e.preventDefault();
+          setDcSubtab(DAMAGE_CLAIMS_SUBTABS[(idx + step + DAMAGE_CLAIMS_SUBTABS.length) % DAMAGE_CLAIMS_SUBTABS.length], true);
+        });
+        $$('[data-dc-kpi]').forEach(card => card.addEventListener('click', () => {
+          const key = card.dataset.dcKpi;
+          if (key === 'damaged') { setDcSubtab('damaged'); return; }
+          state.damageClaims.claimFilter = DAMAGE_CLAIM_FILTERS.includes(key) ? key : 'all';
+          setDcSubtab('claims');
+        }));
+        const dcSearchFields = { 'dc-damaged-search': 'damagedQuery', 'dc-claims-search': 'claimsQuery', 'dc-policy-search': 'policyQuery' };
+        Object.entries(dcSearchFields).forEach(([inputId, key]) => {
+          $(`#${inputId}`).addEventListener('input', e => {
+            state.damageClaims[key] = e.target.value;
+            const clearBtn = $(`[data-dc-clear="${inputId}"]`);
+            if (clearBtn) clearBtn.hidden = !e.target.value;
+            if (state.damageClaims.loaded && !state.damageClaims.error) renderDamageClaims();
+          });
+        });
+        $$('[data-dc-clear]').forEach(btn => btn.addEventListener('click', () => {
+          const inputId = btn.dataset.dcClear;
+          const input = $(`#${inputId}`);
+          if (input) { input.value = ''; input.focus(); }
+          btn.hidden = true;
+          if (dcSearchFields[inputId]) state.damageClaims[dcSearchFields[inputId]] = '';
+          if (state.damageClaims.loaded && !state.damageClaims.error) renderDamageClaims();
+        }));
+        $('#dc-damaged-vendor').addEventListener('change', e => {
+          state.damageClaims.damagedVendor = e.target.value;
+          renderDamageClaims();
+        });
+        $$('[data-dc-dstatus]').forEach(btn => btn.addEventListener('click', () => {
+          const next = btn.dataset.dcDstatus;
+          state.damageClaims.damagedStatus = DAMAGE_STATUS_FILTERS.includes(next) ? next : 'all';
+          renderDamageClaims();
+        }));
+        $$('[data-dc-cfilter]').forEach(btn => btn.addEventListener('click', () => {
+          const next = btn.dataset.dcCfilter;
+          state.damageClaims.claimFilter = DAMAGE_CLAIM_FILTERS.includes(next) ? next : 'all';
+          renderDamageClaims();
+        }));
+        $('#btn-dc-policy-add').addEventListener('click', () => openDcPolicyModal());
+        $('#dc-policy-form').addEventListener('submit', handleDcPolicySubmit);
+        $('#tab-damage-claims').addEventListener('click', e => {
+          const btn = e.target.closest('[data-dc-action]');
+          if (!btn) return;
+          const dc = state.damageClaims;
+          const act = btn.dataset.dcAction;
+          if (act === 'retry') {
+            void loadDamageClaimsTab();
+          } else if (act === 'reset-damaged') {
+            dc.damagedQuery = '';
+            dc.damagedVendor = '';
+            dc.damagedStatus = 'all';
+            $('#dc-damaged-search').value = '';
+            $('[data-dc-clear="dc-damaged-search"]').hidden = true;
+            renderDamageClaims();
+          } else if (act === 'reset-claims') {
+            dc.claimsQuery = '';
+            dc.claimFilter = 'all';
+            $('#dc-claims-search').value = '';
+            $('[data-dc-clear="dc-claims-search"]').hidden = true;
+            renderDamageClaims();
+          } else if (act === 'reset-policies') {
+            dc.policyQuery = '';
+            $('#dc-policy-search').value = '';
+            $('[data-dc-clear="dc-policy-search"]').hidden = true;
+            renderDamageClaims();
+          } else if ((act === 'open-followup' || act === 'open-receive') && damageClaimsCanWrite() && !dc.saving) {
+            const billId = btn.dataset.dcBill || '';
+            dc.openForm = { billId, kind: act === 'open-receive' ? 'receive' : 'followup' };
+            renderDcClaims();
+            const form = $$('#dc-claims-list [data-dc-form]').find(f => f.dataset.dcBill === billId);
+            form?.querySelector('textarea, input')?.focus();
+          } else if (act === 'cancel-form') {
+            const billId = dc.openForm?.billId;
+            dc.openForm = null;
+            renderDcClaims();
+            if (billId) $$('#dc-claims-list [data-dc-action="open-followup"]').find(b => b.dataset.dcBill === billId)?.focus();
+          } else if (act === 'edit-policy' && !dc.saving) {
+            openDcPolicyModal(btn.dataset.dcPolicy || '');
+          }
+        });
+        $('#dc-claims-list').addEventListener('submit', e => {
+          const form = e.target.closest('[data-dc-form]');
+          if (!form) return;
+          e.preventDefault();
+          void handleDcInlineFormSubmit(form);
+        });
+        $('#dc-claims-list').addEventListener('toggle', e => {
+          const details = e.target;
+          const id = details?.dataset?.dcTimeline;
+          if (!id) return;
+          if (details.open) state.damageClaims.expanded.add(id);
+          else state.damageClaims.expanded.delete(id);
+        }, true);
 
         // KPI & Status filters
         $$('[data-kpi-status]').forEach(btn => {
@@ -10561,6 +11906,9 @@
           }
           if (state.activeTab === 'low-stock' && (state.lowStock.loaded || state.lowStock.error)) {
             renderLowStockList();
+          }
+          if (state.activeTab === 'damage-claims' && state.damageClaims.loaded && !state.damageClaims.error && state.damageClaims.subtab === 'damaged') {
+            renderDcDamaged();
           }
         };
         if (typeof mobileMq.addEventListener === 'function') {
