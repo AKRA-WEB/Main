@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Update the inline script hash when changing the script below; tests/main-csp.test.cjs checks it. -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-f94lgbUBwU74oQ9X4YpvftsTy+U6Ca95xWVImyYEuGM='; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-Z387yr9XzXqPufvj/a8F0ONXrHMPI6bKZuUyD9XO89M='; object-src 'none'; base-uri 'self'">
     <link rel="icon" href="assets/icons/bm.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/bm-192-v20261001-07.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -40,6 +40,16 @@
         .admin-overflow-guard { overflow-x: hidden; }
         #line-account-modal > section { max-height: 90vh; overflow-y: auto; }
         #user-count { background-color: #9a3412; }
+        #temporary-password-modal {
+            width: min(28rem, calc(100% - 2rem));
+            max-height: calc(100dvh - 2rem);
+            overflow: auto;
+            overflow-wrap: anywhere;
+        }
+        #temporary-password-modal::backdrop { background: rgba(15, 23, 42, .65); }
+        #temporary-password-modal button { min-height: 44px; }
+        #temporary-password-code { user-select: all; }
+        #interactive-role-grid button[aria-disabled="true"] { cursor: default; }
         #line-profile-note { color: #b45309; }
         #line-profile-refresh-btn, #line-profile-login-btn { min-height: 44px; }
         #line-profile-refresh-btn:hover { background: #e2e8f0; }
@@ -559,6 +569,22 @@
         </section>
     </main>
 
+    <dialog id="temporary-password-modal" role="dialog" aria-modal="true" aria-labelledby="temporary-password-title"
+        aria-describedby="temporary-password-notice temporary-password-warning"
+        class="rounded-2xl bg-white p-6 text-slate-800 shadow-2xl border-t-8 border-brand-orange">
+        <h2 id="temporary-password-title" class="text-xl font-bold text-brand-blue">รหัสผ่านชั่วคราวใช้ครั้งเดียว</h2>
+        <p id="temporary-password-user" class="mt-2 font-semibold"></p>
+        <code id="temporary-password-code" class="block mt-4 p-3 rounded-xl bg-slate-100 text-center text-xl font-mono font-bold text-brand-blue"></code>
+        <p id="temporary-password-expiry" class="mt-3 text-sm text-slate-600"></p>
+        <p id="temporary-password-notice" class="mt-2 text-sm text-slate-600"></p>
+        <p id="temporary-password-warning" class="mt-3 text-sm font-semibold text-[#9a3412]">ปิดหน้าต่างนี้แล้วจะดูรหัสเดิมซ้ำไม่ได้</p>
+        <p id="temporary-password-copy-status" role="status" class="mt-2 text-sm text-slate-600"></p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" id="copy-temporary-password-btn" autofocus class="rounded-xl bg-brand-blue px-4 py-2 font-semibold text-white">คัดลอกรหัสชั่วคราว</button>
+            <button type="button" id="close-temporary-password-btn" class="rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700">ปิด</button>
+        </div>
+    </dialog>
+
     <!-- 4. Modal เปลี่ยนรหัสผ่าน (Change Password Modal) -->
     <div id="change-password-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-brand-blue/60 backdrop-blur-sm hidden fade-in p-4" role="dialog" aria-modal="true" aria-labelledby="change-password-title">
         <section class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border-t-8 border-t-brand-orange relative overflow-hidden">
@@ -574,7 +600,7 @@
             </div>
             <form id="change-pwd-form" class="space-y-4" novalidate>
                 <div>
-                    <label for="curr-pwd-input" class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">รหัสผ่านปัจจุบัน (เข้าครั้งแรกใช้รหัสพนักงาน)</label>
+                    <label for="curr-pwd-input" class="block text-xs font-semibold text-slate-600 mb-1.5 ml-1">รหัสผ่านปัจจุบันหรือรหัสผ่านชั่วคราว</label>
                     <input type="password" id="curr-pwd-input" name="current-password" placeholder="กรอกรหัสผ่านปัจจุบัน" required autocomplete="current-password"
                         class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-brand-blue focus:ring-1 focus:ring-brand-blue/20 text-sm transition-colors shadow-inner">
                 </div>
@@ -701,7 +727,8 @@
             STORAGE_USER_DATA: "akra_user_data",
             STORAGE_APP_CONFIG: "akra_app_config"
         };
-        const CURRENT_VERSION = "20261203.08";
+        const CURRENT_VERSION = "20261207.01";
+        const TEMP_PASSWORD_EXPIRED_MESSAGE = 'รหัสผ่านชั่วคราวหมดอายุแล้ว กรุณาขอให้ผู้ดูแลระบบรีเซ็ตรหัสผ่านใหม่';
         const fontStylesheet = document.getElementById('main-fonts');
         if (fontStylesheet) {
             if (fontStylesheet.sheet) fontStylesheet.media = 'all';
@@ -1289,6 +1316,10 @@
                     : !state.authorizationLoaded || !state.userMutationEditorReady ? 'ยังแก้ไขไม่ได้ กรุณารีเฟรชข้อมูลล่าสุด หากยังไม่พร้อมให้โหลดหน้าเว็บใหม่'
                     : AdminInteractive.profileDirty() ? 'มีร่างข้อมูลผู้ใช้ที่ยังไม่ได้บันทึก' : 'แสดงข้อมูลล่าสุดที่บันทึกแล้ว';
             },
+            isEditingOwnAdmin: () => {
+                const profile = AdminInteractive.editingProfile;
+                return !!profile && profile.id === state.currentUserId && profile.roles.includes('ADMIN');
+            },
             resetProfile: () => {
                 AdminInteractive.editingProfile = null;
                 AdminInteractive.editingUserId = null;
@@ -1297,6 +1328,7 @@
                 AdminInteractive.profileUncertain = false;
                 document.getElementById('editor-id').value = '';
                 document.getElementById('editor-name').value = '';
+                document.getElementById('editor-avatar').textContent = '?';
                 document.getElementById('interactive-form').classList.add('hidden');
                 document.getElementById('empty-selection-state').classList.remove('hidden');
             },
@@ -1313,12 +1345,12 @@
                 }
                 AdminInteractive.syncProfileControls();
             },
-            runUserMutation: async (payload, successMessage) => {
+            runUserMutation: async (payload, successMessage, { discardPermissionDraft = false } = {}) => {
                 if (AdminInteractive.profileSaving || state.authorizationSaving || AdminInteractive.profileUncertain) return false;
                 if (!state.authorizationLoaded || !state.userMutationEditorReady || state.authorizationDirty) {
                     UI.showToast('กรุณารีเฟรชข้อมูลล่าสุด และบันทึกหรือยกเลิกร่างสิทธิ์บทบาทก่อน', 'warning'); return false;
                 }
-                if (AdminInteractive.userPermissionEditor && !AdminInteractive.userPermissionEditor.confirmLeave()) return false;
+                if (!discardPermissionDraft && AdminInteractive.userPermissionEditor && !AdminInteractive.userPermissionEditor.confirmLeave()) return false;
                 const profile = AdminInteractive.editingProfile;
                 if (AdminInteractive.editingUserId && (!profile || profile.id !== payload.id || !profile.identityId || !Number.isSafeInteger(profile.sessionVersion))) return false;
                 if (!profile && payload.action !== 'saveUser') return false;
@@ -1331,13 +1363,22 @@
                 AdminInteractive.syncAuthorizationControls('กำลังบันทึกข้อมูลผู้ใช้...');
                 let committed = false;
                 try {
-                    const result = await API.postAction(request);
-                    if (epoch !== state.sessionEpoch) return false;
-                    if (result?.status !== 'success') throw new Error('unconfirmed_user_mutation');
-                    committed = true;
-                    if (request.id === state.currentUserId) {
-                        UI.showToast(`${successMessage} กรุณาเข้าสู่ระบบใหม่`, 'success');
-                        App.handleLogout(); return true;
+                    {
+                        const result = await API.postAction(request);
+                        if (epoch !== state.sessionEpoch) return false;
+                        if (result?.status !== 'success') throw new Error('unconfirmed_user_mutation');
+                        committed = true;
+                        const resettingPassword = request.action === 'adminResetPassword';
+                        const targetsSelf = request.id === state.currentUserId;
+                        const showsPassword = (resettingPassword || request.expectedUser.mode === 'create') && result.temporaryPassword
+                            && App.openTemporaryPassword(request.id, resettingPassword ? profile.name : request.name, result, targetsSelf);
+                        if (targetsSelf) {
+                            if (!showsPassword) {
+                                App.handleLogout();
+                                UI.showToast(`${successMessage} กรุณาเข้าสู่ระบบใหม่`, 'success');
+                            }
+                            return true;
+                        }
                     }
                     AdminInteractive.editingUserId = request.id;
                     const reloaded = await AdminInteractive.fetchAdminData(true);
@@ -1346,6 +1387,14 @@
                     UI.showToast(successMessage, 'success'); return true;
                 } catch (error) {
                     if (epoch !== state.sessionEpoch) return false;
+                    if (error?.code === 'self_demotion_forbidden') {
+                        UI.showToast('ไม่สามารถถอดสิทธิ์ ADMIN หรือปิดใช้งานบัญชีของตัวเองได้', 'error');
+                        return false;
+                    }
+                    if (error?.code === 'last_active_admin_required') {
+                        UI.showToast('ต้องมีผู้ดูแลระบบ (ADMIN) ที่ใช้งานอยู่อย่างน้อย 1 คน', 'error');
+                        return false;
+                    }
                     AdminInteractive.profileUncertain = true;
                     state.authorizationLoaded = false;
                     const conflict = ['stale_user_profile', 'user_already_exists', 'client_update_required'].includes(error?.code);
@@ -1491,11 +1540,21 @@
                 let searchDebounceTimer = null;
                 document.getElementById('search-input').addEventListener('input', () => {
                     clearTimeout(searchDebounceTimer);
-                    searchDebounceTimer = setTimeout(AdminInteractive.renderUserList, 200);
+                    const epoch = state.sessionEpoch;
+                    searchDebounceTimer = setTimeout(() => {
+                        if (state.sessionEpoch === epoch) AdminInteractive.renderUserList();
+                    }, 200);
                 });
                 document.getElementById('interactive-form').addEventListener('submit', AdminInteractive.handleSave);
                 document.getElementById('btn-delete-user').addEventListener('click', AdminInteractive.handleDelete);
                 document.getElementById('btn-reset-user-pwd').addEventListener('click', AdminInteractive.handleResetPassword);
+                document.getElementById('copy-temporary-password-btn').addEventListener('click', App.copyTemporaryPassword);
+                document.getElementById('close-temporary-password-btn').addEventListener('click', () => App.closeTemporaryPassword());
+                document.getElementById('temporary-password-modal').addEventListener('cancel', event => {
+                    event.preventDefault();
+                    App.closeTemporaryPassword();
+                });
+                window.addEventListener('pagehide', () => App.closeTemporaryPassword());
                 document.getElementById('tab-btn-users')?.addEventListener?.('click', () => AdminInteractive.switchTab('users'));
                 document.getElementById('tab-btn-apps')?.addEventListener?.('click', () => AdminInteractive.switchTab('apps'));
                 document.getElementById('btn-new-user')?.addEventListener?.('click', AdminInteractive.setupNewUser);
@@ -1516,13 +1575,21 @@
             },
 
             handleResetPassword: async () => {
-                if (AdminInteractive.profileSaving || state.authorizationSaving) return;
-                if (!AdminInteractive.confirmProfileLeave()) return;
-                const id = AdminInteractive.editingUserId;
-                if(!id) return;
-                const name = state.users[id].name;
-                if (!confirm(`ยืนยันการรีเซ็ตรหัสผ่านของพนักงาน ${name} (${id}) กลับเป็นรหัสเริ่มต้น (รหัสพนักงาน) หรือไม่?`)) return;
-                return AdminInteractive.runUserMutation({ action: 'adminResetPassword', id }, `รีเซ็ตรหัสผ่านของพนักงาน ${name} สำเร็จแล้ว`);
+                if (AdminInteractive.profileSaving || state.authorizationSaving || AdminInteractive.profileUncertain) return;
+                const profile = AdminInteractive.editingProfile;
+                if (!profile) return;
+                const { id, name } = profile;
+                const epoch = state.sessionEpoch;
+                const discardsDraft = AdminInteractive.profileDirty() || AdminInteractive.userPermissionEditor?.pending();
+                const draftNotice = discardsDraft ? '\nข้อมูลหรือสิทธิ์ที่ยังไม่ได้บันทึกจะถูกยกเลิก' : '';
+                const approved = await window.BMDialog.ask(
+                    `รีเซ็ตรหัสผ่านของ ${name} (${id}) หรือไม่? ระบบจะสร้างรหัสผ่านชั่วคราวใช้ครั้งเดียว (หมดอายุใน 72 ชม.) และบังคับออกจากระบบทุกอุปกรณ์ของพนักงานคนนี้ทันที${draftNotice}`,
+                    { title: 'ยืนยันการรีเซ็ตรหัสผ่าน', variant: 'warning' }
+                );
+                if (!approved || epoch !== state.sessionEpoch || profile !== AdminInteractive.editingProfile) return;
+                return AdminInteractive.runUserMutation({ action: 'adminResetPassword', id }, `รีเซ็ตรหัสผ่านของพนักงาน ${name} สำเร็จแล้ว`, {
+                    discardPermissionDraft: discardsDraft === true
+                });
             },
 
             switchTab: (tabName) => {
@@ -1657,6 +1724,10 @@
 
                     div.className = `role-card cursor-pointer border-2 rounded-2xl p-4 flex flex-col items-center justify-center text-center transition-all duration-200 group relative overflow-hidden h-32 ${isActive ? 'active border-brand-orange bg-[#fffaf5]' : 'border-slate-200 hover:border-slate-300 bg-white'}`;
                     div.setAttribute('aria-pressed', String(isActive));
+                    if (r.val === 'ADMIN' && AdminInteractive.isEditingOwnAdmin()) {
+                        div.setAttribute('aria-disabled', 'true');
+                        div.title = 'ไม่สามารถถอดสิทธิ์ ADMIN จากบัญชีตัวเองได้';
+                    }
                     div.addEventListener('click', () => AdminInteractive.toggleRole(r.val));
                     
                     const iconBg = isActive ? 'bg-brand-orange text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-slate-200';
@@ -1678,6 +1749,10 @@
             toggleRole: (roleVal) => {
                 if (!state.authorizationLoaded || state.authorizationSaving || AdminInteractive.profileSaving || AdminInteractive.profileUncertain) return;
                 const idx = AdminInteractive.editingRoles.indexOf(roleVal);
+                if (roleVal === 'ADMIN' && idx !== -1 && AdminInteractive.isEditingOwnAdmin()) {
+                    UI.showToast('ไม่สามารถถอดสิทธิ์ ADMIN จากบัญชีตัวเองได้', 'warning');
+                    return;
+                }
                 if (idx === -1) AdminInteractive.editingRoles.push(roleVal);
                 else AdminInteractive.editingRoles.splice(idx, 1);
                 
@@ -1731,6 +1806,10 @@
                 const nameInput = document.getElementById('editor-name').value.trim().toUpperCase();
                 
                 if (!idInput || !nameInput) { UI.showToast("กรุณากรอกรหัสและชื่อพนักงาน", "warning"); return; }
+                if (AdminInteractive.isEditingOwnAdmin() && !AdminInteractive.editingRoles.includes('ADMIN')) {
+                    UI.showToast('ไม่สามารถถอดสิทธิ์ ADMIN จากบัญชีตัวเองได้', 'warning');
+                    return;
+                }
                 if (AdminInteractive.editingRoles.length === 0) { document.getElementById('role-error-msg').classList.remove('hidden'); return; }
 
                 return AdminInteractive.runUserMutation({ action: 'saveUser', id: idInput, name: nameInput, roles: [...AdminInteractive.editingRoles] }, 'บันทึกข้อมูลผู้ใช้สำเร็จ');
@@ -2652,16 +2731,123 @@
                 AKRA_SSO.openApp(app.url, app.id, pending.popup, true);
             },
 
+            temporaryPasswordGeneration: 0,
+            temporaryPasswordEndsSession: false,
+            openTemporaryPassword: (id, name, result, endsSession) => {
+                const expiry = new Date(result.temporaryPasswordExpiresAt);
+                if (!/^[A-HJ-NP-Z2-9]{4}(?:-[A-HJ-NP-Z2-9]{4}){2}$/.test(result.temporaryPassword)
+                    || !result.temporaryPasswordExpiresAt || !Number.isFinite(expiry.getTime())) return false;
+                const modal = document.getElementById('temporary-password-modal');
+                document.getElementById('temporary-password-user').textContent = `${name} (${id})`;
+                document.getElementById('temporary-password-code').textContent = result.temporaryPassword;
+                const expiryText = new Intl.DateTimeFormat('th-TH', {
+                    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok'
+                }).format(expiry);
+                document.getElementById('temporary-password-expiry').textContent = `หมดอายุ ${expiryText} (เวลาไทย) ใช้ได้ภายใน 72 ชม.`;
+                document.getElementById('temporary-password-notice').textContent = result.sessionsRevoked === true
+                    ? 'เซสชันเดิมทุกอุปกรณ์ถูกยกเลิกแล้ว พนักงานต้องตั้งรหัสผ่านใหม่ทันทีเมื่อเข้าสู่ระบบ'
+                    : 'พนักงานต้องตั้งรหัสผ่านใหม่ทันทีเมื่อเข้าสู่ระบบ';
+                App.temporaryPasswordEndsSession = endsSession;
+                App.temporaryPasswordGeneration += 1;
+                modal.showModal();
+                return true;
+            },
+            copyTemporaryPassword: async () => {
+                const modal = document.getElementById('temporary-password-modal');
+                const code = document.getElementById('temporary-password-code');
+                if (!modal.open || !code.textContent) return;
+                const generation = App.temporaryPasswordGeneration;
+                const isCurrent = () => modal.open && generation === App.temporaryPasswordGeneration;
+                const status = document.getElementById('temporary-password-copy-status');
+                if (navigator.clipboard?.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(code.textContent);
+                        if (isCurrent()) status.textContent = 'คัดลอกแล้ว';
+                        return;
+                    } catch (_) {
+                        if (!isCurrent()) return;
+                    }
+                }
+
+                const selection = window.getSelection();
+                if (!selection) {
+                    status.textContent = 'คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกและคัดลอกรหัสด้วยตนเอง';
+                    return;
+                }
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                let copied = false;
+                try { copied = document.execCommand?.('copy') === true; } catch (_) {}
+                if (copied) selection.removeAllRanges();
+                status.textContent = copied ? 'คัดลอกแล้ว' : 'คัดลอกอัตโนมัติไม่ได้ กรุณาคัดลอกรหัสที่เลือกไว้';
+            },
+            closeTemporaryPassword: (endSession = true) => {
+                const modal = document.getElementById('temporary-password-modal');
+                App.temporaryPasswordGeneration += 1;
+                const selection = modal.open && window.getSelection();
+                if (selection?.anchorNode && modal.contains(selection.anchorNode)) selection.removeAllRanges();
+                for (const id of ['user', 'code', 'expiry', 'notice', 'copy-status']) {
+                    document.getElementById(`temporary-password-${id}`).textContent = '';
+                }
+                const shouldLogout = endSession && App.temporaryPasswordEndsSession;
+                App.temporaryPasswordEndsSession = false;
+                if (modal.open) modal.close();
+                if (shouldLogout) App.handleLogout();
+            },
+
+            clearChangePasswordFields: () => {
+                for (const id of ['curr-pwd-input', 'new-pwd-input', 'confirm-pwd-input']) {
+                    document.getElementById(id).value = '';
+                }
+            },
+            dismissChangePasswordModal: () => {
+                App.clearChangePasswordFields();
+                document.getElementById('change-password-modal').classList.add('hidden');
+            },
+            exitChangePasswordModal: async () => {
+                if (App.passwordExitPending) return;
+                App.dismissChangePasswordModal();
+                if (!state.mustChangePassword) return;
+
+                App.passwordExitPending = true;
+                const epoch = state.sessionEpoch;
+                let revocationEpoch;
+                try {
+                    const change = App.passwordChange;
+                    if (change?.epoch === epoch) {
+                        change.exiting = true;
+                        // A successful password change replaces the device session that must be revoked.
+                        const result = await change.request.catch(() => null);
+                        if (state.sessionEpoch !== epoch && (!result?.token || state.sessionToken !== result.token)) return;
+                    }
+                    revocationEpoch = state.sessionEpoch;
+                    await App.signOut();
+                } finally {
+                    App.passwordExitPending = false;
+                    if (state.sessionEpoch === revocationEpoch && state.sessionToken) {
+                        if (state.mustChangePassword) App.openChangePasswordModal();
+                        else {
+                            UI.switchSection('dashboard-section');
+                            App.renderDashboard();
+                        }
+                    }
+                }
+            },
             openChangePasswordModal: () => {
+                if (App.passwordExitPending) return;
                 const pwdModal = document.getElementById('change-password-modal');
-                document.getElementById('change-pwd-form').reset();
+                App.clearChangePasswordFields();
                 const cancelText = document.getElementById('cancel-change-pwd-text');
                 if (cancelText) {
                     cancelText.innerText = state.mustChangePassword ? 'ออกจากระบบ' : 'ยกเลิก';
                 }
                 pwdModal.classList.remove('hidden');
                 lucide.createIcons({ root: pwdModal });
-                setTimeout(() => document.getElementById('curr-pwd-input').focus(), 0);
+                setTimeout(() => {
+                    if (!pwdModal.classList.contains('hidden')) document.getElementById('curr-pwd-input').focus();
+                }, 0);
             },
 
             init: async () => {
@@ -2753,15 +2939,8 @@
                 // การเปิด/ปิด Modal เปลี่ยนรหัสผ่าน
                 const pwdModal = document.getElementById('change-password-modal');
                 document.getElementById('change-pwd-btn').addEventListener('click', App.openChangePasswordModal);
-                const handleClosePwdModal = () => {
-                    if (state.mustChangePassword) {
-                        App.handleLogout();
-                    } else {
-                        pwdModal.classList.add('hidden');
-                    }
-                };
-                document.getElementById('close-pwd-modal-btn').addEventListener('click', handleClosePwdModal);
-                document.getElementById('cancel-change-pwd-btn').addEventListener('click', handleClosePwdModal);
+                document.getElementById('close-pwd-modal-btn').addEventListener('click', App.exitChangePasswordModal);
+                document.getElementById('cancel-change-pwd-btn').addEventListener('click', App.exitChangePasswordModal);
                 document.getElementById('change-pwd-form').addEventListener('submit', App.handleChangePassword);
 
                 // การเปิด/ปิด Modal ลืมรหัสผ่าน
@@ -2778,10 +2957,7 @@
                     if (!forgotModal.classList.contains('hidden')) forgotModal.classList.add('hidden');
                     const lineModal = document.getElementById('line-account-modal');
                     if (lineModal && !lineModal.classList.contains('hidden')) lineModal.classList.add('hidden');
-                    if (!pwdModal.classList.contains('hidden')) {
-                        if (state.mustChangePassword) App.handleLogout();
-                        else pwdModal.classList.add('hidden');
-                    }
+                    if (!pwdModal.classList.contains('hidden')) return App.exitChangePasswordModal();
                 });
 
                 const savedToken = safeStorage.getItem(CONFIG.STORAGE_SESSION);
@@ -2834,9 +3010,8 @@
                         }
                     } catch (e) {
                         if (e.code === 'invalid_or_expired_token') {
-                            pwdModal.classList.add('hidden');
-                            UI.showToast('เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่', 'warning');
                             App.handleLogout();
+                            UI.showToast('เซสชันหมดอายุหรือสิทธิ์ถูกเปลี่ยน กรุณาเข้าสู่ระบบใหม่', 'warning');
                         } else {
                             // Keep credentials for retry, but never expose cached private identity.
                             App.handleSessionRefreshFailure('ยังยืนยันเซสชันกับ BUYMORETH ไม่สำเร็จ กรุณารีโหลดหรือเข้าสู่ระบบใหม่');
@@ -2930,8 +3105,10 @@
                     if (!isCurrent()) return;
                     if (error.code === 'session_changed') {
                         App.showLoginError('เซสชันหมดอายุหรือเปลี่ยนแล้ว กรุณาเข้าสู่ระบบ BUYMORETH อีกครั้ง');
+                    } else if (error.code === 'temp_password_expired') {
+                        App.showLoginError(TEMP_PASSWORD_EXPIRED_MESSAGE, ['password-input'], 'password-input');
                     } else if (error.code === 'invalid_credentials' || error.message === 'invalid_credentials') {
-                        App.showLoginError('รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง (หากเข้าครั้งแรก ให้ใช้รหัสพนักงานเป็นรหัสผ่าน)', ['username-input', 'password-input'], 'password-input');
+                        App.showLoginError('รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง (หากเข้าครั้งแรกหรือลืมรหัสผ่าน กรุณาขอรหัสผ่านชั่วคราวจากผู้ดูแลระบบ)', ['username-input', 'password-input'], 'password-input');
                     } else if (error.code === 'invalid_password' || error.message === 'รหัสผ่านไม่ถูกต้อง' || (error.message && error.message.includes('รหัสผ่านไม่ถูกต้อง'))) {
                         App.showLoginError('รหัสผ่านไม่ถูกต้อง', ['password-input']);
                     } else if (error.code === 'user_not_found' || error.message === 'ไม่พบรหัสพนักงานนี้ในระบบ' || (error.message && error.message.includes('ไม่พบรหัสพนักงาน'))) {
@@ -2955,6 +3132,8 @@
 
             handleChangePassword: async (e) => {
                 e.preventDefault();
+                const changeSessionEpoch = state.sessionEpoch;
+                if (App.passwordExitPending || App.passwordChange?.epoch === changeSessionEpoch) return;
                 const currPwd = document.getElementById('curr-pwd-input').value.trim();
                 const newPwd = document.getElementById('new-pwd-input').value.trim();
                 const confirmPwd = document.getElementById('confirm-pwd-input').value.trim();
@@ -2975,41 +3154,51 @@
                 const btn = document.getElementById('submit-change-pwd-btn');
                 const btnText = document.getElementById('submit-change-pwd-text');
                 btn.disabled = true; btnText.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin mr-2 inline"></i> กำลังบันทึก...'; lucide.createIcons();
-                const changeSessionEpoch = state.sessionEpoch;
+                const change = { epoch: changeSessionEpoch, request: null, exiting: false };
+                App.passwordChange = change;
 
                 try {
-                    const data = await API.postAction({
+                    change.request = API.postAction({
                         action: "changePassword",
                         currentPassword: currPwd,
                         newPassword: newPwd
                     });
+                    const data = await change.request;
                     if (state.sessionEpoch !== changeSessionEpoch) return;
                     if (data && data.token) {
                         state.sessionEpoch += 1;
                         App.saveSession(data);
                     }
+                    if (change.exiting) return;
                     UI.showToast("เปลี่ยนรหัสผ่านใหม่สำเร็จแล้วครับ", "success");
-                    document.getElementById('change-password-modal').classList.add('hidden');
+                    App.dismissChangePasswordModal();
+                    UI.switchSection('dashboard-section');
                     App.renderDashboard();
                     App.runPendingNavigation();
                 } catch (error) {
-                    if (state.sessionEpoch !== changeSessionEpoch || error.code === 'session_changed') return;
-                    if (error.code === 'invalid_current_password') {
-                        UI.showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง (หากเข้าครั้งแรกให้ใช้รหัสพนักงาน)", "error");
+                    if (state.sessionEpoch !== changeSessionEpoch || change.exiting || error.code === 'session_changed') return;
+                    if (error.code === 'temp_password_expired') {
+                        App.clearChangePasswordFields();
+                        UI.showToast(TEMP_PASSWORD_EXPIRED_MESSAGE, 'error');
+                        document.getElementById('curr-pwd-input').focus();
+                    } else if (error.code === 'invalid_current_password') {
+                        UI.showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง", "error");
                         document.getElementById('curr-pwd-input').focus();
                     } else if (error.code === 'password_too_short' || error.message === 'password_too_short') {
                         UI.showToast("รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร", "error");
                         document.getElementById('new-pwd-input').focus();
                     } else if (error.code === 'invalid_or_expired_token' || error.code === 'stale_password' || error.code === 'mandatory_password_change_required') {
-                        UI.showToast("เซสชันหมดอายุหรือรหัสผ่านถูกเปลี่ยนแปลงแล้ว กรุณาเข้าสู่ระบบใหม่", "error");
-                        document.getElementById('change-password-modal').classList.add('hidden');
                         App.handleLogout();
+                        UI.showToast("เซสชันหมดอายุหรือรหัสผ่านถูกเปลี่ยนแปลงแล้ว กรุณาเข้าสู่ระบบใหม่", "error");
                     } else {
                         const userMsg = error.message && error.message !== 'request_failed' && !error.message.includes('fetch') ? error.message : "เปลี่ยนรหัสผ่านไม่สำเร็จ กรุณาลองใหม่อีกครั้ง";
                         UI.showToast(userMsg, "error");
                     }
                 } finally {
-                    btn.disabled = false; btnText.innerText = 'บันทึกรหัสผ่านใหม่'; lucide.createIcons();
+                    if (App.passwordChange === change) {
+                        App.passwordChange = null;
+                        btn.disabled = false; btnText.innerText = 'บันทึกรหัสผ่านใหม่'; lucide.createIcons();
+                    }
                 }
             },
 
@@ -3043,6 +3232,15 @@
                 window.AkraPush?.reset();
                 window.AkraShell?.reset();
                 state.sessionEpoch += 1;
+                window.BMDialog?.cancel();
+                App.dismissChangePasswordModal();
+                App.closeTemporaryPassword(false);
+                document.getElementById('interactive-user-list').textContent = '';
+                document.getElementById('search-input').value = '';
+                document.getElementById('user-count').textContent = '0';
+                document.getElementById('list-loading-state').classList.add('hidden');
+                document.getElementById('user-name-display').textContent = '';
+                document.getElementById('toast-container').textContent = '';
                 AdminInteractive.userPermissionEditor?.reset();
                 AdminInteractive.resetProfile();
                 state.authorizationSaving = false;

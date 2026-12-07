@@ -5,7 +5,7 @@ function fixture(send){
  const node=id=>{if(!nodes[id]){const classes=new Set(id==='interactive-form'?['hidden']:[]);nodes[id]={value:'',textContent:'',innerHTML:'',disabled:false,readOnly:false,focus(){},classList:{add:key=>classes.add(key),remove:key=>classes.delete(key),toggle(){},contains:key=>classes.has(key)}};}return nodes[id];};
  const state={sessionEpoch:1,currentUserId:'admin',authorizationLoaded:true,authorizationRevision:'before',authorizationSaving:false,authorizationDirty:false,userMutationEditorReady:true,
    users:{other:{name:'Other',identityId:'10000000-0000-4000-8000-000000000001',sessionVersion:1,roles:['WAREHOUSE'],explicitPermissions:[]}},roleConfig:[],appConfig:[]};
- const context=vm.createContext({state,document:{getElementById:node,querySelectorAll:()=>[]},confirm:()=>confirmResult,UI:{showToast:(...v)=>messages.push(v)},App:{handleLogout:()=>{state.sessionEpoch++;state.users={};}},
+ const context=vm.createContext({state,document:{getElementById:node,querySelectorAll:()=>[]},confirm:()=>confirmResult,window:{BMDialog:{ask:async()=>confirmResult}},UI:{showToast:(...v)=>messages.push(v)},App:{handleLogout:()=>{state.sessionEpoch++;state.users={};}},
    safeStorage:{setItem(){}},CONFIG:{},API:{postAction:async payload=>{calls.push(payload);return send?send(payload):{status:'success'};},sendLog(){}},lucide:{createIcons(){}}});
  vm.runInContext(html.slice(html.indexOf('        const AdminInteractive = {'),html.indexOf('        const LineAccount = {'))+'\nthis.admin=AdminInteractive;',context);
  const admin=context.admin;for(const method of ['renderUserList','renderRoleGrid','updateAppPreview','loadUserPermissions'])admin[method]=()=>{};
