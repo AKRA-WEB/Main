@@ -277,6 +277,50 @@ test('late clipboard completion and a pre-logout mutation response cannot repain
     assertOtpCleared(f);
 });
 
+test('a create response after pagehide cannot put the temporary password in the DOM', async () => {
+    const request = deferred();
+    const f = fixture({ post: () => request.promise });
+    f.admin.setupNewUser();
+    f.node('editor-id').value = 'new-staff';
+    f.node('editor-name').value = 'Fixture New';
+    f.admin.toggleRole('WAREHOUSE');
+
+    const saving = f.emit(f.node('interactive-form'), 'submit');
+    assert.equal(f.calls[0].action, 'saveUser');
+    assert.equal(f.calls[0].expectedUser.mode, 'create');
+    await f.emit(f.window, 'pagehide');
+    request.resolve(otpResult);
+    await saving;
+
+    assertOtpCleared(f);
+    assert.equal(f.state.sessionToken, 'fixture-session');
+});
+
+for (const target of ['staff', 'admin']) {
+    const isSelf = target === 'admin';
+    test((isSelf ? 'self-reset' : 'staff reset') + ' after pagehide keeps the result out of the DOM', async () => {
+        const request = deferred();
+        const f = fixture({ post: () => request.promise });
+        f.admin.selectUser(target);
+
+        const resetting = f.emit(f.node('btn-reset-user-pwd'), 'click');
+        await f.emit(f.resetDialog.children[2].children[1], 'click');
+        assert.deepEqual(f.calls.map(call => call.action), ['adminResetPassword']);
+        assert.equal(f.calls[0].id, target);
+        await f.emit(f.window, 'pagehide');
+        assert.equal(f.state.sessionToken, 'fixture-session');
+        request.resolve(otpResult);
+        await resetting;
+
+        assertOtpCleared(f);
+        assert.equal(f.state.sessionToken, isSelf ? null : 'fixture-session');
+        if (isSelf) {
+            assert.equal(f.sections.at(-1), 'login-section');
+            assert.equal(JSON.parse(f.storage.get('akra_main_session')).signedOut, true);
+        }
+    });
+}
+
 test('self-reset displays the one-time result before ending the already-revoked local session', async () => {
     const f = fixture({ post: () => otpResult });
     f.admin.selectUser('admin');
@@ -414,6 +458,27 @@ test('if replacement-session revocation fails, the valid session can retry logou
     assert.match(f.toasts.at(-1)[0], /ยังเพิกถอนเซสชันบนเซิร์ฟเวอร์ไม่ได้/);
     await f.app.signOut();
     assert.equal(f.state.sessionToken, null);
+});
+
+test('a new password matching the temporary password clears the new fields and keeps the form open', async () => {
+    const code = 'new_password_matches_temporary_password';
+    const f = fixture({ post: () => { throw Object.assign(Error(code), { code }); } });
+    f.state.mustChangePassword = true;
+    f.app.openChangePasswordModal();
+    f.runTimers();
+    f.node('curr-pwd-input').value = temporaryPassword;
+    f.node('new-pwd-input').value = f.node('confirm-pwd-input').value = 'abcd efgh jklm';
+
+    await f.emit(f.node('change-pwd-form'), 'submit');
+
+    assert.deepEqual(f.calls.map(call => call.action), ['changePassword']);
+    assert.deepEqual(f.toasts, [['กรุณาตั้งรหัสผ่านใหม่ให้ต่างจากรหัสผ่านชั่วคราว', 'error']]);
+    assert.equal(f.node('new-pwd-input').value, '');
+    assert.equal(f.node('confirm-pwd-input').value, '');
+    assert.equal(f.node('curr-pwd-input').value, temporaryPassword);
+    assert.equal(f.document.activeElement, f.node('new-pwd-input'));
+    assert.equal(f.node('change-password-modal').classList.contains('hidden'), false);
+    assert.equal(f.state.sessionToken, 'fixture-session');
 });
 
 test('ordinary password modal cancel wipes fields and keeps the current session', async () => {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Update the inline script hash when changing the script below; tests/main-csp.test.cjs checks it. -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-Z387yr9XzXqPufvj/a8F0ONXrHMPI6bKZuUyD9XO89M='; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-CPaygUMp+PKoLZjj1MJMhG1uyDZidHk5Isfm5Jnu6e8='; object-src 'none'; base-uri 'self'">
     <link rel="icon" href="assets/icons/bm.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/bm-192-v20261001-07.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -1364,6 +1364,7 @@
                 let committed = false;
                 try {
                     {
+                        const pageGeneration = App.temporaryPasswordGeneration;
                         const result = await API.postAction(request);
                         if (epoch !== state.sessionEpoch) return false;
                         if (result?.status !== 'success') throw new Error('unconfirmed_user_mutation');
@@ -1371,6 +1372,7 @@
                         const resettingPassword = request.action === 'adminResetPassword';
                         const targetsSelf = request.id === state.currentUserId;
                         const showsPassword = (resettingPassword || request.expectedUser.mode === 'create') && result.temporaryPassword
+                            && pageGeneration === App.temporaryPasswordGeneration
                             && App.openTemporaryPassword(request.id, resettingPassword ? profile.name : request.name, result, targetsSelf);
                         if (targetsSelf) {
                             if (!showsPassword) {
@@ -3181,6 +3183,11 @@
                         App.clearChangePasswordFields();
                         UI.showToast(TEMP_PASSWORD_EXPIRED_MESSAGE, 'error');
                         document.getElementById('curr-pwd-input').focus();
+                    } else if (error.code === 'new_password_matches_temporary_password') {
+                        document.getElementById('new-pwd-input').value = '';
+                        document.getElementById('confirm-pwd-input').value = '';
+                        UI.showToast('กรุณาตั้งรหัสผ่านใหม่ให้ต่างจากรหัสผ่านชั่วคราว', 'error');
+                        document.getElementById('new-pwd-input').focus();
                     } else if (error.code === 'invalid_current_password') {
                         UI.showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง", "error");
                         document.getElementById('curr-pwd-input').focus();
