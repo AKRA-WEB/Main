@@ -1268,7 +1268,233 @@
       }
       throw new Error(`ไม่รองรับ endpoint ${endpoint}`);
     }
-    return { handleAdmin, handleHub };
+
+    const DEMO_ADMIN_DM_CAPABILITIES = [
+      'store_read',
+      'ai_tool_router',
+      'pospos_stock',
+      'pospos_member_history',
+      'test_case_full_analytics',
+      'unrestricted_owner'
+    ];
+    const DEMO_ADMIN_DM_CAP_SET = new Set(DEMO_ADMIN_DM_CAPABILITIES);
+    const CROCKFORD_B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+    function generateDemoPairingCode() {
+      let chars = '';
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(8);
+        crypto.getRandomValues(bytes);
+        for (let i = 0; i < 8; i++) chars += CROCKFORD_B32[bytes[i] & 31];
+      } else {
+        for (let i = 0; i < 8; i++) chars += CROCKFORD_B32[Math.floor(Math.random() * 32)];
+      }
+      return `${chars.slice(0, 4)}-${chars.slice(4)}`;
+    }
+
+    const demoAdminDmUsers = [
+      {
+        mainUserId: 'demo-admin-1',
+        username: 'DEMO01',
+        displayName: 'ผู้จัดการทดสอบ (Demo)',
+        dmBinding: {
+          bound: true,
+          dmEnabled: true,
+          capabilities: [
+            'store_read',
+            'ai_tool_router',
+            'pospos_stock',
+            'pospos_member_history',
+            'test_case_full_analytics'
+          ],
+          lineDisplayName: 'Boss Demo LINE',
+          lineUserIdMasked: 'U4a9c…7e2f',
+          verifiedAt: isoOffset(-72),
+          verifiedByName: 'ผู้จัดการทดสอบ (Demo)',
+          lastActiveAt: isoOffset(-2)
+        },
+        activePairing: null
+      },
+      {
+        mainUserId: 'demo-admin-2',
+        username: 'ADMIN02',
+        displayName: 'คุณอรรถพล (ผู้บริหาร)',
+        dmBinding: {
+          bound: true,
+          dmEnabled: false,
+          capabilities: [
+            'store_read',
+            'ai_tool_router',
+            'pospos_stock',
+            'pospos_member_history',
+            'test_case_full_analytics',
+            'unrestricted_owner'
+          ],
+          lineDisplayName: 'Attapon AKRA',
+          lineUserIdMasked: 'U8b1d…3c4a',
+          verifiedAt: isoOffset(-120),
+          verifiedByName: 'คุณอรรถพล (ผู้บริหาร)',
+          lastActiveAt: isoOffset(-26)
+        },
+        activePairing: null
+      },
+      {
+        mainUserId: 'demo-admin-3',
+        username: 'ADMIN03',
+        displayName: 'คุณวิภา (ผู้อำนวยการ)',
+        dmBinding: null,
+        activePairing: null
+      }
+    ];
+
+    function handleAdminDm(body = {}, actor = { id: 'DEMO01', name: 'ผู้จัดการทดสอบ (Demo)', roles: ['ADMIN'] }) {
+      const roles = Array.isArray(actor?.roles)
+        ? actor.roles.map(r => String(r).trim().toUpperCase())
+        : [];
+      if (!roles.includes('ADMIN')) {
+        throw Object.assign(
+          new Error('เฉพาะบัญชี ADMIN เท่านั้นที่จัดการ DM ส่วนตัวได้'),
+          { status: 403, code: 'admin_only', error: 'admin_only' }
+        );
+      }
+
+      const nowMs = Date.now();
+      const ts = new Date(nowMs).toISOString();
+      const actorRawId = String(actor?.id || 'DEMO01').trim();
+      const actorUser = demoAdminDmUsers.find(
+        u => u.mainUserId === actorRawId || u.username.toUpperCase() === actorRawId.toUpperCase()
+      ) || demoAdminDmUsers[0];
+      const actorUserId = actorUser.mainUserId;
+      const actorDisplayName = actor?.name || actorUser.displayName;
+      const action = String(body?.action || '').trim();
+
+      const pruneExpiredPairing = (u) => {
+        if (u.activePairing && Date.parse(u.activePairing.expiresAt) <= nowMs) {
+          u.activePairing = null;
+        }
+      };
+
+      if (action === 'list') {
+        const admins = demoAdminDmUsers.map(u => {
+          pruneExpiredPairing(u);
+          return {
+            mainUserId: u.mainUserId,
+            username: u.username,
+            displayName: u.displayName,
+            isSelf: u.mainUserId === actorUserId,
+            dmBinding: u.dmBinding
+              ? {
+                  ...u.dmBinding,
+                  capabilities: [...u.dmBinding.capabilities]
+                }
+              : null,
+            activePairing: u.activePairing ? { ...u.activePairing } : null
+          };
+        });
+        return {
+          actorUserId,
+          admins,
+          availableCapabilities: [...DEMO_ADMIN_DM_CAPABILITIES],
+          serverNow: ts
+        };
+      }
+
+      const targetId = String(body?.targetMainUserId || '').trim();
+      const target = demoAdminDmUsers.find(u => u.mainUserId === targetId);
+      if (!target) {
+        throw Object.assign(
+          new Error('ไม่พบบัญชี ADMIN ที่เปิดใช้งานอยู่'),
+          { status: 400, code: 'target_not_active_admin', error: 'target_not_active_admin' }
+        );
+      }
+      pruneExpiredPairing(target);
+
+      if (action === 'issue_code') {
+        if (target.dmBinding && target.dmBinding.bound !== false) {
+          throw Object.assign(
+            new Error('ผู้ดูแลรายนี้เชื่อมต่อ LINE DM อยู่แล้ว กรุณายกเลิกสิทธิ์เดิมก่อนออกรหัสใหม่'),
+            { status: 409, code: 'already_bound', error: 'already_bound' }
+          );
+        }
+        const pairingCode = generateDemoPairingCode();
+        const ttlSeconds = 600;
+        const expiresAt = new Date(nowMs + ttlSeconds * 1000).toISOString();
+        target.activePairing = {
+          issuedAt: ts,
+          expiresAt,
+          issuedByName: actorDisplayName,
+          attemptsUsed: 0,
+          maxAttempts: 5
+        };
+        return {
+          pairingCode,
+          redeemCommand: `ยืนยันตัวตน ${pairingCode}`,
+          targetMainUserId: target.mainUserId,
+          targetDisplayName: target.displayName,
+          isSelf: target.mainUserId === actorUserId,
+          issuedAt: ts,
+          expiresAt,
+          ttlSeconds,
+          oneTimeOnly: true
+        };
+      }
+
+      if (action === 'update_binding') {
+        if (!target.dmBinding || target.dmBinding.bound === false) {
+          throw Object.assign(
+            new Error('ไม่พบการเชื่อมต่อ DM ของผู้ดูแลรายนี้'),
+            { status: 404, code: 'binding_not_found', error: 'binding_not_found' }
+          );
+        }
+        if (Object.hasOwn(body, 'capabilities')) {
+          if (!Array.isArray(body.capabilities)) {
+            throw Object.assign(
+              new Error('สิทธิ์ความสามารถที่เลือกไม่ถูกต้อง'),
+              { status: 400, code: 'invalid_capabilities', error: 'invalid_capabilities' }
+            );
+          }
+          const cleanCaps = [];
+          for (const raw of body.capabilities) {
+            const cap = String(raw || '').trim();
+            if (!DEMO_ADMIN_DM_CAP_SET.has(cap)) {
+              throw Object.assign(
+                new Error('สิทธิ์ความสามารถที่เลือกไม่ถูกต้อง'),
+                { status: 400, code: 'invalid_capabilities', error: 'invalid_capabilities' }
+              );
+            }
+            if (!cleanCaps.includes(cap)) cleanCaps.push(cap);
+          }
+          target.dmBinding.capabilities = cleanCaps;
+        }
+        if (typeof body.dmEnabled === 'boolean') {
+          target.dmBinding.dmEnabled = body.dmEnabled;
+        }
+        return {
+          ok: true,
+          targetMainUserId: target.mainUserId,
+          dmBinding: {
+            ...target.dmBinding,
+            capabilities: [...target.dmBinding.capabilities]
+          }
+        };
+      }
+
+      if (action === 'revoke') {
+        target.dmBinding = null;
+        target.activePairing = null;
+        return {
+          ok: true,
+          targetMainUserId: target.mainUserId,
+          revoked: true
+        };
+      }
+
+      throw Object.assign(
+        new Error(`ไม่รองรับคำสั่ง ${action || '(empty)'}`),
+        { status: 400, code: 'invalid_action', error: 'invalid_action' }
+      );
+    }
+
+    return { handleAdmin, handleHub, handleAdminDm };
   }
 
   global.createCaseDashboardDemoStore = createCaseDashboardDemoStore;

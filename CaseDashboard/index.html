@@ -862,6 +862,106 @@
     }
     .cmd-desc { font-size: 12.5px; color: var(--text-secondary); }
 
+    /* ===== Admin 1:1 DM Panel & Pairing Modal ===== */
+    .admin-dm-sub { margin: 2px 0 0; font-size: 12.5px; color: var(--text-muted); }
+    .admin-dm-policy-note {
+      margin: 0 20px 14px; padding: 10px 13px; border-radius: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-secondary); display: flex; align-items: flex-start; gap: 8px;
+    }
+    .admin-dm-list { padding: 0 20px 20px; display: grid; gap: 14px; min-width: 0; }
+    .admin-dm-card {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+      padding: 15px 16px; display: grid; gap: 12px; min-width: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-dm-card.is-saving { opacity: .72; }
+    .admin-dm-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; min-width: 0;
+    }
+    .admin-dm-identity { display: grid; gap: 2px; min-width: 0; }
+    .admin-dm-name-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .admin-dm-name { font-size: 15px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+    .admin-dm-username { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+    .admin-dm-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 9px 12px;
+      border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 12.5px; color: var(--text-secondary); min-width: 0;
+    }
+    .admin-dm-meta-item { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+    .admin-dm-meta-item code { font-family: var(--font-mono); font-weight: 700; color: var(--navy); }
+    .admin-dm-pending-note {
+      padding: 9px 12px; border-radius: 9px;
+      background: var(--blue-soft); border: 1px solid var(--blue-border);
+      font-size: 12.5px; color: var(--blue-text);
+    }
+    .admin-dm-controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .admin-dm-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-dm-switch {
+      display: inline-flex; align-items: center; gap: 9px; cursor: pointer;
+      font-size: 13px; font-weight: 600; color: var(--text); user-select: none;
+    }
+    .admin-dm-switch input {
+      appearance: none; -webkit-appearance: none;
+      width: 40px; height: 22px; border-radius: 999px; flex: 0 0 auto;
+      background: #cbd5e1; border: 1px solid #94a3b8; position: relative;
+      cursor: pointer; transition: background-color .16s ease, border-color .16s ease;
+    }
+    .admin-dm-switch input::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 16px; height: 16px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, .22);
+      transition: transform .16s ease;
+    }
+    .admin-dm-switch input:checked { background: var(--emerald); border-color: var(--emerald); }
+    .admin-dm-switch input:checked::after { transform: translateX(18px); }
+    .admin-dm-switch input:disabled { opacity: .55; cursor: not-allowed; }
+    .admin-dm-caps-wrap { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); min-width: 0; }
+    .admin-dm-caps-label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .admin-dm-caps {
+      display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0;
+    }
+    .admin-dm-cap-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft);
+      cursor: pointer; min-width: 0; transition: border-color .14s ease, background-color .14s ease;
+    }
+    .admin-dm-cap-item:hover { border-color: var(--border-strong); background: #fff; }
+    .admin-dm-cap-item.is-warning {
+      background: var(--rose-soft); border-color: var(--rose-border);
+    }
+    .admin-dm-cap-item input {
+      margin: 2px 0 0; width: 16px; height: 16px; accent-color: var(--accent); flex: 0 0 auto; cursor: pointer;
+    }
+    .admin-dm-cap-item.is-warning input { accent-color: var(--rose); }
+    .admin-dm-cap-body { display: grid; gap: 2px; min-width: 0; }
+    .admin-dm-cap-title {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.35;
+    }
+    .admin-dm-cap-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+    .admin-dm-cap-item.is-warning .admin-dm-cap-desc { color: var(--rose-text); }
+    .dm-pairing-warning {
+      padding: 11px 13px; border-radius: 10px;
+      background: var(--amber-soft); border: 1px solid var(--amber-border);
+      color: var(--amber-text); font-size: 12.5px; font-weight: 600; line-height: 1.5;
+    }
+    .dm-pairing-countdown {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 12px; border-radius: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      font-size: 13px; color: var(--text-secondary);
+    }
+    .dm-pairing-countdown strong { font-variant-numeric: tabular-nums; font-family: var(--font-mono); color: var(--navy); }
+    .dm-pairing-countdown.is-urgent { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber-text); }
+    .dm-pairing-countdown.is-urgent strong { color: var(--amber-text); }
+    .dm-pairing-steps {
+      margin: 0; padding-left: 18px; display: grid; gap: 4px;
+      font-size: 12.5px; color: var(--text-secondary);
+    }
+
     /* ===== Admin Question Review & Product Aliases Tab ===== */
     .review-summary-strip {
       padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--bg-soft);
@@ -957,6 +1057,15 @@
       .cb-cta-group { flex: 1 1 auto; }
       .cb-cta-group .btn { flex: 1 1 auto; }
       .toolbar, .panel-head, .panel-footer { padding-inline: 14px; }
+      .admin-dm-policy-note { margin: 0 14px 12px; }
+      .admin-dm-list { padding: 0 14px 14px; }
+      .admin-dm-card { padding: 13px 12px; }
+      .admin-dm-caps { grid-template-columns: minmax(0, 1fr); }
+      .admin-dm-controls { align-items: stretch; }
+      .admin-dm-actions { width: 100%; }
+      .admin-dm-actions .btn { flex: 1 1 auto; }
+      .pairing-code-box { flex-wrap: wrap; }
+      .pairing-code-box code, .pairing-code-box span { overflow-wrap: anywhere; }
       .select-control { max-width: none; flex: 1 1 140px; }
       .modal-backdrop { padding: 0; align-items: flex-end; }
       .modal-card { width: 100%; max-height: 94dvh; border-radius: 18px 18px 0 0; }
@@ -2123,6 +2232,32 @@
             </section>
           </div>
 
+          <!-- Admin-Only 1:1 LINE DM Pairing & Access Management -->
+          <section id="admin-dm-panel" class="panel" aria-label="แชตส่วนตัว 1:1 กับ Case-Bot (ADMIN เท่านั้น)" hidden>
+            <div class="panel-head">
+              <div class="panel-title-wrap">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <h2 class="panel-title">แชตส่วนตัว 1:1 กับ Case-Bot (ADMIN เท่านั้น)</h2>
+                    <span id="admin-dm-count-badge" class="count-badge">0 ADMIN</span>
+                  </div>
+                  <p class="admin-dm-sub">ผูกบัญชี LINE ส่วนตัวด้วยรหัสใช้ครั้งเดียว 10 นาที และควบคุมสิทธิ์การเข้าถึงข้อมูลรายบุคคล</p>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button id="btn-admin-dm-refresh" class="btn btn-secondary btn-sm" type="button">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg>
+                  รีเฟรชรายการ
+                </button>
+              </div>
+            </div>
+            <div class="admin-dm-policy-note">
+              <span><b>นโยบาย Phase 1:</b> อ่านอย่างเดียว + ถามตอบรูปภาพ · ข้อมูลต้นทุน / กำไร / GP ถูกปิดกั้นถาวร · ยอดขายและราคาขายจริงเปิดเป็นค่าเริ่มต้น (ปรับปิดได้รายบุคคล) · ข้อมูลติดต่อลูกค้า (PII) ปิดเป็นค่าเริ่มต้น</span>
+            </div>
+            <div id="admin-dm-error" class="inline-alert" style="margin:0 20px 14px" hidden></div>
+            <div id="admin-dm-list" class="admin-dm-list"></div>
+          </section>
+
           <!-- Interactive Command Cheat Sheet -->
           <section class="panel">
             <div class="panel-head">
@@ -3125,6 +3260,53 @@
     </section>
   </div>
 
+  <!-- ===== Modal 7B: Admin 1:1 DM One-Time Pairing Code ===== -->
+  <div id="dm-pairing-modal" class="modal-backdrop" hidden>
+    <section class="modal-card" style="width:min(500px,100%)" role="dialog" aria-modal="true" aria-labelledby="dm-pairing-title" tabindex="-1">
+      <header class="modal-head">
+        <div class="modal-head-left">
+          <div class="modal-icon" style="background:var(--accent-soft);color:var(--accent-hover)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h2 id="dm-pairing-title">รหัสยืนยันตัวตน 1:1 LINE DM</h2>
+            <p id="dm-pairing-sub">รหัสใช้ครั้งเดียว มีอายุ 10 นาที</p>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-icon btn-sm" type="button" data-close-modal="dm-pairing-modal" aria-label="ปิดหน้าต่าง">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="modal-body" style="display:grid;gap:12px">
+        <div class="dm-pairing-warning">
+          รหัสนี้แสดงเพียงครั้งเดียวและจะไม่ถูกบันทึกไว้บนเครื่อง เมื่อปิดหน้าต่างหรือหมดเวลา รหัสจะถูกล้างออกจากหน้าจอทันที
+        </div>
+        <div class="pairing-card">
+          <div>
+            <strong style="font-size:13.5px;color:var(--accent-hover)">คำสั่งสำหรับส่งในแชต 1:1 กับ Case-Bot</strong>
+            <p style="margin:3px 0 0;font-size:12.5px;color:var(--text-secondary)">คัดลอกข้อความด้านล่างแล้วส่งในแชตส่วนตัวกับ <code style="font-family:var(--font-mono)">@829dnwur</code></p>
+          </div>
+          <div class="pairing-code-box">
+            <code id="dm-pairing-command"></code>
+            <button id="btn-copy-dm-pairing" class="btn btn-primary btn-xs" type="button" disabled>คัดลอกคำสั่ง</button>
+          </div>
+        </div>
+        <div id="dm-pairing-countdown-box" class="dm-pairing-countdown">
+          <span>เวลาคงเหลือในการยืนยันตัวตน</span>
+          <strong id="dm-pairing-countdown">10:00</strong>
+        </div>
+        <ol class="dm-pairing-steps">
+          <li>เปิดแชตส่วนตัว (1:1) กับ LINE OA <b>Case-Bot (@829dnwur)</b></li>
+          <li>วางคำสั่ง <b>ยืนยันตัวตน XXXX-XXXX</b> แล้วกดส่ง</li>
+          <li>เมื่อบอตตอบยืนยันแล้ว กลับมากด <b>รีเฟรชรายการ</b> เพื่อดูสถานะล่าสุด</li>
+        </ol>
+      </div>
+      <footer class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close-modal="dm-pairing-modal">ปิดและล้างรหัสจากหน้าจอ</button>
+      </footer>
+    </section>
+  </div>
+
   <!-- ===== Modal 8: Confirmation Dialog ===== -->
   <div id="confirm-modal" class="modal-backdrop confirm-modal-backdrop" hidden>
     <section class="modal-card" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" tabindex="-1">
@@ -3321,7 +3503,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261207.01';
+      const CURRENT_VERSION = '20261211.01';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3486,6 +3668,42 @@
       const CASEBOT_MEMBER_INQUIRIES_URL = new URL('./staff/member-inquiries', CASEBOT_ADMIN_URL).href;
       const CASEBOT_LOW_STOCK_URL = new URL('./staff/low-stock', CASEBOT_ADMIN_URL).href;
       const CASEBOT_DAMAGE_CLAIMS_URL = new URL('./staff/damage-claims', CASEBOT_ADMIN_URL).href;
+      const CASEBOT_ADMIN_DM_URL = new URL('./admin/dm', CASEBOT_ADMIN_URL).href;
+
+      const ADMIN_DM_CAPABILITY_DEFS = [
+        {
+          key: 'store_read',
+          label: 'ค้นหาสินค้า / ตำแหน่ง / SOP',
+          desc: 'ดูข้อมูลสินค้า ตำแหน่งจัดเก็บ เอกสาร SOP และสถานะระบบแบบอ่านอย่างเดียว'
+        },
+        {
+          key: 'ai_tool_router',
+          label: 'ผู้ช่วย AI อ่านข้อมูล (Q&A + รูปภาพ)',
+          desc: 'ตอบคำถามอัจฉริยะและอ่านรูปภาพสินค้า/บิลแบบอ่านอย่างเดียวในแชต 1:1'
+        },
+        {
+          key: 'pospos_stock',
+          label: 'สต็อก POSPOS & DOH',
+          desc: 'ตรวจสอบสต็อกคงเหลือ ประวัติรับเข้า (PO/GR) และจำนวนวันคงเหลือ'
+        },
+        {
+          key: 'pospos_member_history',
+          label: 'ประวัติสมาชิก / คะแนน',
+          desc: 'ดูประวัติการซื้อ คะแนนสะสม และรายการสั่งจองของสมาชิก'
+        },
+        {
+          key: 'test_case_full_analytics',
+          label: 'ยอดขายบาท & ราคาขายจริงในบิล',
+          desc: 'ค่าเริ่มต้น: เปิด · ดูยอดขายบาทและราคาขายจริงในบิล (ไม่รวมต้นทุน/กำไร/GP)'
+        },
+        {
+          key: 'unrestricted_owner',
+          label: 'ข้อมูลติดต่อลูกค้า (PII)',
+          desc: 'ค่าเริ่มต้น: ปิด · อนุญาตให้แสดงเบอร์โทร ที่อยู่จัดส่ง และพิกัดแผนที่ของลูกค้า',
+          warningBadge: 'PII · ระวัง'
+        }
+      ];
+      const ADMIN_DM_CAPABILITY_ALLOWLIST = new Set(ADMIN_DM_CAPABILITY_DEFS.map(c => c.key));
 
       function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, ch => ({
@@ -3883,6 +4101,23 @@
           saving: false,
           editingPolicyId: null
         },
+        adminDm: {
+          actorUserId: null,
+          admins: [],
+          availableCapabilities: [],
+          serverNow: null,
+          clockOffsetMs: 0,
+          loading: false,
+          loaded: false,
+          error: null,
+          forbidden: false,
+          controller: null,
+          requestSeq: 0,
+          generation: 0,
+          savingTargetIds: new Set(),
+          ephemeralPairing: null,
+          countdownTimer: null
+        },
         accessGeneration: 0,
         dashboardRequest: 0,
         dashboardController: null,
@@ -4073,6 +4308,150 @@
               err.code = data?.error || 'request_failed';
               err.status = res.status;
               throw err;
+            }
+            return data || {};
+          } catch (err) {
+            if (externalSignal?.aborted || err?.aborted) {
+              throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+            }
+            throw err;
+          } finally {
+            window.clearTimeout(timer);
+            if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+          }
+        };
+
+        if (isMutation && window.AkraModule?.runMutation) {
+          return window.AkraModule.runMutation(run);
+        }
+        return run();
+      }
+
+      function adminDmErrorMessage(code, status, fallback) {
+        const map = {
+          admin_only: 'เฉพาะบัญชี ADMIN เท่านั้นที่จัดการ DM ส่วนตัวได้',
+          already_bound: 'ผู้ดูแลรายนี้เชื่อมต่อ LINE DM อยู่แล้ว กรุณายกเลิกสิทธิ์เดิมก่อนออกรหัสใหม่',
+          target_not_active_admin: 'ไม่พบบัญชี ADMIN ที่เปิดใช้งานอยู่',
+          rate_limited: 'ออกรหัสยืนยันถี่เกินกำหนด กรุณารอสักครู่แล้วลองใหม่',
+          invalid_capabilities: 'สิทธิ์ความสามารถที่เลือกไม่ถูกต้อง',
+          binding_not_found: 'ไม่พบการเชื่อมต่อ DM ของผู้ดูแลรายนี้',
+          unauthorized: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+        };
+        if (code && Object.hasOwn(map, code)) return map[code];
+        if (status === 403) return map.admin_only;
+        if (status === 401) return map.unauthorized;
+        return fallback || 'ติดต่อระบบจัดการ DM ส่วนตัวไม่สำเร็จ';
+      }
+
+      async function adminDmPost(body = {}, options = {}) {
+        if (!isExactAdminUser(state.user)) {
+          throw Object.assign(new Error(adminDmErrorMessage('admin_only', 403)), {
+            code: 'admin_only',
+            status: 403
+          });
+        }
+        const externalSignal = options?.signal || null;
+        if (externalSignal?.aborted) {
+          throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+        }
+        const accessGeneration = state.accessGeneration;
+        const action = String(body?.action || '').trim();
+        const isMutation = action !== '' && action !== 'list';
+
+        if (state.demo) {
+          const store = await ensureDemoStore();
+          await new Promise(r => window.setTimeout(r, 100));
+          if (accessGeneration !== state.accessGeneration || externalSignal?.aborted) {
+            throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+          }
+          try {
+            return store.handleAdminDm(body, {
+              id: state.user?.id || 'DEMO01',
+              name: state.user?.name || 'Demo',
+              roles: state.user?.roles || []
+            });
+          } catch (demoErr) {
+            const code = demoErr?.code || demoErr?.error || 'request_failed';
+            const status = demoErr?.status || 400;
+            if (status === 403) {
+              state.adminDm.forbidden = true;
+              clearAdminDmState({ hidePanel: true });
+            }
+            const err = new Error(adminDmErrorMessage(code, status, demoErr?.message));
+            err.code = code;
+            err.status = status;
+            throw err;
+          }
+        }
+
+        const token = dashboardToken();
+        if (!token) {
+          clearEphemeralDmPairing({ close: true });
+          handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+          throw Object.assign(new Error(adminDmErrorMessage('unauthorized', 401)), {
+            code: 'unauthorized',
+            status: 401
+          });
+        }
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        };
+        if (options?.idempotencyKey) {
+          headers['Idempotency-Key'] = options.idempotencyKey;
+        } else if (isMutation) {
+          headers['Idempotency-Key'] = typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `dm-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        const run = async () => {
+          const controller = new AbortController();
+          const onExternalAbort = () => controller.abort();
+          if (externalSignal) {
+            if (externalSignal.aborted) {
+              throw Object.assign(new Error('aborted'), { name: 'AbortError', aborted: true });
+            }
+            externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+          }
+          const timer = window.setTimeout(() => controller.abort(), 25000);
+          try {
+            const res = await fetch(CASEBOT_ADMIN_DM_URL, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(body),
+              cache: 'no-store',
+              signal: controller.signal
+            });
+            const data = await res.json().catch(() => null);
+            if (accessGeneration !== state.accessGeneration) {
+              throw Object.assign(new Error('เซสชัน AKRA Main เปลี่ยนแล้ว'), { name: 'AbortError', aborted: true });
+            }
+            if (res.status === 401) {
+              clearEphemeralDmPairing({ close: true });
+              handleSessionInvalid('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+              throw Object.assign(new Error(adminDmErrorMessage('unauthorized', 401)), {
+                code: 'unauthorized',
+                status: 401
+              });
+            }
+            if (res.status === 403) {
+              // NEVER call denyDashboardAccess() on 403 admin_only; hide Admin DM panel cleanly.
+              state.adminDm.forbidden = true;
+              clearAdminDmState({ hidePanel: true });
+              const code = data?.error || 'admin_only';
+              throw Object.assign(new Error(adminDmErrorMessage(code, 403, data?.message)), {
+                code,
+                status: 403
+              });
+            }
+            if (!res.ok) {
+              const code = data?.error || 'request_failed';
+              throw Object.assign(new Error(adminDmErrorMessage(code, res.status, data?.message)), {
+                code,
+                status: res.status
+              });
             }
             return data || {};
           } catch (err) {
@@ -4792,6 +5171,8 @@
         clearMembersHub({ clearQuery: true });
         clearLowStock({ clearQuery: true });
         clearDamageClaims({ clearQuery: true });
+        state.adminDm.forbidden = false;
+        clearAdminDmState({ hidePanel: true });
         $('#drawer-body').replaceChildren();
         state.members = {
           view: 'all',
@@ -4865,10 +5246,13 @@
           refreshed: (newToken, newUser) => {
             if (!isDashboardStaff(newUser)) { denyDashboardAccess(); return; }
             if (dashboardAccessKey(newUser) !== dashboardAccessKey(state.user)) clearDashboardAccess();
-            else if (newToken !== state.token && (state.members.hubController || state.members.detailController || state.lowStock.controller || state.damageClaims.controller || state.damageClaims.saving)) {
+            else if (newToken !== state.token && (state.members.hubController || state.members.detailController || state.lowStock.controller || state.damageClaims.controller || state.damageClaims.saving || state.adminDm.controller || state.adminDm.ephemeralPairing)) {
               clearMembersHub({ clearQuery: false });
               clearLowStock({ clearQuery: false });
               clearDamageClaims({ clearQuery: false });
+              clearEphemeralDmPairing({ close: true });
+              state.adminDm.controller?.abort();
+              state.adminDm.controller = null;
             }
             state.token = newToken;
             state.user = newUser;
@@ -5009,6 +5393,8 @@
           state.token = 'demo-token';
           if (roleParam === 'staff') {
             state.user = { id: 'STAFF01', name: 'พนักงานหน้าร้าน (Fixture)', roles: ['STAFF'] };
+          } else if (roleParam === 'supervisor') {
+            state.user = { id: 'SUP01', name: 'หัวหน้างาน (Fixture)', roles: ['SUPERVISOR'] };
           } else if (roleParam === 'manager') {
             state.user = { id: 'MGR01', name: 'หัวหน้าทีม (Fixture)', roles: ['MANAGER'] };
           } else {
@@ -5257,6 +5643,7 @@
         const preBtn = $('#btn-preorder-create');
         if (preBtn) preBtn.hidden = !isAdmin;
         if (!isExactAdminUser(state.user)) {
+          clearAdminDmState({ hidePanel: true });
           const hadAdminState = state.members.showAdminSpend
             || state.members.minMonthlyBaht != null
             || state.members.minDaysAbsent != null;
@@ -5294,6 +5681,10 @@
           if (state.members.loaded) renderMembersList();
         } else {
           state.members.toolbarDirty = true;
+        }
+        syncAdminDmPanelVisibility();
+        if (state.activeTab === 'line' && isExactAdminUser(state.user) && !state.adminDm.loaded && !state.adminDm.loading && !state.adminDm.forbidden) {
+          void loadAdminDmList();
         }
       }
 
@@ -5364,6 +5755,12 @@
         }
         if (tab === 'review' && hasAdminRole(state.user)) {
           if (!state.review.loaded && !state.review.loading) void refreshReviewTab();
+        }
+        if (tab === 'line') {
+          syncAdminDmPanelVisibility();
+          if (isExactAdminUser(state.user) && !state.adminDm.loaded && !state.adminDm.loading && !state.adminDm.forbidden) {
+            void loadAdminDmList();
+          }
         }
       }
 
@@ -6285,6 +6682,7 @@
         el.hidden = true;
         if (id === 'confirm-modal') state.confirmAction = null;
         if (id === 'alias-modal') state.editingAlias = null;
+        if (id === 'dm-pairing-modal') clearEphemeralDmPairing({ close: false });
         if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden && (!$('#member-detail-drawer') || $('#member-detail-drawer').hidden)) {
           document.body.classList.remove('modal-open');
         }
@@ -6292,6 +6690,7 @@
       }
 
       function closeAllModalsAndDrawer() {
+        clearEphemeralDmPairing({ close: false });
         closeProductBillsModal({ restoreFocus: false });
         $$('.modal-backdrop').forEach(m => { m.hidden = true; });
         $('#detail-drawer').hidden = true;
@@ -7116,8 +7515,513 @@
         }
       }
 
+      // ===== Tab 3: Admin-Only 1:1 LINE DM Management =====
+      function syncAdminDmPanelVisibility() {
+        const panel = $('#admin-dm-panel');
+        if (!panel) return;
+        const visible = isExactAdminUser(state.user) && !state.adminDm.forbidden;
+        panel.hidden = !visible;
+      }
+
+      function clearEphemeralDmPairing({ close = true } = {}) {
+        state.adminDm.generation++;
+        if (state.adminDm.countdownTimer) {
+          window.clearInterval(state.adminDm.countdownTimer);
+          state.adminDm.countdownTimer = null;
+        }
+        state.adminDm.ephemeralPairing = null;
+        const cmdEl = $('#dm-pairing-command');
+        if (cmdEl) cmdEl.textContent = '';
+        const subEl = $('#dm-pairing-sub');
+        if (subEl) subEl.textContent = '';
+        const countdownEl = $('#dm-pairing-countdown');
+        if (countdownEl) countdownEl.textContent = '';
+        const boxEl = $('#dm-pairing-countdown-box');
+        if (boxEl) boxEl.classList.remove('is-urgent');
+        const copyBtn = $('#btn-copy-dm-pairing');
+        if (copyBtn) copyBtn.disabled = true;
+        if (close) {
+          const modal = $('#dm-pairing-modal');
+          if (modal && !modal.hidden) {
+            modal.hidden = true;
+            if (!$$('.modal-backdrop').some(m => !m.hidden) && $('#detail-drawer').hidden && (!$('#member-detail-drawer') || $('#member-detail-drawer').hidden)) {
+              document.body.classList.remove('modal-open');
+            }
+          }
+        }
+      }
+
+      function clearAdminDmState({ hidePanel = true } = {}) {
+        clearEphemeralDmPairing({ close: true });
+        state.adminDm.controller?.abort();
+        state.adminDm.controller = null;
+        state.adminDm.requestSeq++;
+        state.adminDm.actorUserId = null;
+        state.adminDm.admins = [];
+        state.adminDm.availableCapabilities = [];
+        state.adminDm.serverNow = null;
+        state.adminDm.clockOffsetMs = 0;
+        state.adminDm.loading = false;
+        state.adminDm.loaded = false;
+        state.adminDm.error = null;
+        state.adminDm.savingTargetIds.clear();
+        const listEl = $('#admin-dm-list');
+        if (listEl) listEl.replaceChildren();
+        const errEl = $('#admin-dm-error');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+        const badgeEl = $('#admin-dm-count-badge');
+        if (badgeEl) badgeEl.textContent = '0 ADMIN';
+        if (hidePanel) {
+          const panel = $('#admin-dm-panel');
+          if (panel) panel.hidden = true;
+        }
+      }
+
+      function adminDmNowMs() {
+        return Date.now() + (Number.isFinite(state.adminDm.clockOffsetMs) ? state.adminDm.clockOffsetMs : 0);
+      }
+
+      function isActiveDmPairing(pairing) {
+        if (!pairing || !pairing.expiresAt) return false;
+        const expMs = Date.parse(pairing.expiresAt);
+        return Number.isFinite(expMs) && expMs > adminDmNowMs();
+      }
+
+      function normalizeAdminDmAvailableCaps(rawCaps) {
+        if (!Array.isArray(rawCaps) || !rawCaps.length) {
+          return ADMIN_DM_CAPABILITY_DEFS.map(c => c.key);
+        }
+        const keys = [];
+        for (const item of rawCaps) {
+          const key = typeof item === 'string' ? item.trim() : String(item?.key || '').trim();
+          if (ADMIN_DM_CAPABILITY_ALLOWLIST.has(key) && !keys.includes(key)) {
+            keys.push(key);
+          }
+        }
+        return keys.length ? keys : ADMIN_DM_CAPABILITY_DEFS.map(c => c.key);
+      }
+
+      function adminDmStatusMeta(admin) {
+        const b = admin?.dmBinding;
+        if (b && b.bound !== false) {
+          if (b.dmEnabled) {
+            return { label: 'ผูกแล้ว / เปิดใช้งาน', badgeClass: 'badge-closed' };
+          }
+          return { label: 'ผูกแล้ว / พักใช้งาน', badgeClass: 'badge-open' };
+        }
+        if (isActiveDmPairing(admin?.activePairing)) {
+          return { label: 'รอการยืนยัน', badgeClass: 'badge-in_progress' };
+        }
+        return { label: 'ยังไม่ผูก', badgeClass: 'badge-internal' };
+      }
+
+      function renderAdminDmPanel() {
+        syncAdminDmPanelVisibility();
+        const panel = $('#admin-dm-panel');
+        if (!panel || panel.hidden) return;
+        const listEl = $('#admin-dm-list');
+        const errEl = $('#admin-dm-error');
+        const countBadge = $('#admin-dm-count-badge');
+        const refreshBtn = $('#btn-admin-dm-refresh');
+        if (refreshBtn) refreshBtn.disabled = state.adminDm.loading;
+
+        if (state.adminDm.error) {
+          errEl.textContent = state.adminDm.error;
+          errEl.hidden = false;
+        } else {
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+
+        const admins = Array.isArray(state.adminDm.admins) ? state.adminDm.admins : [];
+        if (countBadge) {
+          const boundCount = admins.filter(a => a?.dmBinding && a.dmBinding.bound !== false).length;
+          countBadge.textContent = admins.length
+            ? `${boundCount}/${admins.length} ผูกแล้ว`
+            : '0 ADMIN';
+        }
+
+        if (state.adminDm.loading && !state.adminDm.loaded) {
+          listEl.innerHTML = `<div class="empty-state" style="padding:24px 12px"><p style="margin:0;color:var(--text-muted)">กำลังโหลดรายชื่อผู้ดูแลระบบ (ADMIN)...</p></div>`;
+          return;
+        }
+        if (!admins.length) {
+          listEl.innerHTML = `<div class="empty-state" style="padding:24px 12px"><p style="margin:0;color:var(--text-muted)">ไม่พบบัญชี ADMIN ที่เปิดใช้งานอยู่</p></div>`;
+          return;
+        }
+
+        const allowedKeys = normalizeAdminDmAvailableCaps(state.adminDm.availableCapabilities);
+        const capDefs = ADMIN_DM_CAPABILITY_DEFS.filter(def => allowedKeys.includes(def.key));
+
+        listEl.innerHTML = admins.map(admin => {
+          const targetId = String(admin.mainUserId || '');
+          const isSaving = state.adminDm.savingTargetIds.has(targetId);
+          const status = adminDmStatusMeta(admin);
+          const binding = admin?.dmBinding && admin.dmBinding.bound !== false ? admin.dmBinding : null;
+          const activePairing = !binding && isActiveDmPairing(admin?.activePairing) ? admin.activePairing : null;
+          const currentCaps = new Set(Array.isArray(binding?.capabilities) ? binding.capabilities : []);
+          const disabledAttr = isSaving ? ' disabled' : '';
+
+          const metaHtml = binding
+            ? `
+              <div class="admin-dm-meta">
+                <span class="admin-dm-meta-item">LINE: <strong>${escapeHtml(binding.lineDisplayName || 'ไม่ระบุชื่อ LINE')}</strong></span>
+                <span class="admin-dm-meta-item">ID: <code>${escapeHtml(binding.lineUserIdMasked || 'U…')}</code></span>
+                <span class="admin-dm-meta-item">ยืนยันเมื่อ: <span>${escapeHtml(formatLongDate(binding.verifiedAt))}</span></span>
+                <span class="admin-dm-meta-item">ใช้งานล่าสุด: <span>${escapeHtml(binding.lastActiveAt ? formatLongDate(binding.lastActiveAt) : 'ยังไม่มีประวัติใช้งาน')}</span></span>
+              </div>
+            `
+            : activePairing
+            ? `
+              <div class="admin-dm-pending-note">
+                มีรหัสยืนยันที่รอการส่งใน LINE · หมดอายุเวลา <b>${escapeHtml(formatDate(activePairing.expiresAt))}</b>
+                ${activePairing.issuedByName ? ` · ออกโดย ${escapeHtml(activePairing.issuedByName)}` : ''}
+                ${Number.isFinite(activePairing.attemptsUsed) && Number.isFinite(activePairing.maxAttempts)
+                  ? ` · ลองแล้ว ${activePairing.attemptsUsed}/${activePairing.maxAttempts} ครั้ง`
+                  : ''}
+              </div>
+            `
+            : `
+              <div class="admin-dm-meta">
+                <span class="admin-dm-meta-item">ยังไม่ได้ผูกบัญชี LINE ส่วนตัวกับ Case-Bot</span>
+              </div>
+            `;
+
+          const controlsHtml = binding
+            ? `
+              <div class="admin-dm-controls">
+                <label class="admin-dm-switch">
+                  <input type="checkbox" data-dm-toggle-enabled="${escapeHtml(targetId)}"${binding.dmEnabled ? ' checked' : ''}${disabledAttr}>
+                  <span>${binding.dmEnabled ? 'เปิดรับแชต 1:1 (DM)' : 'พักการใช้งานแชต 1:1'}</span>
+                </label>
+                <div class="admin-dm-actions">
+                  <button class="btn btn-danger-soft btn-sm" type="button" data-dm-revoke="${escapeHtml(targetId)}"${disabledAttr}>ยกเลิกการเชื่อมต่อ</button>
+                </div>
+              </div>
+              <div class="admin-dm-caps-wrap">
+                <span class="admin-dm-caps-label">สิทธิ์ความสามารถในแชต 1:1 (Phase 1 Read-Only)</span>
+                <div class="admin-dm-caps">
+                  ${capDefs.map(cap => {
+                    const checked = currentCaps.has(cap.key);
+                    const warnCls = cap.warningBadge ? ' is-warning' : '';
+                    return `
+                      <label class="admin-dm-cap-item${warnCls}">
+                        <input type="checkbox" data-dm-cap="${escapeHtml(cap.key)}" data-dm-target="${escapeHtml(targetId)}"${checked ? ' checked' : ''}${disabledAttr}>
+                        <span class="admin-dm-cap-body">
+                          <span class="admin-dm-cap-title">
+                            <span>${escapeHtml(cap.label)}</span>
+                            ${cap.warningBadge ? `<span class="badge badge-overdue">${escapeHtml(cap.warningBadge)}</span>` : ''}
+                          </span>
+                          <span class="admin-dm-cap-desc">${escapeHtml(cap.desc)}</span>
+                        </span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `
+            : `
+              <div class="admin-dm-controls">
+                <div class="admin-dm-actions">
+                  <button class="btn btn-primary btn-sm" type="button" data-dm-issue="${escapeHtml(targetId)}"${disabledAttr}>
+                    ${activePairing ? 'ออกรหัสใหม่ (แทนรหัสเดิม)' : 'ออกรหัสยืนยัน 10 นาที'}
+                  </button>
+                  ${activePairing ? `<button class="btn btn-danger-soft btn-sm" type="button" data-dm-revoke="${escapeHtml(targetId)}"${disabledAttr}>ยกเลิกรหัสที่ค้างอยู่</button>` : ''}
+                </div>
+              </div>
+            `;
+
+          return `
+            <article class="admin-dm-card${isSaving ? ' is-saving' : ''}" data-admin-dm-id="${escapeHtml(targetId)}">
+              <div class="admin-dm-head">
+                <div class="admin-dm-identity">
+                  <div class="admin-dm-name-row">
+                    <span class="admin-dm-name">${escapeHtml(admin.displayName || admin.username || targetId)}</span>
+                    ${admin.isSelf ? '<span class="badge badge-customer">คุณ</span>' : ''}
+                  </div>
+                  <span class="admin-dm-username">@${escapeHtml(admin.username || 'admin')}</span>
+                </div>
+                <span class="badge ${status.badgeClass}">${escapeHtml(status.label)}</span>
+              </div>
+              ${metaHtml}
+              ${controlsHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      async function loadAdminDmList({ silent = false } = {}) {
+        if (!isExactAdminUser(state.user) || state.adminDm.forbidden) {
+          syncAdminDmPanelVisibility();
+          return;
+        }
+        const accessGen = state.accessGeneration;
+        const reqSeq = ++state.adminDm.requestSeq;
+        state.adminDm.controller?.abort();
+        const controller = new AbortController();
+        state.adminDm.controller = controller;
+        const isCurrent = () => accessGen === state.accessGeneration
+          && reqSeq === state.adminDm.requestSeq
+          && isExactAdminUser(state.user);
+
+        state.adminDm.loading = true;
+        if (!silent) {
+          state.adminDm.error = null;
+          renderAdminDmPanel();
+        }
+        try {
+          const data = await adminDmPost({ action: 'list' }, { signal: controller.signal });
+          if (!isCurrent()) return;
+          state.adminDm.actorUserId = data.actorUserId || null;
+          state.adminDm.admins = Array.isArray(data.admins) ? data.admins : [];
+          state.adminDm.availableCapabilities = normalizeAdminDmAvailableCaps(data.availableCapabilities);
+          state.adminDm.serverNow = data.serverNow || null;
+          const serverMs = data.serverNow ? Date.parse(data.serverNow) : NaN;
+          state.adminDm.clockOffsetMs = Number.isFinite(serverMs) ? (serverMs - Date.now()) : 0;
+          state.adminDm.loaded = true;
+          state.adminDm.error = null;
+          renderAdminDmPanel();
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          if (!isCurrent()) return;
+          if (err?.status === 403 || err?.code === 'admin_only') {
+            return;
+          }
+          state.adminDm.error = err?.message || 'โหลดรายการ DM ส่วนตัวไม่สำเร็จ';
+          renderAdminDmPanel();
+        } finally {
+          if (isCurrent()) {
+            if (state.adminDm.controller === controller) state.adminDm.controller = null;
+            state.adminDm.loading = false;
+            renderAdminDmPanel();
+          }
+        }
+      }
+
+      function updateDmPairingCountdown() {
+        const ep = state.adminDm.ephemeralPairing;
+        if (!ep) {
+          clearEphemeralDmPairing({ close: true });
+          return;
+        }
+        const remainingMs = ep.expiresAtMs - Date.now();
+        if (remainingMs <= 0) {
+          clearEphemeralDmPairing({ close: true });
+          toast('รหัสยืนยันตัวตนหมดอายุแล้ว และถูกล้างออกจากหน้าจอ', 'warn');
+          if (state.activeTab === 'line' && isExactAdminUser(state.user)) {
+            void loadAdminDmList({ silent: true });
+          }
+          return;
+        }
+        const totalSec = Math.ceil(remainingMs / 1000);
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        const countdownEl = $('#dm-pairing-countdown');
+        if (countdownEl) {
+          countdownEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        const boxEl = $('#dm-pairing-countdown-box');
+        if (boxEl) {
+          boxEl.classList.toggle('is-urgent', totalSec <= 120);
+        }
+      }
+
+      function openDmPairingModal(issued) {
+        clearEphemeralDmPairing({ close: false });
+        const pairingCode = String(issued?.pairingCode || '').trim();
+        const redeemCommand = String(issued?.redeemCommand || (pairingCode ? `ยืนยันตัวตน ${pairingCode}` : '')).trim();
+        if (!redeemCommand) return;
+        const ttlSec = Number.isFinite(Number(issued?.ttlSeconds)) && Number(issued.ttlSeconds) > 0
+          ? Number(issued.ttlSeconds)
+          : 600;
+        const parsedExp = issued?.expiresAt ? Date.parse(issued.expiresAt) : NaN;
+        const expiresAtMs = Number.isFinite(parsedExp)
+          ? Math.max(Date.now() + 1000, parsedExp - (Number.isFinite(state.adminDm.clockOffsetMs) ? state.adminDm.clockOffsetMs : 0))
+          : (Date.now() + ttlSec * 1000);
+
+        state.adminDm.ephemeralPairing = {
+          pairingCode,
+          redeemCommand,
+          targetMainUserId: issued.targetMainUserId || '',
+          targetDisplayName: issued.targetDisplayName || '',
+          isSelf: Boolean(issued.isSelf),
+          issuedAt: issued.issuedAt || new Date().toISOString(),
+          expiresAtMs
+        };
+
+        const subEl = $('#dm-pairing-sub');
+        if (subEl) {
+          subEl.textContent = issued.targetDisplayName
+            ? `สำหรับ ${issued.targetDisplayName}${issued.isSelf ? ' (คุณ)' : ' (ผู้ดูแลรายอื่น)'} · ใช้ได้ครั้งเดียว`
+            : 'รหัสใช้ครั้งเดียว มีอายุ 10 นาที';
+        }
+        const cmdEl = $('#dm-pairing-command');
+        if (cmdEl) cmdEl.textContent = redeemCommand;
+        const copyBtn = $('#btn-copy-dm-pairing');
+        if (copyBtn) copyBtn.disabled = false;
+
+        updateDmPairingCountdown();
+        state.adminDm.countdownTimer = window.setInterval(updateDmPairingCountdown, 1000);
+        openModal('dm-pairing-modal');
+      }
+
+      async function executeIssueAdminDmCode(targetAdmin, { closeConfirmFirst = false } = {}) {
+        const targetId = String(targetAdmin?.mainUserId || '');
+        if (!targetId || state.adminDm.savingTargetIds.has(targetId)) return;
+        const accessGen = state.accessGeneration;
+        const dmGen = state.adminDm.generation;
+        state.adminDm.savingTargetIds.add(targetId);
+        renderAdminDmPanel();
+        try {
+          const issued = await adminDmPost({ action: 'issue_code', targetMainUserId: targetId });
+          // Drop stale late response if session, role, or pairing generation changed while in flight.
+          if (accessGen !== state.accessGeneration || dmGen !== state.adminDm.generation || !isExactAdminUser(state.user)) {
+            return;
+          }
+          if (closeConfirmFirst) closeModal('confirm-modal');
+          openDmPairingModal(issued);
+          toast('ออกรหัสยืนยันตัวตน 10 นาทีแล้ว (แสดงเพียงครั้งเดียว)', 'ok');
+          void loadAdminDmList({ silent: true });
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          toast(err?.message || 'ออกรหัสยืนยันตัวตนไม่สำเร็จ', 'err');
+          throw err;
+        } finally {
+          state.adminDm.savingTargetIds.delete(targetId);
+          if (accessGen === state.accessGeneration && isExactAdminUser(state.user)) {
+            renderAdminDmPanel();
+          }
+        }
+      }
+
+      function requestIssueAdminDmCode(targetAdmin) {
+        if (!targetAdmin || !isExactAdminUser(state.user)) return;
+        const hasPending = isActiveDmPairing(targetAdmin.activePairing);
+        const name = targetAdmin.displayName || targetAdmin.username || targetAdmin.mainUserId;
+        if (!targetAdmin.isSelf) {
+          openConfirmModal({
+            title: 'ออกรหัสยืนยันให้ผู้ดูแลรายอื่น',
+            sub: 'กรุณาส่งรหัสผ่านช่องทางที่ปลอดภัยเท่านั้น',
+            message: hasPending
+              ? `คุณกำลังจะออกรหัสยืนยันตัวตน 1:1 DM ใหม่ให้ ${name} ซึ่งจะยกเลิกรหัสเดิมที่ยังไม่ใช้งานทันที\n\nรหัสจะแสดงเพียงครั้งเดียวและมีอายุ 10 นาที`
+              : `คุณกำลังจะออกรหัสยืนยันตัวตน 1:1 DM ให้ ${name} (บัญชีผู้ดูแลรายอื่น)\n\nกรุณาส่งรหัสผ่านช่องทางส่วนตัวที่เชื่อถือได้เท่านั้น รหัสจะแสดงเพียงครั้งเดียวและมีอายุ 10 นาที`,
+            detail: `เป้าหมาย: ${name} (@${targetAdmin.username || 'admin'})`,
+            confirmLabel: 'ยืนยันออกรหัส',
+            confirmClass: 'btn-primary',
+            onConfirm: () => executeIssueAdminDmCode(targetAdmin, { closeConfirmFirst: true })
+          });
+          return;
+        }
+        if (hasPending) {
+          openConfirmModal({
+            title: 'ออกรหัสยืนยันใหม่แทนรหัสเดิม',
+            sub: 'รหัสเดิมที่ยังไม่ถูกใช้จะถูกยกเลิกทันที',
+            message: `บัญชีของคุณมีรหัสยืนยันตัวตนที่ยังไม่หมดอายุอยู่แล้ว ต้องการสร้างรหัสใหม่แทนหรือไม่?`,
+            detail: `เป้าหมาย: ${name} (คุณ)`,
+            confirmLabel: 'ออกรหัสใหม่',
+            confirmClass: 'btn-primary',
+            onConfirm: () => executeIssueAdminDmCode(targetAdmin, { closeConfirmFirst: true })
+          });
+          return;
+        }
+        void executeIssueAdminDmCode(targetAdmin).catch(() => {});
+      }
+
+      async function handleAdminDmUpdateBinding(targetMainUserId, patch, successMsg) {
+        const targetId = String(targetMainUserId || '');
+        if (!targetId || state.adminDm.savingTargetIds.has(targetId) || !isExactAdminUser(state.user)) return;
+        const accessGen = state.accessGeneration;
+        state.adminDm.savingTargetIds.add(targetId);
+        renderAdminDmPanel();
+        try {
+          const res = await adminDmPost({
+            action: 'update_binding',
+            targetMainUserId: targetId,
+            ...patch
+          });
+          if (accessGen !== state.accessGeneration || !isExactAdminUser(state.user)) return;
+          const idx = state.adminDm.admins.findIndex(a => a.mainUserId === targetId);
+          if (idx >= 0 && state.adminDm.admins[idx].dmBinding) {
+            const updatedBinding = res?.dmBinding || res?.binding || null;
+            if (updatedBinding && typeof updatedBinding === 'object') {
+              state.adminDm.admins[idx] = {
+                ...state.adminDm.admins[idx],
+                dmBinding: {
+                  ...state.adminDm.admins[idx].dmBinding,
+                  ...updatedBinding
+                }
+              };
+            } else {
+              state.adminDm.admins[idx] = {
+                ...state.adminDm.admins[idx],
+                dmBinding: {
+                  ...state.adminDm.admins[idx].dmBinding,
+                  ...(typeof patch.dmEnabled === 'boolean' ? { dmEnabled: patch.dmEnabled } : {}),
+                  ...(Array.isArray(patch.capabilities) ? { capabilities: [...patch.capabilities] } : {})
+                }
+              };
+            }
+          }
+          toast(successMsg || 'บันทึกสิทธิ์ 1:1 DM แล้ว', 'ok');
+          void loadAdminDmList({ silent: true });
+        } catch (err) {
+          if (err?.aborted || err?.name === 'AbortError') return;
+          toast(err?.message || 'อัปเดตสิทธิ์ 1:1 DM ไม่สำเร็จ', 'err');
+        } finally {
+          state.adminDm.savingTargetIds.delete(targetId);
+          if (accessGen === state.accessGeneration && isExactAdminUser(state.user)) {
+            renderAdminDmPanel();
+          }
+        }
+      }
+
+      function requestRevokeAdminDm(targetAdmin) {
+        if (!targetAdmin || !isExactAdminUser(state.user)) return;
+        const targetId = String(targetAdmin.mainUserId || '');
+        const name = targetAdmin.displayName || targetAdmin.username || targetId;
+        const isBound = Boolean(targetAdmin.dmBinding && targetAdmin.dmBinding.bound !== false);
+        openConfirmModal({
+          title: isBound ? 'ยกเลิกการเชื่อมต่อ 1:1 LINE DM' : 'ยกเลิกรหัสยืนยันตัวตนที่ค้างอยู่',
+          sub: 'มีผลทันทีในข้อความถัดไปของ Case-Bot',
+          message: isBound
+            ? `ยืนยันยกเลิกการเชื่อมต่อแชต 1:1 กับ Case-Bot ของ ${name} หรือไม่?\n\nบอตจะหยุดตอบแชตส่วนตัวของบัญชีนี้ทันที และต้องออกรหัสยืนยันใหม่หากต้องการใช้งานอีกครั้ง`
+            : `ยืนยันยกเลิกรหัสยืนยันตัวตนที่ยังไม่ได้ใช้งานของ ${name} หรือไม่?`,
+          detail: isBound && targetAdmin.dmBinding?.lineUserIdMasked
+            ? `${name} · LINE: ${targetAdmin.dmBinding.lineDisplayName || 'ไม่ระบุ'} (${targetAdmin.dmBinding.lineUserIdMasked})`
+            : `${name} (@${targetAdmin.username || 'admin'})`,
+          confirmLabel: isBound ? 'ยืนยันยกเลิกการเชื่อมต่อ' : 'ยืนยันยกเลิกรหัส',
+          confirmClass: 'btn-danger-soft',
+          onConfirm: async () => {
+            const accessGen = state.accessGeneration;
+            state.adminDm.savingTargetIds.add(targetId);
+            renderAdminDmPanel();
+            try {
+              await adminDmPost({
+                action: 'revoke',
+                targetMainUserId: targetId,
+                reason: isBound ? 'revoked_from_dashboard' : 'cancelled_pending_pairing'
+              });
+              if (accessGen !== state.accessGeneration || !isExactAdminUser(state.user)) return;
+              if (state.adminDm.ephemeralPairing?.targetMainUserId === targetId) {
+                clearEphemeralDmPairing({ close: true });
+              }
+              toast(isBound ? `ยกเลิกการเชื่อมต่อ 1:1 DM ของ ${name} แล้ว` : `ยกเลิกรหัสยืนยันของ ${name} แล้ว`, 'ok');
+              await loadAdminDmList({ silent: true });
+            } finally {
+              state.adminDm.savingTargetIds.delete(targetId);
+              if (accessGen === state.accessGeneration && isExactAdminUser(state.user)) {
+                renderAdminDmPanel();
+              }
+            }
+          }
+        });
+      }
+
       // ===== Tab 4 & 5: Product Aliases & Question Review (Admin) =====
-      function openConfirmModal({ title, sub = 'กรุณาตรวจสอบก่อนดำเนินการ', message, detail = '', confirmLabel = 'ยืนยันลบ', onConfirm }) {
+      function openConfirmModal({ title, sub = 'กรุณาตรวจสอบก่อนดำเนินการ', message, detail = '', confirmLabel = 'ยืนยันลบ', confirmClass = 'btn-danger-soft', onConfirm }) {
         state.confirmAction = onConfirm;
         $('#confirm-modal-title').textContent = title || 'ยืนยันการทำรายการ';
         $('#confirm-modal-sub').textContent = sub;
@@ -7131,6 +8035,7 @@
           detailEl.hidden = true;
         }
         const okBtn = $('#confirm-modal-ok');
+        okBtn.className = `btn ${confirmClass || 'btn-danger-soft'}`;
         okBtn.disabled = false;
         okBtn.textContent = confirmLabel;
         openModal('confirm-modal');
@@ -10910,6 +11815,7 @@
           clearMembersHub({ clearQuery: true });
           clearLowStock({ clearQuery: true });
           clearDamageClaims({ clearQuery: true });
+          clearAdminDmState({ hidePanel: true });
           invalidateAdminDetailCaches();
         });
 
@@ -11322,6 +12228,60 @@
           if (!btn) return;
           const cmd = LINE_COMMANDS[Number(btn.dataset.copyCmdIdx)]?.cmd;
           if (cmd) void copyText(cmd, 'คัดลอกคำสั่ง LINE แล้ว');
+        });
+
+        // Admin-Only 1:1 LINE DM events
+        $('#btn-admin-dm-refresh').addEventListener('click', () => {
+          void loadAdminDmList();
+        });
+        $('#btn-copy-dm-pairing').addEventListener('click', () => {
+          const cmd = state.adminDm.ephemeralPairing?.redeemCommand;
+          if (cmd) void copyText(cmd, 'คัดลอกคำสั่งยืนยันตัวตนแล้ว');
+        });
+        $('#admin-dm-list').addEventListener('click', e => {
+          const issueBtn = e.target.closest('[data-dm-issue]');
+          if (issueBtn) {
+            const target = state.adminDm.admins.find(a => a.mainUserId === issueBtn.dataset.dmIssue);
+            if (target) requestIssueAdminDmCode(target);
+            return;
+          }
+          const revokeBtn = e.target.closest('[data-dm-revoke]');
+          if (revokeBtn) {
+            const target = state.adminDm.admins.find(a => a.mainUserId === revokeBtn.dataset.dmRevoke);
+            if (target) requestRevokeAdminDm(target);
+          }
+        });
+        $('#admin-dm-list').addEventListener('change', e => {
+          const enabledInput = e.target.closest('[data-dm-toggle-enabled]');
+          if (enabledInput) {
+            const targetId = enabledInput.dataset.dmToggleEnabled;
+            const nextEnabled = Boolean(enabledInput.checked);
+            void handleAdminDmUpdateBinding(
+              targetId,
+              { dmEnabled: nextEnabled },
+              nextEnabled ? 'เปิดใช้งาน 1:1 DM แล้ว' : 'พักการใช้งาน 1:1 DM แล้ว'
+            );
+            return;
+          }
+          const capInput = e.target.closest('[data-dm-cap]');
+          if (capInput) {
+            const targetId = capInput.dataset.dmTarget;
+            const capKey = capInput.dataset.dmCap;
+            if (!ADMIN_DM_CAPABILITY_ALLOWLIST.has(capKey)) return;
+            const target = state.adminDm.admins.find(a => a.mainUserId === targetId);
+            if (!target?.dmBinding) return;
+            const nextSet = new Set(Array.isArray(target.dmBinding.capabilities) ? target.dmBinding.capabilities : []);
+            if (capInput.checked) nextSet.add(capKey);
+            else nextSet.delete(capKey);
+            const nextCaps = ADMIN_DM_CAPABILITY_DEFS
+              .map(c => c.key)
+              .filter(k => nextSet.has(k));
+            void handleAdminDmUpdateBinding(
+              targetId,
+              { capabilities: nextCaps },
+              'บันทึกสิทธิ์ความสามารถ 1:1 DM แล้ว'
+            );
+          }
         });
 
         // Confirmation Modal
