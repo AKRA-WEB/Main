@@ -1269,12 +1269,16 @@
       throw new Error(`ไม่รองรับ endpoint ${endpoint}`);
     }
 
-    const DEMO_ADMIN_DM_CAPABILITIES = [
+    const DEMO_ADMIN_DM_DEFAULT_CAPABILITIES = [
       'store_read',
       'ai_tool_router',
       'pospos_stock',
       'pospos_member_history',
       'test_case_full_analytics',
+      'dm_cost_profit'
+    ];
+    const DEMO_ADMIN_DM_CAPABILITIES = [
+      ...DEMO_ADMIN_DM_DEFAULT_CAPABILITIES,
       'unrestricted_owner'
     ];
     const DEMO_ADMIN_DM_CAP_SET = new Set(DEMO_ADMIN_DM_CAPABILITIES);
@@ -1299,13 +1303,7 @@
         dmBinding: {
           bound: true,
           dmEnabled: true,
-          capabilities: [
-            'store_read',
-            'ai_tool_router',
-            'pospos_stock',
-            'pospos_member_history',
-            'test_case_full_analytics'
-          ],
+          capabilities: [...DEMO_ADMIN_DM_DEFAULT_CAPABILITIES],
           lineDisplayName: 'Boss Demo LINE',
           lineUserIdMasked: 'U4a9c…7e2f',
           verifiedAt: isoOffset(-72),
@@ -1322,11 +1320,7 @@
           bound: true,
           dmEnabled: false,
           capabilities: [
-            'store_read',
-            'ai_tool_router',
-            'pospos_stock',
-            'pospos_member_history',
-            'test_case_full_analytics',
+            ...DEMO_ADMIN_DM_DEFAULT_CAPABILITIES,
             'unrestricted_owner'
           ],
           lineDisplayName: 'Attapon AKRA',

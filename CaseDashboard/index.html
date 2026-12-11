@@ -2252,7 +2252,7 @@
               </div>
             </div>
             <div class="admin-dm-policy-note">
-              <span><b>นโยบาย Phase 1:</b> อ่านอย่างเดียว + ถามตอบรูปภาพ · ข้อมูลต้นทุน / กำไร / GP ถูกปิดกั้นถาวร · ยอดขายและราคาขายจริงเปิดเป็นค่าเริ่มต้น (ปรับปิดได้รายบุคคล) · ข้อมูลติดต่อลูกค้า (PII) ปิดเป็นค่าเริ่มต้น</span>
+              <span><b>นโยบาย Phase 1:</b> อ่านอย่างเดียว + ถามตอบรูปภาพ · ยอดขาย ราคาขายจริง และต้นทุน / กำไร / GP เปิดเป็นค่าเริ่มต้นเฉพาะแชต 1:1 (ปรับปิดได้รายบุคคล · กลุ่ม LINE ยังปิดกั้นต้นทุนถาวร) · ข้อมูลติดต่อลูกค้า (PII) ปิดเป็นค่าเริ่มต้น</span>
             </div>
             <div id="admin-dm-error" class="inline-alert" style="margin:0 20px 14px" hidden></div>
             <div id="admin-dm-list" class="admin-dm-list"></div>
@@ -3503,7 +3503,7 @@
     (function () {
       'use strict';
 
-      const CURRENT_VERSION = '20261211.01';
+      const CURRENT_VERSION = '20261211.02';
       const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
       const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
       const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -3697,11 +3697,24 @@
           desc: 'ค่าเริ่มต้น: เปิด · ดูยอดขายบาทและราคาขายจริงในบิล (ไม่รวมต้นทุน/กำไร/GP)'
         },
         {
+          key: 'dm_cost_profit',
+          label: 'ต้นทุน / กำไร / GP (1:1)',
+          desc: 'ค่าเริ่มต้น: เปิด · ดูต้นทุนสินค้า แจ้งเตือนต้นทุน PO กำไรขั้นต้น และ %GP เฉพาะแชต 1:1'
+        },
+        {
           key: 'unrestricted_owner',
           label: 'ข้อมูลติดต่อลูกค้า (PII)',
           desc: 'ค่าเริ่มต้น: ปิด · อนุญาตให้แสดงเบอร์โทร ที่อยู่จัดส่ง และพิกัดแผนที่ของลูกค้า',
           warningBadge: 'PII · ระวัง'
         }
+      ];
+      const ADMIN_DM_DEFAULT_CAPABILITIES = [
+        'store_read',
+        'ai_tool_router',
+        'pospos_stock',
+        'pospos_member_history',
+        'test_case_full_analytics',
+        'dm_cost_profit'
       ];
       const ADMIN_DM_CAPABILITY_ALLOWLIST = new Set(ADMIN_DM_CAPABILITY_DEFS.map(c => c.key));
 
@@ -7662,7 +7675,7 @@
           const status = adminDmStatusMeta(admin);
           const binding = admin?.dmBinding && admin.dmBinding.bound !== false ? admin.dmBinding : null;
           const activePairing = !binding && isActiveDmPairing(admin?.activePairing) ? admin.activePairing : null;
-          const currentCaps = new Set(Array.isArray(binding?.capabilities) ? binding.capabilities : []);
+          const currentCaps = new Set(Array.isArray(binding?.capabilities) ? binding.capabilities : (binding ? ADMIN_DM_DEFAULT_CAPABILITIES : []));
           const disabledAttr = isSaving ? ' disabled' : '';
 
           const metaHtml = binding
@@ -12270,7 +12283,7 @@
             if (!ADMIN_DM_CAPABILITY_ALLOWLIST.has(capKey)) return;
             const target = state.adminDm.admins.find(a => a.mainUserId === targetId);
             if (!target?.dmBinding) return;
-            const nextSet = new Set(Array.isArray(target.dmBinding.capabilities) ? target.dmBinding.capabilities : []);
+            const nextSet = new Set(Array.isArray(target.dmBinding.capabilities) ? target.dmBinding.capabilities : ADMIN_DM_DEFAULT_CAPABILITIES);
             if (capInput.checked) nextSet.add(capKey);
             else nextSet.delete(capKey);
             const nextCaps = ADMIN_DM_CAPABILITY_DEFS
