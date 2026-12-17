@@ -105,7 +105,10 @@
     function acceptsMessage(event, source, origin) {
         return event.source === source && event.origin === origin && event.data?.channel === 'akra-shell' && event.data.version === 1;
     }
+    const MAX_KEEP_ALIVE = 3;
+    const pool = new Map();
     let host, panel, selector, status, frameHost, appNav, active = null, sequence = 0, readyTimer;
+    let lastPoolOwnerKey = '';
     const expandedApps = new Set();
     let pendingWorkflow = null;
     let workflowTimer, navigationKey = '';
@@ -434,26 +437,70 @@
         if (window.location.hash === next) return;
         window.history[replace ? 'replaceState' : 'pushState'](null, '', window.location.pathname + window.location.search + next);
     }
-    function removeFrame() {
+    function ownerFingerprint(state) {
+        return JSON.stringify([state.identityId || '', state.currentUserId || '', state.sessionEpoch,
+            state.sessionVersion ?? '', state.sessionAuthorizationRevision || '']);
+    }
+    function stopHeaderWatch(entry) {
+        if (!entry) return;
+        if (entry.headerRaf) {
+            (window.cancelAnimationFrame || clearTimeout)(entry.headerRaf);
+            entry.headerRaf = 0;
+        }
+        entry.headerObserver?.disconnect();
+        entry.headerObserver = null;
+    }
+    function evictEntry(id) {
+        const entry = pool.get(id);
+        if (!entry) return;
+        pool.delete(id);
+        stopHeaderWatch(entry);
+        if (active === entry) {
+            closeAppChooser();
+            clearTimeout(readyTimer);
+            clearPendingWorkflow();
+            active = null;
+            panel?.classList.remove('shell-child-header');
+        }
+        try { entry.frame.contentWindow?.AkraModule?.prepareLeave?.(); } catch (_) {}
+        entry.frame.remove?.();
+    }
+    function evictAll() {
         if (leaveDecision) { leaveDecision = null; window.BMDialog?.cancel(); }
         closeAppChooser();
         sequence += 1;
         clearTimeout(readyTimer);
         clearPendingWorkflow();
-        // The parent already confirmed navigation, or revoked this session.
-        if (active?.headerRaf) {
-            (window.cancelAnimationFrame || clearTimeout)(active.headerRaf);
-            active.headerRaf = 0;
-        }
-        active?.headerObserver?.disconnect();
-        try { active?.frame.contentWindow.AkraModule?.prepareLeave?.(); } catch (_) {}
+        for (const id of [...pool.keys()]) evictEntry(id);
         frameHost?.replaceChildren();
         active = null;
         panel?.classList.remove('shell-child-header');
     }
+    function parkActive() {
+        if (!active) return;
+        if (leaveDecision) { leaveDecision = null; window.BMDialog?.cancel(); }
+        closeAppChooser();
+        clearTimeout(readyTimer);
+        clearPendingWorkflow();
+        stopHeaderWatch(active);
+        if (!active.ready) {
+            evictEntry(active.id);
+            return;
+        }
+        active.frame.hidden = true;
+        active.frame.inert = true;
+        active.frame.setAttribute('aria-hidden', 'true');
+        active.frame.id = '';
+        active = null;
+        panel?.classList.remove('shell-child-header');
+    }
+    function removeFrame() {
+        evictAll();
+    }
     function reset() {
         if (!host) return;
-        removeFrame();
+        evictAll();
+        lastPoolOwnerKey = '';
         setVisible(false);
         suspended = false;
         // Logout deliberately removes the old user's route and module document.
@@ -461,7 +508,8 @@
     }
     function home(options = {}) {
         if (!host || (!options.confirmed && !confirmLeave(() => home({...options, confirmed:true})))) return false;
-        removeFrame();
+        if (options.confirmed && hasPendingWork()) evictEntry(active?.id);
+        else parkActive();
         setVisible(false);
         suspended = false;
         setRoute('', options.replace === true);
@@ -641,8 +689,40 @@
         if (!url) { host.notify('แอปนี้ยังไม่ได้ตั้งค่าเส้นทางที่รองรับ กรุณาติดต่อผู้ดูแล'); return false; }
         if (active?.id === id && !options.reload) { clearPendingWorkflow(); options.onOpened?.(); return true; }
         if (!options.force && !confirmLeave(() => open(id, {...options, force:true}))) return false;
-        removeFrame();
+        const nextOwnerKey = ownerFingerprint(state);
+        if (nextOwnerKey !== lastPoolOwnerKey) {
+            evictAll();
+            lastPoolOwnerKey = nextOwnerKey;
+        }
+        if (options.reload) {
+            evictEntry(id);
+        }
+        if (active && active.id !== id) {
+            if (options.force && hasPendingWork()) evictEntry(active.id);
+            else parkActive();
+        }
         suspended = false;
+        const pooled = !options.reload ? pool.get(id) : null;
+        if (pooled && pooled.ready && pooled.url === url && pooled.epoch === state.sessionEpoch && pooled.user === state.currentUserId) {
+            pool.delete(id);
+            pool.set(id, pooled);
+            active = pooled;
+            pooled.frame.id = 'shell-module-frame';
+            pooled.frame.hidden = false;
+            pooled.frame.inert = false;
+            pooled.frame.removeAttribute?.('aria-hidden');
+            setVisible(true);
+            panel?.classList[pooled.compactHeader ? 'add' : 'remove']('shell-child-header');
+            status.hidden = true;
+            document.getElementById('shell-retry').hidden = true;
+            populate();
+            setRoute(id, !!options.replace);
+            watchEmbeddedHeader(pooled.frame);
+            runPendingWorkflow();
+            options.onOpened?.();
+            return true;
+        }
+        evictEntry(id);
         const frame = document.createElement('iframe');
         frame.id = 'shell-module-frame';
         frame.title = host.label(app);
@@ -650,7 +730,15 @@
         // This is a trusted same-origin document adapter, not a security sandbox.
         // Each API must verify the current signed session and action permission.
         frame.hidden = true;
-        active = {id, frame, url, epoch:state.sessionEpoch, user:state.currentUserId, dirty:false, busy:false, ready:false, compactHeader:false, headerObserver:null};
+        const entry = {id, frame, url, epoch:state.sessionEpoch, user:state.currentUserId, dirty:false, busy:false, ready:false, compactHeader:false, headerObserver:null, headerRaf:0};
+        pool.set(id, entry);
+        while (pool.size > MAX_KEEP_ALIVE) {
+            const oldestKey = [...pool.keys()].find(key => key !== id);
+            if (!oldestKey) break;
+            evictEntry(oldestKey);
+        }
+        active = entry;
+        sequence += 1;
         const loadSequence = sequence;
         setVisible(true);
         status.hidden = false;
@@ -662,7 +750,7 @@
         frame.src = url;
         frameHost.appendChild(frame);
         readyTimer = setTimeout(() => {
-            if (active && sequence === loadSequence) showError('เปิดแอปไม่สำเร็จ กรุณาลองใหม่ หรือกลับหน้าหลัก');
+            if (active === entry && sequence === loadSequence) showError('เปิดแอปไม่สำเร็จ กรุณาลองใหม่ หรือกลับหน้าหลัก');
         },20000);
         options.onOpened?.();
         return true;
@@ -719,6 +807,21 @@
         if (!host) return;
         const state = host.state();
         populate();
+        const nextOwnerKey = ownerFingerprint(state);
+        if (!state.sessionToken || state.mustChangePassword || state.sessionRefreshFailed || nextOwnerKey !== lastPoolOwnerKey) {
+            for (const [id, entry] of [...pool.entries()]) {
+                if (entry !== active) evictEntry(id);
+            }
+            if (!state.sessionToken || state.mustChangePassword || state.sessionRefreshFailed) {
+                lastPoolOwnerKey = nextOwnerKey;
+            }
+        }
+        for (const [id, entry] of [...pool.entries()]) {
+            if (entry === active) continue;
+            if (!canLaunch(id, state) || entry.epoch !== state.sessionEpoch || entry.user !== state.currentUserId) {
+                evictEntry(id);
+            }
+        }
         if (active && state.sessionRefreshPending && active.epoch === state.sessionEpoch && active.user === state.currentUserId) {
             // A refresh is not a revocation: keep drafts, temporarily stop interaction.
             active.frame.inert = true;
@@ -726,12 +829,13 @@
             status.textContent = 'กำลังตรวจสอบเซสชันและสิทธิ์…';
             return;
         }
-        if (active && (!canLaunch(active.id,state) || active.epoch !== state.sessionEpoch || active.user !== state.currentUserId)) {
+        if (active && (!canLaunch(active.id,state) || active.epoch !== state.sessionEpoch || active.user !== state.currentUserId || state.sessionRefreshFailed)) {
             // Revocation/user change is not a cancellable leave: remove sensitive document.
-            removeFrame();
+            evictAll();
             suspended = true;
             showError('สิทธิ์หรือเซสชันเปลี่ยนแล้ว กรุณากลับหน้าหลัก');
         }
+        lastPoolOwnerKey = nextOwnerKey;
         if (active && !suspended) {
             active.frame.inert = false;
             if (active.ready) { clearTimeout(readyTimer); active.frame.hidden = false; status.hidden = true; }

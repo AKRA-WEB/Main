@@ -47,7 +47,7 @@ function setup(hostExtras = {}) {
     new vm.Script(fs.readFileSync(path.join(__dirname,'../js/unified-shell.js'),'utf8')).runInContext(context);
     const shell=window.AkraShell;
     shell.init({state:()=>state,label:app=>app.name,notify:message=>notices.push(message),home:()=>homes++,admin:()=>admins++,logout:()=>logouts++,...hostExtras});
-    const frame=()=>elements['shell-frame-host'].children[0];
+    const frame=()=>elements['shell-frame-host'].children.find(child=>child.id==='shell-module-frame');
     const message=(type,details={},source=frame()?.contentWindow)=>listeners.message({source,origin:location.origin,data:{channel:'akra-shell',version:1,type,...details}});
     const workflow=(id,index=0)=>elements['shell-app-nav'].children.find(group=>group.attrs['data-app-id']===id).children[1].children[index].listeners.click();
     const advance=(ms=100)=>{now+=ms;const pending=[...timers];timers.clear();pending.forEach(([,fn])=>fn());};
@@ -164,13 +164,45 @@ test('Main opts child diagnostics in only for exact akra_perf=1 without forwardi
         assert.equal(f.frame().src,'https://akra-web.github.io/TrackingPO/?shell=1');
     }
 });
-test('open keeps only one document and removes background Main from keyboard/accessibility flow',()=>{
-    const c=setup();c.shell.open('app-tracking');
+test('open keeps only one active document in keep-alive pool and removes background Main from keyboard/accessibility flow',()=>{
+    const c=setup();c.shell.open('app-tracking');c.message('ready');const first=c.frame();
     assert.equal(c.elements['dashboard-section'].inert,true);
     assert.equal(c.elements['dashboard-section'].attrs['aria-hidden'],'true');
-    c.shell.open('app-gr');assert.equal(c.elements['shell-frame-host'].children.length,1);
+    c.shell.open('app-gr');c.message('ready');
+    assert.equal(c.elements['shell-frame-host'].children.length,2);
+    assert.equal(first.hidden,true);assert.equal(first.inert,true);assert.equal(first.id,'');
+    assert.equal(c.frame().hidden,false);assert.equal(c.frame().inert,false);
     c.shell.home();assert.equal(c.elements['dashboard-section'].inert,false);
     assert.equal(c.elements['dashboard-section'].attrs['aria-hidden'],undefined);
+});
+
+test('keep-alive pool caps at 3 modules (LRU), preserves state on instant switch, and hard-evicts on reload/logout/expiry',()=>{
+    const c=setup();
+    c.state.appConfig.push(
+        {id:'app-w5',url:c.location.origin+'/AKRA/',roles:['ADMIN'],name:'W5'},
+        {id:'app-trd',url:c.location.origin+'/TRDAKRA/',roles:['ADMIN'],name:'TRD'}
+    );
+    c.shell.open('app-tracking');c.message('ready');const f1=c.frame();
+    c.shell.open('app-gr');c.message('ready');const f2=c.frame();
+    c.shell.open('app-w5');c.message('ready');const f3=c.frame();
+    assert.equal(c.elements['shell-frame-host'].children.length,3);
+    // Re-opening app-tracking reuses the pooled frame without creating a new iframe
+    c.shell.open('app-tracking');assert.equal(c.frame(),f1);
+    assert.equal(f1.hidden,false);assert.equal(f1.inert,false);
+    assert.equal(f3.hidden,true);assert.equal(f3.inert,true);
+    // Opening a 4th module evicts LRU (app-gr = f2)
+    c.shell.open('app-trd');c.message('ready');
+    assert.equal(c.elements['shell-frame-host'].children.length,3);
+    assert.equal(c.elements['shell-frame-host'].children.includes(f2),false);
+    assert.equal(f2.leaving,true);
+    // Manual reload evicts and replaces frame
+    const f4=c.frame();
+    c.shell.open('app-trd',{reload:true});
+    assert.notEqual(c.frame(),f4);assert.equal(f4.leaving,true);
+    c.message('ready');
+    // Session expiry/logout hard-evicts entire pool
+    c.shell.reset();
+    assert.equal(c.elements['shell-frame-host'].children.length,0);
 });
 test('dirty cancelled switch retains exact document and route',()=>{
     const c=setup();c.shell.open('app-tracking');const old=c.frame();

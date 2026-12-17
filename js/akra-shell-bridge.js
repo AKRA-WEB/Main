@@ -442,14 +442,15 @@
         const style = doc.createElement('style');
         style.id = 'akra-shell-embedded-navigation-style';
         style.textContent = `
+            [data-akra-shell-child-home], [data-akra-shell-child-logout], .trd-topbar__action--portal, [data-auth-main] { display: none !important; }
             @media (min-width: 768px) {
-                .gr-sidebar, #main-sidebar, #trd-module-nav, #desktop-primary-nav, .sidebar, .po-workflow-nav { display: none !important; }
+                .gr-sidebar, #main-sidebar, #trd-module-nav, #desktop-primary-nav, .sidebar, .po-workflow-nav, .cb-sidebar { display: none !important; }
                 #app-content { margin-left: 0 !important; padding-left: 0 !important; width: 100% !important; }
-                .gr-topbar, .gr-main, .trd-topbar, .app-header { margin-left: 0 !important; width: 100% !important; }
+                .gr-topbar, .gr-main, .trd-topbar, .app-header, .cb-main { margin-left: 0 !important; width: 100% !important; }
                 .gr-main { max-width: none !important; }
                 body.trdakra-shell #app-root { margin-left: 0 !important; width: 100% !important; }
                 body.trdakra-shell #main-view > div { width: calc(100% - 48px) !important; }
-                .app-shell { grid-template-columns: minmax(0, 1fr) !important; }
+                .app-shell, .cb-shell { grid-template-columns: minmax(0, 1fr) !important; }
                 #app-shell > main { width: 100% !important; }
             }
         `;
