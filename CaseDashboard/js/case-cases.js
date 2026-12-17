@@ -18,7 +18,10 @@ function syncTabVisibility() {
   $$('.cb-nav-item').forEach(btn => {
     if (btn.dataset.tab !== 'members' && btn.dataset.tab !== 'low-stock' && btn.dataset.tab !== 'damage-claims') btn.hidden = !isAdmin;
   });
-  $('.cb-sidebar-tip').hidden = !isAdmin;
+  const botCap = $('#nav-caption-bot');
+  const botNav = $('#nav-group-bot');
+  if (botCap) botCap.hidden = !isAdmin;
+  if (botNav) botNav.hidden = !isAdmin;
   if (!isAdmin && isStaff && state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims') {
     switchTab('members', $('#app-shell').contains(document.activeElement));
   } else if (state.activeTab === 'members') {
@@ -83,10 +86,11 @@ function syncTabVisibility() {
 }
 
 function syncDashboardHeader() {
-  const showLegacy = state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims' && hasAdminRole(state.user);
-  $('#dashboard-case-actions').hidden = !showLegacy;
-  $('#sync-status-pill').hidden = !showLegacy;
-  if (!showLegacy) $('#global-error').hidden = true;
+  const isLegacyTab = state.activeTab !== 'members' && state.activeTab !== 'low-stock' && state.activeTab !== 'damage-claims' && hasAdminRole(state.user);
+  const isCasesTab = state.activeTab === 'cases' && hasAdminRole(state.user);
+  $('#dashboard-case-actions').hidden = !isCasesTab;
+  $('#sync-status-pill').hidden = !isCasesTab;
+  if (!isLegacyTab) $('#global-error').hidden = true;
 }
 
 function switchTab(tab, moveFocus = false) {
@@ -142,9 +146,17 @@ function switchTab(tab, moveFocus = false) {
     if (!state.members.loaded && !state.members.loading) void loadMembersTab();
   }
   if (tab === 'low-stock' && isDashboardStaff(state.user)) {
+    if (state.lowStock.viewDirty && (state.lowStock.loaded || state.lowStock.error)) {
+      state.lowStock.viewDirty = false;
+      renderLowStockList();
+    }
     if (!state.lowStock.loaded && !state.lowStock.loading) void loadLowStockTab();
   }
   if (tab === 'damage-claims' && isDashboardStaff(state.user)) {
+    if (state.damageClaims.viewDirty && state.damageClaims.loaded && !state.damageClaims.error) {
+      state.damageClaims.viewDirty = false;
+      renderDamageClaims();
+    }
     if (!state.damageClaims.loaded && !state.damageClaims.loading) void loadDamageClaimsTab();
   }
   if (tab === 'review' && hasAdminRole(state.user)) {
@@ -453,6 +465,14 @@ function renderCasesPanel({ preserveWindow = false } = {}) {
     state.casesVisibleLimit = CASES_WINDOW_STEP;
   }
   const hasFilters = Boolean(f.query.trim() || f.status !== 'all' || f.caseType !== 'all' || f.caseMode !== 'all' || f.warehouse !== 'all' || f.category !== 'all');
+  const advCount = [f.caseType !== 'all', f.caseMode !== 'all', f.warehouse !== 'all', f.category !== 'all'].filter(Boolean).length;
+  const filterBadge = $('#case-filter-count');
+  const filterToggle = $('#btn-toggle-case-filters');
+  if (filterBadge) {
+    filterBadge.textContent = String(advCount);
+    filterBadge.hidden = advCount === 0;
+  }
+  if (filterToggle) filterToggle.classList.toggle('is-active', advCount > 0);
 
   $('#btn-clear-filters').hidden = !hasFilters;
   $('#case-search-clear').hidden = !f.query;
@@ -554,7 +574,6 @@ function renderCaseBadgesHtml(item) {
 function renderCaseRowHtml(item) {
   const over = isOverdue(item);
   const sel = state.detailCode === item.code;
-  const contextParts = [item.customerName, item.product, item.billRef ? `บิล ${item.billRef}` : null].filter(Boolean);
   const dueHtml = item.caseMode === 'record_only'
     ? `<span class="due-sub">ไม่มีงานค้าง · ปิดจบแล้ว</span>`
     : item.dueAt
@@ -564,13 +583,18 @@ function renderCaseRowHtml(item) {
   const ownerDisplay = item.ownerName || (item.caseMode === 'record_only' ? '—' : 'ยังไม่ระบุ');
   const ownerInit = item.ownerName ? item.ownerName.slice(0, 1).toUpperCase() : '?';
 
+  const metaParts = [item.category || 'ทั่วไป', item.customerName, item.product, item.billRef ? `บิล ${item.billRef}` : null].filter(Boolean);
+  const waitText = String(item.waitingOn || '').trim();
+  const followText = String(item.followUpCondition || '').trim();
+  const showWaitInline = Boolean(waitText && waitText !== followText);
+  const subPlain = [metaParts.join(' · '), showWaitInline ? `รอ: ${waitText}` : ''].filter(Boolean).join(' · ');
+
   return `
     <tr class="${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}">
       <td>
         <div class="case-cell-top">${renderCaseBadgesHtml(item)}</div>
         <strong class="case-title-text">${escapeHtml(item.title || 'ยังไม่ระบุเรื่อง')}</strong>
-        ${contextParts.length ? `<span class="case-sub-text">${escapeHtml(contextParts.join(' · '))}</span>` : ''}
-        <span class="case-sub-text">${escapeHtml(item.category || 'ทั่วไป')}${item.waitingOn ? ` · <span class="waiting-inline">รอ: ${escapeHtml(item.waitingOn)}</span>` : ''}</span>
+        ${subPlain ? `<span class="case-sub-text case-sub-clamp" title="${escapeHtml(subPlain)}">${escapeHtml(metaParts.join(' · '))}${showWaitInline ? ` · <span class="waiting-inline">รอ: ${escapeHtml(waitText)}</span>` : ''}</span>` : ''}
       </td>
       <td>
         ${item.warehouse ? `<span class="badge badge-warehouse">${escapeHtml(item.warehouse)}</span>` : '<span class="case-sub-text">—</span>'}
@@ -584,7 +608,7 @@ function renderCaseRowHtml(item) {
       <td><span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(caseStatusBadgeText(item))}</span></td>
       <td>${dueHtml}</td>
       <td style="text-align:right;white-space:nowrap">
-        <button class="btn btn-secondary btn-xs" type="button" data-open-case="${escapeHtml(item.code)}" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">รายละเอียด</button>
+        <button class="btn btn-secondary btn-xs" type="button" data-open-case="${escapeHtml(item.code)}" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">เปิด ›</button>
       </td>
     </tr>`;
 }

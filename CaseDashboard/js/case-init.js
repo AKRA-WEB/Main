@@ -234,6 +234,13 @@ function bindEvents() {
     $('#case-search').value = '';
     renderCasesPanel();
   });
+  $('#btn-toggle-case-filters')?.addEventListener('click', () => {
+    const drawer = $('#case-advanced-filters');
+    const toggle = $('#btn-toggle-case-filters');
+    if (!drawer || !toggle) return;
+    drawer.hidden = !drawer.hidden;
+    toggle.setAttribute('aria-expanded', String(!drawer.hidden));
+  });
   $('#filter-type').addEventListener('change', e => { state.filters.caseType = e.target.value; renderCasesPanel(); });
   $('#filter-mode').addEventListener('change', e => { state.filters.caseMode = e.target.value; renderCasesPanel(); });
   $('#filter-warehouse').addEventListener('change', e => { state.filters.warehouse = e.target.value; renderCasesPanel(); });
@@ -247,6 +254,10 @@ function bindEvents() {
     $('#filter-mode').value = 'all';
     $('#filter-warehouse').value = 'all';
     $('#filter-category').value = 'all';
+    const advDrawer = $('#case-advanced-filters');
+    const advToggle = $('#btn-toggle-case-filters');
+    if (advDrawer) advDrawer.hidden = true;
+    if (advToggle) advToggle.setAttribute('aria-expanded', 'false');
     renderKpis();
     renderCasesPanel();
   });
@@ -660,6 +671,11 @@ function bindEvents() {
     if (bahtInp) state.members.minMonthlyBaht = parsePositiveIntInput(bahtInp.value, 100000000);
     if (daysInp) state.members.minDaysAbsent = parsePositiveIntInput(daysInp.value, 3650);
   };
+  $('#btn-mh-toggle-churn')?.addEventListener('click', () => {
+    if (!isExactAdminUser(state.user)) return;
+    state.members.churnBarOpen = !state.members.churnBarOpen;
+    syncChurnBarControls();
+  });
   $('#mh-admin-churn-bar').addEventListener('click', e => {
     if (!isExactAdminUser(state.user)) return;
     const bahtBtn = e.target.closest('[data-mh-min-baht]');
@@ -1080,10 +1096,16 @@ function bindEvents() {
       state.members.toolbarDirty = true;
     }
     if (state.activeTab === 'low-stock' && (state.lowStock.loaded || state.lowStock.error)) {
+      state.lowStock.viewDirty = false;
       renderLowStockList();
+    } else if (state.lowStock.loaded || state.lowStock.error) {
+      state.lowStock.viewDirty = true;
     }
-    if (state.activeTab === 'damage-claims' && state.damageClaims.loaded && !state.damageClaims.error && state.damageClaims.subtab === 'damaged') {
-      renderDcDamaged();
+    if (state.activeTab === 'damage-claims' && state.damageClaims.loaded && !state.damageClaims.error) {
+      state.damageClaims.viewDirty = false;
+      renderDamageClaims();
+    } else if (state.damageClaims.loaded && !state.damageClaims.error) {
+      state.damageClaims.viewDirty = true;
     }
   };
   if (typeof mobileMq.addEventListener === 'function') {

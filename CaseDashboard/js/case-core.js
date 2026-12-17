@@ -1,7 +1,7 @@
 'use strict';
 
 
-const CURRENT_VERSION = '20261217.01';
+const CURRENT_VERSION = '20261217.02';
 const CASE_DASHBOARD_FORBIDDEN = 'บัญชีนี้ไม่มีสิทธิ์เข้า CaseDashboard';
 const MAIN_PORTAL_URL = 'https://akra-web.github.io/Main/';
 const AUTH_API_URL = 'https://hgxrrskztbpejirrdpbq.supabase.co/functions/v1/auth-api';
@@ -522,6 +522,7 @@ const state = {
     showAdminSpend: false,
     minMonthlyBaht: null,
     minDaysAbsent: null,
+    churnBarOpen: false,
     lastFetchedChurnKey: '|',
     toolbarDirty: false,
     loading: false,
@@ -581,6 +582,7 @@ const state = {
     items: [],
     loading: false,
     loaded: false,
+    viewDirty: false,
     error: null,
     errorKind: null,
     controller: null,
@@ -602,6 +604,7 @@ const state = {
     vendorPolicies: [],
     loading: false,
     loaded: false,
+    viewDirty: false,
     error: null,
     errorKind: null,
     controller: null,

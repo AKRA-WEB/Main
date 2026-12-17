@@ -43,7 +43,7 @@ function renderSopGrid() {
 
   const displayed = items.filter(s => state.sops.category === 'all' || s.category === state.sops.category);
   $('#sop-total-badge').textContent = `${displayed.length} เรื่อง`;
-  $('#nav-badge-sops').textContent = state.sops.loaded ? String(state.sops.total) : '—';
+  $('#nav-badge-sops').textContent = state.sops.loaded ? String(state.sops.total) : '';
   $$('[data-sop-status]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.sopStatus === state.sops.status)));
 
   if (state.sops.loading && !state.sops.loaded) {
@@ -1005,7 +1005,7 @@ function renderAliasesList() {
     ? `${filtered.length.toLocaleString('th-TH')} / ${allItems.length.toLocaleString('th-TH')} คำย่อ`
     : `${allItems.length.toLocaleString('th-TH')} คำย่อ`;
   const navBadge = $('#nav-badge-aliases');
-  if (navBadge) navBadge.textContent = state.aliases.loaded ? String(allItems.length) : '—';
+  if (navBadge) navBadge.textContent = state.aliases.loaded ? String(allItems.length) : '';
 
   if (state.aliases.loading && !state.aliases.loaded) {
     container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><h3>กำลังโหลดรายการคำย่อสินค้า...</h3></div>`;
@@ -1186,8 +1186,31 @@ async function refreshReviewTab() {
   await Promise.all([loadReviews(), loadReviewSummary()]);
 }
 
+function formatReviewDisplayText(raw) {
+  const s = String(raw || '').trim();
+  if (!s.startsWith('[ai-router-clarify]')) return s;
+  const rest = s.slice('[ai-router-clarify]'.length).trim();
+  if (rest.startsWith('{') && rest.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(rest);
+      const picked = parsed?.question || parsed?.reply || parsed?.text || parsed?.message || parsed?.clarify || parsed?.summary;
+      if (typeof picked === 'string' && picked.trim()) return picked.trim();
+    } catch (_) {}
+  }
+  return rest || s;
+}
+
+function makeAnswerPreview(text, maxLen = 110) {
+  const flat = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!flat) return '';
+  return flat.length > maxLen ? `${flat.slice(0, maxLen - 1).trimEnd()}…` : flat;
+}
+
 function renderReviewItemHtml(it, idx) {
   const unans = isAnswerUnanswered(it.answer);
+  const displayQuestion = formatReviewDisplayText(it.question);
+  const displayAnswer = formatReviewDisplayText(it.answer);
+  const answerPreview = makeAnswerPreview(displayAnswer);
   const routes = { deterministic: 'คำสั่งตรง', voice: 'ข้อความเสียง', thai_planner: 'คำถามหลายเรื่อง' };
   const tools = { product: 'สินค้า', warehouse: 'คลัง', sop: 'คู่มือ', case: 'เคส', transcribe: 'ถอดเสียง' };
   const reasons = { voice_unavailable: 'เปิดหรือถอดคลิปไม่ได้', review_requested: 'รอตรวจคำตอบ' };
@@ -1206,11 +1229,17 @@ function renderReviewItemHtml(it, idx) {
           ${it.marked ? '<span class="badge badge-open">★ ปักหมุดแล้ว</span>' : ''}
         </div>
       </div>
-      <strong style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(it.question)}</strong>
+      <strong style="font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(displayQuestion)}</strong>
       ${diagnostic ? `<p style="margin:0;font-size:12px;color:var(--text-muted)">${escapeHtml(diagnostic)}</p>` : ''}
       <details class="orig-details" ${unans ? 'open' : ''}>
-        <summary><span>คำตอบของ Case-Bot</span></summary>
-        <div class="orig-body">${escapeHtml(it.answer)}</div>
+        <summary class="orig-summary">
+          <span class="orig-summary-main">
+            <span class="orig-summary-label">คำตอบของ Case-Bot</span>
+            <span class="orig-summary-preview">${escapeHtml(answerPreview)}</span>
+          </span>
+          <span class="orig-summary-chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="orig-body">${escapeHtml(displayAnswer)}</div>
       </details>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="btn btn-xs btn-star ${it.marked ? 'is-marked' : ''}" type="button" data-review-mark="${escapeHtml(it.id)}" data-marked="${String(!it.marked)}">
@@ -1292,7 +1321,7 @@ async function loadReviews(appendBefore = null) {
           const totalValid = state.review.items.filter(item =>
             typeof item?.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim()
           ).length;
-          $('#review-summary-badge').textContent = `${totalValid.toLocaleString('th-TH')} รายการ`;
+          syncReviewSummaryBadge(totalValid);
           appendedInPlace = true;
         }
       }
@@ -1321,6 +1350,15 @@ async function loadReviews(appendBefore = null) {
   }
 }
 
+function syncReviewSummaryBadge(loadedCount) {
+  const badge = $('#review-summary-badge');
+  if (!badge) return;
+  const sumTotal = Number(state.review.summary?.total || 0);
+  badge.textContent = state.review.mode === 'all' && sumTotal > loadedCount
+    ? `แสดง ${loadedCount.toLocaleString('th-TH')} จาก ${sumTotal.toLocaleString('th-TH')} รายการล่าสุด`
+    : `${loadedCount.toLocaleString('th-TH')} รายการ`;
+}
+
 function renderReviewSummaryStrip() {
   const strip = $('#review-summary-strip');
   const sum = state.review.summary;
@@ -1328,6 +1366,12 @@ function renderReviewSummaryStrip() {
   if (!sum) {
     if (strip) strip.hidden = true;
     return;
+  }
+  if (state.review.loaded && state.review.mode !== 'unanswered') {
+    const validCount = (state.review.items || []).filter(item =>
+      typeof item?.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim()
+    ).length;
+    syncReviewSummaryBadge(validCount);
   }
   const unansTopics = Array.isArray(sum.items) ? sum.items.filter(x => x.unanswered).length : 0;
   const markedTotal = Array.isArray(sum.items) ? sum.items.reduce((acc, x) => acc + (Number(x.markedCount) || 0), 0) : 0;
@@ -1395,7 +1439,7 @@ function renderReviewList() {
 
   const items = (state.review.items || []).map((item, index) => ({ item, index })).filter(({ item }) =>
     typeof item?.question === 'string' && item.question.trim() && typeof item.answer === 'string' && item.answer.trim());
-  $('#review-summary-badge').textContent = `${items.length.toLocaleString('th-TH')} รายการ`;
+  syncReviewSummaryBadge(items.length);
   if (state.review.loading && !items.length) { container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดบันทึกคำถาม...</p></div>`; return; }
   if (state.review.error) { container.innerHTML = `<div class="empty-state"><div class="form-error-box">${escapeHtml(state.review.error)}</div><button class="btn btn-secondary btn-sm" type="button" data-action="retry-reviews">ลองอีกครั้ง</button></div>`; return; }
   if (!items.length) {

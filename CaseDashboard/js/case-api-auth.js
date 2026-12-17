@@ -492,8 +492,17 @@ function clearMembersHub({ clearQuery = true, keepError = false } = {}) {
   }
   const liveStatus = $('#members-live-status');
   if (liveStatus) liveStatus.textContent = '';
+  state.members.churnBarOpen = false;
   const churnBar = $('#mh-admin-churn-bar');
   if (churnBar) { churnBar.hidden = true; churnBar.replaceChildren(); }
+  const churnBtn = $('#btn-mh-toggle-churn');
+  if (churnBtn) {
+    churnBtn.hidden = true;
+    churnBtn.setAttribute('aria-expanded', 'false');
+    churnBtn.classList.remove('is-active');
+  }
+  const churnCount = $('#mh-churn-count');
+  if (churnCount) { churnCount.hidden = true; churnCount.textContent = '0'; }
   const pag = $('#members-pagination');
   if (pag) pag.hidden = true;
   const sync = $('#members-sync-note');
@@ -632,7 +641,7 @@ function clearLowStock({ clearQuery = true, keepError = false } = {}) {
   const countBadge = $('#low-stock-count-badge');
   if (countBadge) countBadge.textContent = '—';
   const navBadge = $('#nav-badge-low-stock');
-  if (navBadge) navBadge.textContent = '—';
+  if (navBadge) navBadge.textContent = '';
   $$('[data-ls-count]').forEach(el => { el.textContent = '—'; });
   $$('[data-ls-status]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.lsStatus === state.lowStock.status));
@@ -1043,6 +1052,7 @@ function clearDashboardAccess() {
     showAdminSpend: false,
     minMonthlyBaht: null,
     minDaysAbsent: null,
+    churnBarOpen: false,
     lastFetchedChurnKey: '|',
     toolbarDirty: false,
     loading: false,

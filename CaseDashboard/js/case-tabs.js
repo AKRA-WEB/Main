@@ -260,16 +260,38 @@ function applyMembersHubResponse(view, res) {
 
 function syncChurnBarControls() {
   const churnBar = $('#mh-admin-churn-bar');
+  const toggleBtn = $('#btn-mh-toggle-churn');
+  const countBadge = $('#mh-churn-count');
   if (!churnBar) return;
   const showChurn = isExactAdminUser(state.user) && state.members.view === 'all';
   if (!showChurn) {
     churnBar.hidden = true;
     churnBar.replaceChildren();
+    if (toggleBtn) {
+      toggleBtn.hidden = true;
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      toggleBtn.classList.remove('is-active');
+    }
+    if (countBadge) {
+      countBadge.hidden = true;
+      countBadge.textContent = '0';
+    }
     return;
   }
-  churnBar.hidden = false;
   const minBaht = state.members.minMonthlyBaht;
   const minDays = state.members.minDaysAbsent;
+  const activeCount = (minBaht != null ? 1 : 0) + (minDays != null ? 1 : 0);
+  const expanded = Boolean(state.members.churnBarOpen || activeCount > 0);
+  if (toggleBtn) {
+    toggleBtn.hidden = false;
+    toggleBtn.setAttribute('aria-expanded', String(expanded));
+    toggleBtn.classList.toggle('is-active', activeCount > 0);
+  }
+  if (countBadge) {
+    countBadge.textContent = String(activeCount);
+    countBadge.hidden = activeCount === 0;
+  }
+  churnBar.hidden = !expanded;
   if (!churnBar.querySelector('#mh-min-baht-input')) {
     churnBar.innerHTML = `
       <span class="mh-admin-churn-label">ยอดซื้อสูง / เสี่ยงหาย (ADMIN)</span>
@@ -716,7 +738,7 @@ function renderMembersList() {
   const navBadge = $('#nav-badge-members');
   if (navBadge) {
     const urgent = Number(counts.followup ?? 0);
-    navBadge.textContent = state.members.loaded ? String(urgent > 0 ? urgent : (counts.all ?? state.members.items.length ?? 0)) : '—';
+    navBadge.textContent = state.members.loaded ? String(urgent > 0 ? urgent : (counts.all ?? state.members.items.length ?? 0)) : '';
   }
 
   const syncNote = $('#members-sync-note');
@@ -988,8 +1010,8 @@ function renderMembersList() {
                   </div>
                 </td>
                 <td class="num">
-                  <div class="mh-points-val">${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
-                  ${m.pointsStale ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
+                  <div class="mh-points-val"${m.pointsStale ? ' title="ข้อมูลแต้มล่าช้า"' : ''}>${escapeHtml(mhFormatPoints(m.pointsBalance))}</div>
+                  ${m.pointsStale && !(state.members.dataCoverage && (state.members.dataCoverage.pointsBalanceStale === true || state.members.freshness === 'stale')) ? `<div style="font-size:11.5px;color:var(--amber-text);font-weight:600">ข้อมูลแต้มล่าช้า</div>` : ''}
                 </td>
                 ${adminCell}
                 <td class="num">
@@ -2201,7 +2223,7 @@ function renderLowStockHeaderAndFilters() {
       const urgent = Number(counts.out || 0) + Number(counts.low || 0);
       navBadge.textContent = String(urgent > 0 ? urgent : Number(counts.all || 0));
     } else {
-      navBadge.textContent = '—';
+      navBadge.textContent = '';
     }
   }
   LOW_STOCK_STATUS_KEYS.forEach(key => {
@@ -2604,7 +2626,7 @@ function renderDamageClaimsHeader() {
   setText('#dc-kpi-scheduled', kpi ? fmt(kpi.scheduledReplacementCount) : '—');
   setText('#dc-kpi-discount', kpi ? fmt(kpi.pendingDiscountCount) : '—');
   setText('#dc-kpi-overdue', kpi ? fmt(kpi.overdueCount) : '—');
-  setText('#nav-badge-damage-claims', kpi ? String(dcCount(kpi.openDamagedRows)) : '—');
+  setText('#nav-badge-damage-claims', kpi ? String(dcCount(kpi.openDamagedRows)) : '');
   const asOf = show ? formatDcDateTime(dc.asOfBkk) : '';
   setText('#dc-asof', show ? (asOf ? `ข้อมูล ณ ${asOf} น.` : 'ไม่ทราบเวลาข้อมูล') : '—');
   const canWrite = damageClaimsCanWrite();

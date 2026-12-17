@@ -12,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/case-dashboard.css?v=20261217.01">
+  <link rel="stylesheet" href="css/case-dashboard.css?v=20261217.02">
   <script src="js/akra-shell-bridge.js" defer></script>
-  <script src="js/case-core.js?v=20261217.01" defer></script>
-  <script src="js/case-api-auth.js?v=20261217.01" defer></script>
-  <script src="js/case-cases.js?v=20261217.01" defer></script>
-  <script src="js/case-admin.js?v=20261217.01" defer></script>
-  <script src="js/case-tabs.js?v=20261217.01" defer></script>
-  <script src="js/case-init.js?v=20261217.01" defer></script>
+  <script src="js/case-core.js?v=20261217.02" defer></script>
+  <script src="js/case-api-auth.js?v=20261217.02" defer></script>
+  <script src="js/case-cases.js?v=20261217.02" defer></script>
+  <script src="js/case-admin.js?v=20261217.02" defer></script>
+  <script src="js/case-tabs.js?v=20261217.02" defer></script>
+  <script src="js/case-init.js?v=20261217.02" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-workspace">ข้ามไปยังเนื้อหาหลัก</a>
@@ -89,8 +89,8 @@
         </button>
       </div>
 
-      <div class="cb-nav-caption">เมนูหลัก</div>
-      <nav class="cb-nav" aria-label="สลับหน้าทำงาน">
+      <div class="cb-nav-caption">งานประจำวัน</div>
+      <nav class="cb-nav" aria-label="งานประจำวัน">
         <button class="cb-nav-item active" type="button" data-tab="cases">
           <span class="cb-nav-left">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
@@ -104,7 +104,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>สมาชิก</span>
           </span>
-          <span id="nav-badge-members" class="cb-nav-badge">—</span>
+          <span id="nav-badge-members" class="cb-nav-badge"></span>
         </button>
 
         <button id="nav-tab-low-stock" class="cb-nav-item" type="button" data-tab="low-stock" aria-controls="tab-low-stock" hidden>
@@ -112,7 +112,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
             <span>สต็อกต่ำ (POSPOS)</span>
           </span>
-          <span id="nav-badge-low-stock" class="cb-nav-badge">—</span>
+          <span id="nav-badge-low-stock" class="cb-nav-badge"></span>
         </button>
 
         <button id="nav-tab-damage-claims" class="cb-nav-item" type="button" data-tab="damage-claims" aria-controls="tab-damage-claims" hidden>
@@ -120,15 +120,18 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m9.5 9.5 5 5M14.5 9.5l-5 5"/></svg>
             <span>ของเสีย / เคลม</span>
           </span>
-          <span id="nav-badge-damage-claims" class="cb-nav-badge">—</span>
+          <span id="nav-badge-damage-claims" class="cb-nav-badge"></span>
         </button>
+      </nav>
 
+      <div id="nav-caption-bot" class="cb-nav-caption cb-nav-caption-group" hidden>ตั้งค่าบอต &amp; คลังความรู้</div>
+      <nav id="nav-group-bot" class="cb-nav" aria-label="ตั้งค่าบอตและคลังความรู้" hidden>
         <button class="cb-nav-item" type="button" data-tab="sops">
           <span class="cb-nav-left">
             <svg class="icon" viewBox="0 0 24 24"><path d="M4 5.5c3-1.2 5.7-.5 8 1.5v12c-2.3-2-5-2.7-8-1.5zM20 5.5c-3-1.2-5.7-.5-8 1.5v12c2.3-2 5-2.7 8-1.5z"/></svg>
             <span>ฐานข้อมูลบอต (Bot KB)</span>
           </span>
-          <span id="nav-badge-sops" class="cb-nav-badge">—</span>
+          <span id="nav-badge-sops" class="cb-nav-badge"></span>
         </button>
 
         <button class="cb-nav-item" type="button" data-tab="line">
@@ -144,7 +147,7 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
             <span>คำย่อสินค้า</span>
           </span>
-          <span id="nav-badge-aliases" class="cb-nav-badge">—</span>
+          <span id="nav-badge-aliases" class="cb-nav-badge"></span>
         </button>
 
         <button id="nav-tab-review" class="cb-nav-item" type="button" data-tab="review" hidden>
@@ -152,17 +155,9 @@
             <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 7v5l3 2"/></svg>
             <span>คำถามที่ตอบไม่ได้</span>
           </span>
-          <span id="nav-badge-review" class="cb-nav-badge">Admin</span>
+          <span id="nav-badge-review" class="cb-nav-badge"></span>
         </button>
       </nav>
-
-      <div class="cb-sidebar-tip">
-        <strong>
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-          แยกติดตามกับปิดจบ
-        </strong>
-        <span>งานที่ยังรอลูกค้า/Vendor ใช้ <b>เปิดเคสติดตาม</b> · งานที่จัดการจบแล้วใช้ <b>บันทึกเคสปิดจบ</b></span>
-      </div>
 
       <div class="cb-sidebar-footer">
         <button id="btn-back-akra-sidebar" class="cb-home-btn" type="button">
@@ -171,7 +166,7 @@
         </button>
         <div class="cb-version-meta">
           <span>CaseDashboard</span>
-          <span id="sidebar-version">v20261217.01</span>
+          <span id="sidebar-version">v20261217.02</span>
         </div>
       </div>
     </aside>
@@ -198,7 +193,7 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               เปิดเคสติดตาม
             </button>
-            <button id="btn-open-record" class="btn btn-emerald btn-sm" type="button">
+            <button id="btn-open-record" class="btn btn-secondary btn-emerald-outline btn-sm" type="button">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
               บันทึกเคสปิดจบ
             </button>
@@ -228,29 +223,7 @@
         </div>
 
         <!-- ===== TAB 1: CASES ===== -->
-        <section id="tab-cases" aria-label="ภาพรวมและเคสทั้งหมด" style="display:grid;gap:16px">
-          <!-- Compact System Status Strip -->
-          <div class="cb-status-strip" id="system-strip" aria-label="สถานะระบบย่อ">
-            <span class="cb-strip-label">ระบบ:</span>
-            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-line">
-              <span class="status-pill-dot"></span>
-              <span>LINE OA @829dnwur</span>
-            </button>
-            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-group">
-              <span class="status-pill-dot"></span>
-              <span>กลุ่ม Test case</span>
-            </button>
-            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-ai">
-              <span class="status-pill-dot"></span>
-              <span>AI: กำลังตรวจ</span>
-            </button>
-            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-reminders">
-              <span class="status-pill-dot"></span>
-              <span>เตือนตามกำหนด</span>
-            </button>
-            <span class="cb-strip-spacer" id="strip-last-event"></span>
-          </div>
-
+        <section id="tab-cases" aria-label="ภาพรวมและเคสทั้งหมด" style="display:grid;gap:12px">
           <!-- 5 Clickable KPI Cards -->
           <div class="kpi-grid" aria-label="สรุปสถานะเคส">
             <button class="kpi-card amber" type="button" data-kpi-status="open" aria-pressed="false">
@@ -315,13 +288,7 @@
                 <h2 id="case-panel-heading" class="panel-title">รายการเคสทั้งหมด</h2>
                 <span id="case-total-badge" class="count-badge">0 เคส</span>
               </div>
-              <div class="status-chips" role="group" aria-label="กรองตามสถานะ">
-                <button class="status-chip" type="button" data-status-chip="all" aria-pressed="true">ทั้งหมด</button>
-                <button class="status-chip" type="button" data-status-chip="open" aria-pressed="false">ยังไม่ดำเนินการ</button>
-                <button class="status-chip" type="button" data-status-chip="in_progress" aria-pressed="false">กำลังดำเนินการ</button>
-                <button class="status-chip" type="button" data-status-chip="closed" aria-pressed="false">ปิดจบแล้ว</button>
-                <button class="status-chip overdue-chip" type="button" data-status-chip="overdue" aria-pressed="false">เกินกำหนด</button>
-              </div>
+              <button id="btn-clear-filters" class="btn btn-ghost btn-sm" type="button" hidden>ล้างตัวกรอง</button>
             </div>
 
             <!-- Smart Toolbar -->
@@ -334,6 +301,19 @@
                     <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
                   </button>
                 </div>
+
+                <button id="btn-toggle-case-filters" class="btn btn-secondary btn-sm cb-filter-toggle" type="button" aria-expanded="false" aria-controls="case-advanced-filters">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  <span>ตัวกรอง</span>
+                  <span id="case-filter-count" class="cb-filter-badge" hidden>0</span>
+                </button>
+
+                <select id="sort-cases" class="select-control" aria-label="เรียงลำดับเคส">
+                  <option value="updated_desc">เรียง: อัปเดตล่าสุด</option>
+                  <option value="due_asc">เรียง: เกินกำหนด / ใกล้กำหนดก่อน</option>
+                  <option value="code_desc">เรียง: เลขเคส (ใหม่ → เก่า)</option>
+                  <option value="code_asc">เรียง: เลขเคส (เก่า → ใหม่)</option>
+                </select>
 
                 <div class="toolbar-actions">
                   <div class="view-toggle" role="group" aria-label="สลับรูปแบบการแสดงผล">
@@ -353,7 +333,7 @@
                 </div>
               </div>
 
-              <div class="toolbar-row">
+              <div id="case-advanced-filters" class="toolbar-filters-drawer" hidden>
                 <div class="filter-selects">
                   <select id="filter-type" class="select-control" aria-label="กรองประเภทเคส">
                     <option value="all">ทุกประเภทเคส</option>
@@ -371,14 +351,7 @@
                   <select id="filter-category" class="select-control" aria-label="กรองหมวดหมู่">
                     <option value="all">ทุกหมวดหมู่</option>
                   </select>
-                  <select id="sort-cases" class="select-control" aria-label="เรียงลำดับเคส">
-                    <option value="updated_desc">เรียง: อัปเดตล่าสุด</option>
-                    <option value="due_asc">เรียง: เกินกำหนด / ใกล้กำหนดก่อน</option>
-                    <option value="code_desc">เรียง: เลขเคส (ใหม่ → เก่า)</option>
-                    <option value="code_asc">เรียง: เลขเคส (เก่า → ใหม่)</option>
-                  </select>
                 </div>
-                <button id="btn-clear-filters" class="btn btn-ghost btn-sm" type="button" hidden>ล้างตัวกรอง</button>
               </div>
             </div>
 
@@ -389,6 +362,28 @@
               <span>คลิกที่แถวหรือการ์ดเพื่อดูรายละเอียดทั้งหมดและประวัติการติดตาม</span>
             </div>
           </section>
+
+          <!-- Compact System Status Strip Footer -->
+          <div class="cb-status-strip cb-status-strip-footer" id="system-strip" aria-label="สถานะระบบย่อ">
+            <span class="cb-strip-label">สถานะระบบบอต:</span>
+            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-line">
+              <span class="status-pill-dot"></span>
+              <span>LINE OA @829dnwur</span>
+            </button>
+            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-group">
+              <span class="status-pill-dot"></span>
+              <span>กลุ่ม Test case</span>
+            </button>
+            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-ai">
+              <span class="status-pill-dot"></span>
+              <span>AI: กำลังตรวจ</span>
+            </button>
+            <button class="status-pill-btn" type="button" data-jump-tab="line" id="strip-reminders">
+              <span class="status-pill-dot"></span>
+              <span>เตือนตามกำหนด</span>
+            </button>
+            <span class="cb-strip-spacer" id="strip-last-event"></span>
+          </div>
         </section>
 
         <!-- ===== TAB 2: SOP LIBRARY ===== -->
@@ -656,6 +651,11 @@
                 <select id="member-tag-filter" class="mh-select" aria-label="กรองตามประเภทลูกค้า">
                   <option value="all">ทุกกลุ่มลูกค้า</option>
                 </select>
+                <button id="btn-mh-toggle-churn" class="btn btn-secondary btn-sm cb-filter-toggle" type="button" aria-expanded="false" aria-controls="mh-admin-churn-bar" hidden>
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  <span>กรองยอดซื้อ / หยุดสั่ง</span>
+                  <span id="mh-churn-count" class="cb-filter-badge" hidden>0</span>
+                </button>
                 <div class="mh-mobile-sort-wrap">
                   <select id="mh-mobile-sort" class="mh-select" aria-label="เรียงลำดับสมาชิก">
                     <option value="default:asc">เรียง: ค่าเริ่มต้น (งานค้าง / ชื่อ)</option>
