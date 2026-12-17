@@ -196,7 +196,9 @@
         return { summary, trend: trend(report.trends, 'movementCount', period, movementCount), rows, total: rows.length, asOf };
     }
 
-    function request(key, token, period, days, offset) {
+    const pageSize = 50;
+
+    function request(key, token, period, days, offset, mode, snapshot) {
         if (key === 'trd') return {
             path: 'trd-api?action=getInitialData&days=' + days,
             options: { headers: { Authorization: 'Bearer ' + token } }, parse: transfers
@@ -204,45 +206,165 @@
         const headers = { 'Content-Type': 'application/json' };
         if (key === 'w5') {
             headers.Authorization = 'Bearer ' + token;
-            const filters = { startDate: period.from, endDate: period.to, offset: 0, limit: 1 };
+            const filters = { startDate: period.from, endDate: period.to, offset: offset ?? 0, limit: mode ? pageSize : 1, ...snapshot };
             return { path: 'akra-api', parse: inventory,
                 options: { method: 'POST', headers, body: JSON.stringify({ action: 'getDashboard', filters, token }) } };
         }
-        const issues = offset !== undefined;
+        if (mode === 'due') return {
+            path: 'gr-api', options: { method: 'POST', headers,
+                body: JSON.stringify({ action: 'getInitialData', data: { includeCompleted: false }, token }) }
+        };
+        const issues = !mode && offset !== undefined;
         const data = { schemaVersion: 2, preset: 'custom', dateFrom: period.from, dateTo: period.to,
-            issue: issues ? 'any' : '', offset: offset ?? 0, limit: issues ? 20 : 1 };
+            issue: issues ? 'any' : '', offset: offset ?? 0, limit: mode ? pageSize : issues ? 20 : 1 };
         return { path: 'gr-api', parse: receipts,
             options: { method: 'POST', headers, body: JSON.stringify({ action: 'getGrDashboardAnalytics', data, token }) } };
     }
 
-    async function read(key, { state, canLaunch, apiUrl, range: period, signal, offset }) {
+    function openReader(key, { state, canLaunch, apiUrl, range: period, signal, offset }, mode) {
         if (!eligible(state, canLaunch).includes(key)) throw Object.assign(new Error('permission_denied'), { status: 403 });
         requireValid(/\/auth-api$/.test(apiUrl) && validDay(period.from) && validDay(period.to));
         const days = (Date.parse(period.to) - Date.parse(period.from)) / dayMs + 1;
         requireValid(periods.includes(days) && (offset === undefined || (key === 'gr' && Number.isSafeInteger(offset) && offset >= 0)));
 
         const { sessionToken, identityId, sessionEpoch, sessionVersion, sessionAuthorizationRevision } = state;
-        const { path, options, parse } = request(key, sessionToken, period, days, offset);
         const timeout = AbortSignal.timeout(25000);
         const active = signal ? AbortSignal.any([signal, timeout]) : timeout;
-        active.throwIfAborted();
-        const response = await root.fetch(apiUrl.replace(/auth-api$/, path), {
-            ...options, credentials: 'omit', cache: 'no-store', redirect: 'error', signal: active
-        });
-        const payload = await response.json().catch(() => null);
-        active.throwIfAborted();
-        if (state.sessionToken !== sessionToken || state.identityId !== identityId || state.sessionEpoch !== sessionEpoch
-            || state.sessionVersion !== sessionVersion || state.sessionAuthorizationRevision !== sessionAuthorizationRevision
-            || !eligible(state, canLaunch).includes(key)) throw new DOMException('stale_session', 'AbortError');
-        if (!response.ok) {
-            const passwordChange = (payload?.reason || payload?.error || payload?.message) === 'mandatory_password_change_required';
-            throw Object.assign(new Error('warehouse_read_failed'), { status: passwordChange ? 401 : response.status });
+        function checkSession() {
+            active.throwIfAborted();
+            if (state.sessionToken !== sessionToken || state.identityId !== identityId || state.sessionEpoch !== sessionEpoch
+                || state.sessionVersion !== sessionVersion || state.sessionAuthorizationRevision !== sessionAuthorizationRevision
+                || !eligible(state, canLaunch).includes(key)) throw new DOMException('stale_session', 'AbortError');
         }
-        requireValid(payload && typeof payload === 'object');
-        return parse(payload, period, offset);
+        return async (pageOffset = offset, snapshot) => {
+            checkSession();
+            const { path, options, parse } = request(key, sessionToken, period, days, pageOffset, mode, snapshot);
+            const response = await root.fetch(apiUrl.replace(/auth-api$/, path), {
+                ...options, credentials: 'omit', cache: 'no-store', redirect: 'error', signal: active
+            });
+            const payload = await response.json().catch(() => null);
+            checkSession();
+            if (!response.ok) {
+                const passwordChange = (payload?.reason || payload?.error || payload?.message) === 'mandatory_password_change_required';
+                throw Object.assign(new Error('warehouse_read_failed'), { status: passwordChange ? 401 : response.status });
+            }
+            requireValid(payload && typeof payload === 'object');
+            return mode ? payload : parse(payload, period, pageOffset);
+        };
     }
 
-    const api = Object.freeze({ eligible, range, read });
+    async function read(key, options) {
+        return openReader(key, options)();
+    }
+
+    function quantity(value, unit) {
+        requireValid(Number.isFinite(value));
+        return value.toLocaleString('th-TH', { maximumFractionDigits: 10 }) + ' ' + (unit?.trim() || 'ไม่ระบุหน่วย');
+    }
+
+    function uniqueId(seen, id) {
+        const key = sourceId(id);
+        requireValid(!seen.has(key));
+        seen.add(key);
+        return key;
+    }
+
+    function pendingRows(data, date) {
+        requireValid(data.success === true && data.grSchemaVersion === 2 && Array.isArray(data.pendingPOs));
+        const rows = [], seen = new Set();
+        // GR resolves item vs PO delivery dates and effective status before returning DD/MM/YYYY.
+        for (const item of data.pendingPOs) {
+            requireValid(typeof item.status === 'string' && item.status);
+            if (item.status !== 'Pending GR' || item.expectedDate === '') continue;
+            requireValid(typeof item.expectedDate === 'string');
+            const expected = item.expectedDate.split('/').reverse().join('-');
+            requireValid(validDay(expected));
+            if (expected !== date) continue;
+            requireValid(item.grQty == null || item.grQty === '' || item.grQty === 0);
+            const id = uniqueId(seen, item.id);
+            const title = item.productName || item.product;
+            requireValid(typeof title === 'string' && title.trim() && Number.isFinite(item.poQty) && item.poQty >= 0);
+            rows.push({ id, date, title, status: 'รอรับ', tone: 'warning', quantity: quantity(item.poQty, item.unit),
+                reference: (item.vendor || 'ไม่ระบุผู้ขาย') + ' · ' + (item.poNumber || 'ไม่ระบุเลข PO'),
+                details: [['รหัสสินค้า', item.sku || '—'], ['คลังปลายทาง', item.warehouse || '—']] });
+        }
+        return rows;
+    }
+
+    function appendReceipt(rows, bill, date, seen) {
+        requireValid(bill.status === 'GR Completed' && (bill.ataDate || bill.grDate) === date
+            && Array.isArray(bill.items) && bill.items.length === bill.itemCount);
+        for (const item of bill.items) {
+            const id = uniqueId(seen, item.id);
+            requireValid(Number.isFinite(item.grQty) && item.grQty >= 0);
+            if (!item.grQty) continue;
+            requireValid(typeof item.product === 'string' && item.product.trim());
+            rows.push({ id, date, title: item.product, status: 'รับแล้ว', tone: 'success',
+                quantity: quantity(item.grQty, item.unit),
+                reference: (bill.vendor || 'ไม่ระบุผู้ขาย') + ' · ' + (bill.grNumber || bill.grId),
+                details: [['รหัสสินค้า', item.sku || '—'], ['ใบสั่งซื้อ', bill.poNumber || '—'], ['จุดรับ', item.locIn || '—']] });
+        }
+    }
+
+    const movementTime = new Intl.DateTimeFormat('th-TH', {
+        timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    });
+    const movementLabels = new Map([['in', 'รับเข้า'], ['out', 'เบิกออก'], ['adjust', 'ปรับยอด']]);
+
+    function movementRow(item, id, date) {
+        const time = new Date(item.eventAt);
+        requireValid(item.warehouse === 'W5' && item.eventDate === date && Number.isFinite(time.getTime()) && bangkok.format(time) === date
+            && movementLabels.has(item.type) && typeof item.productName === 'string' && item.productName.trim()
+            && Number.isSafeInteger(item.qty) && item.signedQty === (item.type === 'out' ? -item.qty : item.qty));
+        return { id, date, title: item.productName, status: movementLabels.get(item.type),
+            tone: item.type === 'in' ? 'success' : 'info', quantity: quantity(item.signedQty, item.unit),
+            reference: movementTime.format(time) + ' น.' + (item.dateSource === 'createdAtFallback' ? ' · เวลาบันทึก' : ''),
+            details: [['รหัสสินค้า W5', String(item.productId ?? '—')], ['เลขรายการ', id]] };
+    }
+
+    async function readToday(mode, options) {
+        requireValid(['received', 'due', 'movements'].includes(mode) && options.range.from === options.range.to);
+        const w5 = mode === 'movements', date = options.range.from;
+        const load = openReader(w5 ? 'w5' : 'gr', options, mode);
+        if (mode === 'due') return { rows: pendingRows(await load(), date) };
+
+        const rows = [], seen = new Set(), itemIds = new Set();
+        const counts = { in: 0, out: 0, adjust: 0 };
+        let total, snapshot;
+        do {
+            const offset = seen.size;
+            const data = await load(offset, snapshot);
+            const report = w5 ? data.dashboard : data;
+            requireValid(data.success === true && report && (total === undefined || report.total === total));
+            total = count(report.total);
+            const entries = w5 ? report.history : report.bills;
+            requireValid(Array.isArray(entries) && entries.length === Math.min(pageSize, total - offset));
+            if (w5) {
+                const { filters, page, snapshotAt, snapshotToken } = report;
+                const next = offset + entries.length;
+                requireValid(filters?.startDate === date && filters.endDate === date && report.summary?.movementCount === total
+                    && page?.offset === offset && page.limit === pageSize && page.hasMore === (next < total)
+                    && page.nextOffset === (next < total ? next : null) && Number.isFinite(Date.parse(snapshotAt))
+                    && typeof snapshotToken === 'string' && snapshotToken
+                    && (!snapshot || (snapshot.snapshotToken === snapshotToken && snapshot.snapshotAt === snapshotAt)));
+                snapshot = { snapshotAt, snapshotToken };
+                for (const item of entries) {
+                    rows.push(movementRow(item, uniqueId(seen, item.id), date));
+                    counts[item.type]++;
+                }
+                if (next === total) requireValid(Object.keys(counts).every(type => counts[type] === report.summary.byType?.[type]));
+            } else {
+                receipts(data, options.range);
+                for (const bill of entries) {
+                    uniqueId(seen, bill.grId);
+                    appendReceipt(rows, bill, date, itemIds);
+                }
+            }
+        } while (seen.size < total);
+        return { rows };
+    }
+
+    const api = Object.freeze({ eligible, range, read, readToday });
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.WarehouseDashboardData = api;
 })(globalThis);

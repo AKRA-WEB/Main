@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { eligible, range, read } = require('../js/warehouse-dashboard-data.js');
+const { eligible, range, read, readToday } = require('../js/warehouse-dashboard-data.js');
 
 const apiUrl = 'https://fixture.invalid/functions/v1/auth-api';
 const today = '2026-12-16';
@@ -237,4 +237,164 @@ test('a slower prior generation and a changed session cannot return protected ro
     responses[2](gr(7, 1));
     responses[0](gr(15, 1));
     await Promise.all([assert.rejects(stale, { name: 'AbortError' }), assert.rejects(late, { name: 'AbortError' })]);
+});
+
+const daily = () => options({ range: { from: today, to: today } });
+
+function receivedPage(offset, total = 51) {
+    const bills = Array.from({ length: Math.min(50, total - offset) }, (_, index) => {
+        const id = offset + index;
+        return {
+            grId: 'gr' + id, grNumber: 'GR-' + id, vendor: 'ผู้ขาย', poNumber: 'PO-1',
+            status: 'GR Completed', ataDate: today, itemCount: 2, items: [
+                { id: 'item' + id, product: 'สินค้า', sku: 'A', grQty: 1.25, unit: 'กล่อง', locIn: 'W5' },
+                { id: 'zero' + id, product: 'ไม่ได้รับ', grQty: 0 }
+            ]
+        };
+    });
+    const data = gr(total, 0, bills);
+    data.filters.dateFrom = today;
+    return data;
+}
+
+function movementsPage(offset, total = 51) {
+    const data = w5(), d = data.dashboard;
+    const end = Math.min(offset + 50, total);
+    d.filters = { startDate: today, endDate: today };
+    d.snapshotAt = today + 'T08:00:00.000000Z';
+    d.snapshotToken = 'fixture-snapshot';
+    d.total = d.summary.movementCount = total;
+    d.summary.byType = { in: Math.ceil(total / 3), out: Math.ceil((total - 1) / 3), adjust: Math.floor(total / 3) };
+    d.page = { limit: 50, offset, hasMore: end < total, nextOffset: end < total ? end : null };
+    d.history = Array.from({ length: end - offset }, (_, i) => {
+        const id = offset + i, type = ['in', 'out', 'adjust'][id % 3];
+        return { id, productId: 3, productName: 'สินค้าเดิม', type, qty: type === 'adjust' ? 0 : 1,
+            signedQty: [1, -1, 0][id % 3], unit: null, warehouse: 'W5', eventDate: today,
+            eventAt: '2026-12-15T17:01:00Z', dateSource: 'recorded' };
+    });
+    return data;
+}
+
+test('today GR follows bill pages and keeps each positive physical item exactly once', async t => {
+    const fetch = stub(t, (url, init) => {
+        const { token, action, data } = JSON.parse(init.body);
+        assert.equal(url, apiUrl.replace('auth-api', 'gr-api'));
+        assert.deepEqual([token, action, data.limit, data.issue, data.dateFrom, data.dateTo],
+            ['fixture', 'getGrDashboardAnalytics', 50, '', today, today]);
+        const response = receivedPage(data.offset);
+        if (!data.offset) {
+            const bill = response.bills[0];
+            bill.items.push({ id: 'extra', product: 'สินค้า', grQty: 4, unit: 'ห่อ', isExtra: true });
+            bill.itemCount++;
+        }
+        return response;
+    });
+    const { rows } = await readToday('received', daily());
+    assert.equal(fetch.mock.callCount(), 2);
+    assert.equal(rows.length, 52);
+    assert.deepEqual(rows.slice(0, 2).map(r => r.quantity), ['1.25 กล่อง', '4 ห่อ']);
+    assert.match(rows[0].reference, /ผู้ขาย/);
+    assert.match(rows[0].reference, /GR-0/);
+    assert.equal(rows.at(-1).id, 'item50');
+});
+
+test('due today uses confirmed effective Pending GR only, not other lines on the same PO or forecast dates', async t => {
+    const line = { status: 'Pending GR', expectedDate: '16/12/2026', vendor: 'ผู้ขาย', poNumber: 'PO-1',
+        productName: 'สินค้า', poQty: 3, unit: 'ลัง', grQty: '' };
+    const pendingPOs = [{}, { status: 'Pending Review' }, { status: 'Draft GR' }, { status: 'GR Completed' },
+        { expectedDate: '', forecastDate: today }, { expectedDate: '15/12/2026' }, { expectedDate: '17/12/2026' },
+        { expectedDate: '', confirmed: false }].map((row, i) => ({ ...line, id: i, ...row }));
+    stub(t, (url, init) => {
+        assert.equal(url, apiUrl.replace('auth-api', 'gr-api'));
+        assert.deepEqual(JSON.parse(init.body), { token: 'fixture', action: 'getInitialData', data: { includeCompleted: false } });
+        return { success: true, grSchemaVersion: 2, pendingPOs };
+    });
+    const { rows } = await readToday('due', daily());
+    assert.deepEqual(rows.map(r => [r.id, r.title, r.quantity, r.date]), [['0', 'สินค้า', '3 ลัง', today]]);
+    assert.match(rows[0].reference, /PO-1/);
+    assert.match(rows[0].reference, /ผู้ขาย/);
+});
+
+test('today W5 follows the snapshot pair, preserves events and never borrows a current product unit', async t => {
+    const fetch = stub(t, (url, init) => {
+        assert.equal(url, apiUrl.replace('auth-api', 'akra-api'));
+        assert.equal(init.headers.Authorization, 'Bearer fixture');
+        const { token, action, filters } = JSON.parse(init.body);
+        assert.deepEqual([token, action, filters.limit, filters.startDate, filters.endDate],
+            ['fixture', 'getDashboard', 50, today, today]);
+        const response = movementsPage(filters.offset);
+        assert.equal(filters.snapshotToken, filters.offset ? response.dashboard.snapshotToken : undefined);
+        assert.equal(filters.snapshotAt, filters.offset ? response.dashboard.snapshotAt : undefined);
+        return response;
+    });
+    const { rows } = await readToday('movements', daily());
+    assert.equal(fetch.mock.callCount(), 2);
+    assert.equal(rows.length, 51);
+    assert.deepEqual(rows.slice(0, 3).map(r => r.status), ['รับเข้า', 'เบิกออก', 'ปรับยอด']);
+    assert.equal(rows[1].quantity, '-1 ไม่ระบุหน่วย');
+    assert.equal(rows[2].quantity, '0 ไม่ระบุหน่วย');
+    assert.match(rows[0].reference, /00:01/);
+    assert.equal(rows.at(-1).id, '50');
+});
+
+test('today empty results are distinct from malformed, duplicate, shifted or incomplete reports', async t => {
+    const due = { success: true, grSchemaVersion: 2, pendingPOs: [] };
+    let reply;
+    stub(t, (url, init) => reply(JSON.parse(init.body)));
+    for (const [mode, data] of [['received', receivedPage(0, 0)], ['movements', movementsPage(0, 0)], ['due', due]]) {
+        reply = () => data;
+        assert.deepEqual((await readToday(mode, daily())).rows, []);
+    }
+    const bad = [
+        ['due', () => ({ ...due, pendingPOs: null })],
+        ['due', () => ({ ...due, pendingPOs: [{ status: 'Pending GR', expectedDate: '31/02/2026' }] })],
+        ['due', () => ({ ...due, pendingPOs: [{ status: 'Pending GR', expectedDate: '16/12/2026', grQty: 1 }] })],
+        ['received', ({ data }) => receivedPage(data.offset, data.offset ? 52 : 51)],
+        ['received', () => receivedPage(0)],
+        ['movements', ({ filters }) => {
+            const d = movementsPage(filters.offset);
+            if (filters.offset) d.dashboard.snapshotToken = 'drift';
+            return d;
+        }]
+    ];
+    for (const change of [d => d.bills.pop(), d => { d.bills[0].ataDate = period.from; },
+        d => { d.bills[0].items[0].id = 'item1'; }, d => { d.bills[0].items[0].grQty = null; }]) {
+        const d = receivedPage(0);
+        change(d);
+        bad.push(['received', () => d]);
+    }
+    for (const change of [d => { d.history[0].eventDate = period.from; }, d => { d.history[0].id = 1; },
+        d => { d.history[0].type = 'missing'; }, d => { d.page.nextOffset = 0; }, d => { d.history = []; },
+        d => { d.summary.byType.in++; }]) {
+        const d = movementsPage(0, 3);
+        change(d.dashboard);
+        bad.push(['movements', () => d]);
+    }
+    for (const [mode, handler] of bad) {
+        reply = handler;
+        await assert.rejects(readToday(mode, daily()), /invalid_warehouse_report/);
+    }
+});
+
+test('today checks access before fetching and rejects late or denied continuation without exposing earlier pages', async t => {
+    const params = daily();
+    let next;
+    const fetch = stub(t, (url, init) => {
+        const { data } = JSON.parse(init.body);
+        if (!data.offset) return receivedPage(0);
+        return next();
+    });
+    for (const mode of ['received', 'due', 'movements']) {
+        const input = daily();
+        input.state.currentPerms = {};
+        await assert.rejects(readToday(mode, input), { status: 403 });
+    }
+    await assert.rejects(readToday('received', options()));
+    await assert.rejects(readToday('other', daily()));
+    assert.equal(fetch.mock.callCount(), 0);
+    next = () => Response.json({}, { status: 403 });
+    await assert.rejects(readToday('received', params), { status: 403 });
+    next = () => { params.state.sessionEpoch++; return receivedPage(50); };
+    await assert.rejects(readToday('received', params), { name: 'AbortError' });
+    assert.equal(fetch.mock.callCount(), 4);
 });

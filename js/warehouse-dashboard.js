@@ -9,6 +9,11 @@
         trd: { label: 'AKRATRD', title: 'เบิกย้ายไป TRD', icon: 'Truck', date: 'วันเบิก', unit: 'รายการเบิก' },
         w5:  { label: 'AKRA W5', title: 'เคลื่อนไหวในคลัง', icon: 'Package', date: 'วันเคลื่อนไหว', unit: 'ครั้ง' }
     };
+    const todayViews = {
+        received: { key: 'gr', label: 'รับเข้าแล้ว', amount: 'จำนวนรับ', date: 'วันรับสินค้า', empty: 'วันนี้ยังไม่มีสินค้าที่รับเข้าและอนุมัติแล้ว' },
+        due: { key: 'gr', label: 'รอรับวันนี้', amount: 'จำนวนสั่งซื้อ', date: 'กำหนดส่ง', empty: 'ไม่มีสินค้าที่กำหนดส่งวันนี้และยังรอรับ' },
+        movements: { key: 'w5', label: 'เคลื่อนไหว', amount: 'จำนวนเคลื่อนไหว', date: 'วันเคลื่อนไหว', empty: 'วันนี้ยังไม่มีการเคลื่อนไหวในคลัง W5' }
+    };
     const dateFormat = new Intl.DateTimeFormat('th-TH-u-ca-gregory', {
         day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok'
     });
@@ -24,6 +29,7 @@
     let days = 7, filter = 'all', shown = pageSize;
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
+    let todayMode = '', todayRequest;
 
     function element(tag, className, ...children) {
         const node = document.createElement(tag);
@@ -149,16 +155,93 @@
         return retry;
     }
 
-    function rowButton(key, row) {
+    function rowButton(key, row, mode = '') {
         const spec = systems[key];
         const name = element('span', 'wh-name', row.title, element('small', '', row.reference));
         const status = element('span', 'wh-status wh-' + row.tone, row.status);
-        const when = element('span', 'wh-date', day(row.date),
-            element('small', '', key === 'w5' ? 'สต็อกปัจจุบัน' : spec.date));
-        const node = button('wh-row wh-' + key, () => openDetail(key, row),
-            element('span', 'wh-code', spec.label), name, status, when, icon('ChevronRight'));
-        node.dataset.row = key + ':' + row.id;
+        const value = mode
+            ? element('span', 'wh-date wh-amount', row.quantity)
+            : element('span', 'wh-date', day(row.date), element('small', '', key === 'w5' ? 'สต็อกปัจจุบัน' : spec.date));
+        const node = button('wh-row wh-' + key, () => openDetail(key, row, mode, node.dataset.row),
+            element('span', 'wh-code', spec.label), name, status, value, icon('ChevronRight'));
+        node.dataset.row = key + ':' + (mode ? mode + ':' : '') + row.id;
         return node;
+    }
+
+    function renderTodayOptions() {
+        const options = byId('warehouse-today-options');
+        options.replaceChildren();
+        for (const [mode, spec] of Object.entries(todayViews)) {
+            if (!sources.includes(spec.key)) continue;
+            const toggle = button('wh-' + spec.key, () => showToday(todayMode === mode ? '' : mode),
+                element('span', 'wh-code', spec.key.toUpperCase()), spec.label, icon('ChevronDown'));
+            toggle.dataset.today = mode;
+            toggle.setAttribute('aria-controls', 'warehouse-today-list');
+            toggle.setAttribute('aria-expanded', String(todayMode === mode));
+            options.append(toggle);
+        }
+        byId('warehouse-today').hidden = !options.childElementCount;
+        byId('warehouse-today-date').textContent = day(period.to) + ' · เวลาไทย';
+    }
+
+    function renderProducts(spec, rows) {
+        const list = byId('warehouse-today-list');
+        const label = todayMode === 'due' ? 'กำหนดส่งวันนี้และยังไม่ได้รับ' : spec.label;
+        const info = element('p', 'wh-message', rows.length
+            ? label + ' · ' + number(rows.length) + ' รายการ' : spec.empty);
+        info.setAttribute('role', 'status');
+        list.replaceChildren(info);
+        if (!rows.length) return;
+        list.append(element('div', 'wh-columns', ...['ระบบ', 'สินค้า', 'สถานะ', spec.amount].map(x => element('span', '', x))));
+        let count = 0;
+        const more = button('wh-more-products', () => appendPage(true), 'ดูสินค้าเพิ่มเติม');
+        function appendPage(focus) {
+            const page = rows.slice(count, count + 10).map(row => rowButton(spec.key, row, todayMode));
+            count += page.length;
+            more.remove();
+            list.append(...page);
+            if (count < rows.length) list.append(more);
+            if (focus) page[0].focus({ preventScroll: true });
+        }
+        appendPage(false);
+    }
+
+    async function showToday(mode) {
+        todayRequest?.abort();
+        todayMode = mode;
+        const list = byId('warehouse-today-list');
+        list.replaceChildren();
+        list.hidden = !mode;
+        for (const node of view.querySelectorAll('[data-today]')) {
+            node.setAttribute('aria-expanded', String(mode === node.dataset.today));
+        }
+        if (!mode) return;
+        const spec = todayViews[mode];
+        if (!eligible().includes(spec.key)) return sync();
+        const range = data.range(1);
+        byId('warehouse-today-date').textContent = day(range.to) + ' · เวลาไทย';
+        todayRequest = new AbortController();
+        const { signal } = todayRequest;
+        const message = element('p', 'wh-message', 'กำลังโหลดรายการสินค้า…');
+        message.setAttribute('role', 'status');
+        list.append(message);
+        try {
+            const result = await data.readToday(mode, { state: host.state(), apiUrl: host.apiUrl, range, canLaunch, signal });
+            if (signal.aborted || !eligible().includes(spec.key)) return;
+            renderProducts(spec, result.rows);
+        } catch (error) {
+            if (signal.aborted) return;
+            if (error.name === 'AbortError') return sync();
+            if (error.status === 401) {
+                reset();
+                return host.reauthenticate();
+            }
+            if (error.status === 403) return dropSource(spec.key);
+            message.textContent = 'โหลดรายการสินค้าไม่สำเร็จ';
+            const retry = button('wh-retry', () => showToday(mode), 'ลองโหลดรายการอีกครั้ง');
+            retry.dataset.retryToday = mode;
+            list.append(retry);
+        }
     }
 
     function renderList() {
@@ -228,14 +311,18 @@
         }
     }
 
-    function openDetail(key, row) {
+    function openDetail(key, row, mode, rowKey) {
         if (!eligible().includes(key)) return sync();
         const spec = systems[key];
         const close = button('wh-close', closeDetail, 'ปิด');
         const title = element('h2', '', row.title);
         title.id = 'warehouse-detail-title';
         const pairs = element('dl');
-        const fields = key === 'w5'
+        const product = todayViews[mode];
+        const fields = product
+            ? [[key === 'w5' ? 'เวลา' : 'อ้างอิง', row.reference], ['สถานะ', row.status],
+                [product.date, day(row.date)], [product.amount, row.quantity]]
+            : key === 'w5'
             ? [['สถานะ', row.status], ['ยอด ณ', day(row.date) + ' ' + time(reports.get(key).asOf)]]
             : [['รหัสอ้างอิง', row.reference], ['สถานะ', row.status], [spec.date, day(row.date)]];
         for (const [label, value] of [...fields, ...row.details]) {
@@ -243,8 +330,8 @@
         }
         dialog.replaceChildren(element('div', 'wh-dialog-head wh-' + key,
             element('span', 'wh-code', spec.label + ' · ' + spec.title), close), title, pairs);
-        if (key === 'w5') dialog.append(element('p', '', 'หมดสต็อกเมื่อยอดไม่เกิน 0 · ใกล้หมดเมื่อมากกว่า 0 และต่ำกว่า 20 ตามหน่วยสินค้า'));
-        dialog.dataset.row = key + ':' + row.id;
+        if (key === 'w5' && !product) dialog.append(element('p', '', 'หมดสต็อกเมื่อยอดไม่เกิน 0 · ใกล้หมดเมื่อมากกว่า 0 และต่ำกว่า 20 ตามหน่วยสินค้า'));
+        dialog.dataset.row = rowKey;
         history.pushState({ warehouse: navigationId, detail: true }, '');
         dialog.showModal();
     }
@@ -273,6 +360,8 @@
         sources = sources.filter(source => source !== key);
         if (filter === key) filter = 'all';
         if (dialog.dataset.row?.startsWith(key + ':')) closeDetail();
+        if (todayViews[todayMode]?.key === key) showToday('');
+        renderTodayOptions();
         view.querySelector('[data-card="' + key + '"]')?.remove();
         if (!sources.length) {
             leave();
@@ -316,7 +405,7 @@
                 if (key === 'gr' && report.total > 0) return load('gr', 0);
             }
         } catch (error) {
-            if (signal.aborted) return;
+            if (signal.aborted || denied.has(key)) return;
             if (error.name === 'AbortError') return sync();
             if (error.status === 401) {
                 reset();
@@ -355,6 +444,8 @@
             return card;
         });
         byId('warehouse-cards').replaceChildren(...cards);
+        renderTodayOptions();
+        showToday(sources.includes(todayViews[todayMode]?.key) ? todayMode : '');
         for (const key of sources) load(key);
     }
 
@@ -373,11 +464,12 @@
         if (!view || view.hidden) return;
         batch?.abort();
         clearDetail();
+        showToday('');
         view.hidden = true;
         byId('main-launcher-view').hidden = false;
         reports.clear();
         sources = [];
-        for (const node of view.querySelectorAll('#warehouse-cards, #warehouse-list, .wh-filters, #warehouse-coverage, #warehouse-period')) {
+        for (const node of view.querySelectorAll('#warehouse-cards, #warehouse-list, .wh-filters, #warehouse-coverage, #warehouse-period, #warehouse-today-options, #warehouse-today-date')) {
             node.replaceChildren();
         }
         if (history.state?.warehouse === navigationId) history.replaceState(null, '');

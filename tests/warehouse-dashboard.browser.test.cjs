@@ -72,6 +72,48 @@ function warehouse(filters, movementCount = 9) {
   }};
 }
 
+function todayReply(api, body) {
+  if (api === 'gr' && body.action === 'getInitialData') {
+    const pendingPOs = [
+      ['เนยจืด','16/12/2026','Pending GR'], ['แป้งเค้ก','17/12/2026','Pending GR'],
+      ['นมข้น','15/12/2026','Pending GR'], ['ผลไม้','16/12/2026','Pending Review'],
+      ['น้ำเชื่อม','','Pending GR'], ['วิปครีม','16/12/2026','Draft GR']
+    ].map(([productName,expectedDate,status],i) => ({
+      id:'line-'+i, poId:'po-'+i, poNumber:'PO-DAILY-'+i, vendor:'ร้านตัวอย่าง', expectedDate,
+      status, productName, sku:'SKU-'+i, poQty:6, grQty:'', unit:'ลัง'
+    }));
+    return {json:{success:true,grSchemaVersion:2,pendingPOs}};
+  }
+  if (api === 'gr' && body.data.limit === 50) {
+    const {dateFrom,dateTo,issue} = body.data;
+    assert.deepEqual([dateFrom,dateTo,issue],[today,today,'']);
+    const json = receipt(body.data,{problems:0,approved:1});
+    Object.assign(json.bills[0],{status:'GR Completed',itemCount:2,items:[
+      {id:'line-a',sku:'CF-01',product:'ผงโกโก้',grQty:12,unit:'กล่อง',locIn:'W5'},
+      {id:'line-b',sku:'CF-02',product:'กาแฟคั่วบด',grQty:8,unit:'ถุง',locIn:'C2'}
+    ]});
+    json.dailyStats[0].itemCount = 2;
+    return {json};
+  }
+  if (api === 'akra' && body.filters.limit === 50) {
+    const {startDate,endDate,offset} = body.filters;
+    assert.deepEqual([startDate,endDate,offset],[today,today,0]);
+    const json = warehouse(body.filters,3);
+    const d = json.dashboard;
+    d.summary.byType = {in:1,out:1,adjust:1};
+    Object.assign(d.trends[0],{inCount:1,outCount:1,adjustCount:1});
+    d.page = {offset,limit:50,hasMore:false,nextOffset:null};
+    d.snapshotToken = 'fixture-page';
+    d.history = [
+      ['กล่องเค้ก','out',7],['กระดาษรองอบ','in',3],['กล่องเค้ก','adjust',2]
+    ].map(([productName,type,qty],i) => ({
+      id:3-i, productId:i===1?3:1, productName, eventDate:today, eventAt:today+'T0'+(8-i)+':15:00Z',
+      type, qty, signedQty:type==='out'?-qty:qty, warehouse:'W5', unit:null, unitSource:'unknown'
+    }));
+    return {json};
+  }
+}
+
 function responseFor(api, body) {
   if (api === 'gr') return receipt(body.data);
   if (api === 'trd') return transfers();
@@ -123,7 +165,8 @@ async function fixture(t, options = {}) {
         } else {
           if (api==='gr') assert.ok(body.token===rig.session.token);
           else assert.ok(req.headers().authorization==='Bearer '+rig.session.token);
-          assert.equal(action, {gr:'getGrDashboardAnalytics',trd:'getInitialData',akra:'getDashboard'}[api]);
+          if (api==='gr' && action==='getInitialData') assert.deepEqual(body.data,{includeCompleted:false});
+          else assert.equal(action, {gr:'getGrDashboardAnalytics',trd:'getInitialData',akra:'getDashboard'}[api]);
           const reply = await rig.reply?.(api,body);
           if (reply?.abort) return await route.abort(reply.abort);
           json = reply?.json ?? responseFor(api,body);
@@ -400,6 +443,154 @@ test('duplicate GR identifiers fail closed until a coherent reload, without hidi
   await page.click('[data-retry="gr"]');
   await ready(page);
   assert.equal(await page.locator('[data-row^="gr:"]').count(),2);
+});
+
+const todayList = '#warehouse-today-list';
+const todayToggle = mode => '[data-today="'+mode+'"]';
+
+test('product views load on demand for Bangkok today, even below a 30-day overview', async t => {
+  const rig = await fixture(t,{reply:todayReply});
+  const {page} = rig;
+  await openDashboard(rig);
+  await ready(page);
+  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','trd']);
+  const list = page.locator(todayList);
+  const rows = list.locator('[data-row]');
+  const received = page.locator(todayToggle('received'));
+  await received.focus();
+  await page.keyboard.press('Enter');
+  await rows.nth(1).waitFor();
+  assert.equal(await rows.count(),2);
+  const cocoa = rows.filter({hasText:'ผงโกโก้'});
+  assert.match(await cocoa.innerText(),/12\s*กล่อง/);
+  assert.match(await rows.filter({hasText:'กาแฟคั่วบด'}).innerText(),/8\s*ถุง/);
+  assert.deepEqual(domain(rig).slice(4),['gr']);
+  await cocoa.click();
+  const dialog = page.locator(report+' dialog');
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(),/GR-TEST-101/);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  assert.ok(await cocoa.evaluate(node=>node===document.activeElement));
+  await page.waitForFunction(() => !history.state?.detail);
+  await page.click(todayToggle('due'));
+  await rows.filter({hasText:'เนยจืด'}).waitFor();
+  assert.equal(await rows.count(),1);
+  assert.match(await list.innerText(),/6\s*ลัง/);
+  assert.deepEqual(domain(rig).slice(4),['gr','gr']);
+  await page.click('[data-days="30"]');
+  await ready(page);
+  await rows.filter({hasText:'เนยจืด'}).waitFor();
+  assert.equal(rig.calls.filter(c=>c.api==='gr' && c.action==='getInitialData').length,2);
+  assert.match(await page.innerText('#warehouse-period'),/17 พ\.ย\. 2026/);
+  assert.match(await page.innerText('#warehouse-today-date'),/16 ธ\.ค\. 2026/);
+  await page.click(todayToggle('movements'));
+  await rows.nth(2).waitFor();
+  const movements = await list.innerText();
+  for (const text of ['รับเข้า','เบิกออก','ปรับยอด','ไม่ระบุหน่วย']) assert.ok(movements.includes(text));
+  assert.equal(await rows.filter({hasText:'กล่องเค้ก'}).count(),2);
+  assert.doesNotMatch(movements,/7\s*ใบ/);
+  for (const width of [390,320]) {
+    await page.setViewportSize({width,height:820});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
+    assert.ok(await rows.evaluateAll(nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+  }
+  await rows.filter({hasText:'เบิกออก'}).click();
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(),/กล่องเค้ก/);
+  assert.doesNotMatch(await dialog.innerText(),/ใกล้หมดเมื่อ/);
+  await page.goBack();
+  await dialog.waitFor({state:'hidden'});
+  await page.click(todayToggle('movements'));
+  assert.equal(await rows.count(),0);
+  assert.deepEqual(await values(page),['5','4','9']);
+});
+
+test('a late GR delivery cannot replace a different product view, and retry stays scoped', async t => {
+  const slow = Promise.withResolvers();
+  let failOnce = true;
+  const rig = await fixture(t,{reply:async (api,body) => {
+    if (api==='gr' && body.data.limit===50) await slow.promise;
+    if (api==='gr' && body.action==='getInitialData' && failOnce) {
+      failOnce = false;
+      return {status:503,json:{}};
+    }
+    return todayReply(api,body);
+  }});
+  const {page} = rig;
+  await openDashboard(rig);
+  await ready(page);
+  await Promise.all([
+    page.waitForRequest(req=>req.url().endsWith('/gr-api') && req.postDataJSON()?.data?.limit===50),
+    page.click(todayToggle('received'))
+  ]);
+  await page.click(todayToggle('due'));
+  await page.locator('[data-retry-today]').waitFor();
+  assert.deepEqual(await values(page),['5','4','9']);
+  await page.click('[data-retry-today]');
+  const list = page.locator(todayList);
+  await list.getByText('เนยจืด',{exact:false}).first().waitFor();
+  slow.resolve();
+  await page.click(todayToggle('movements'));
+  await list.locator('[data-row]').nth(2).waitFor();
+  assert.doesNotMatch(await list.innerText(),/ผงโกโก้|เนยจืด/);
+  assert.deepEqual(domain(rig).slice(4),['gr','gr','gr','akra']);
+});
+
+test('empty daily results, expanding products and leaving Main keep no stale rows', async t => {
+  let expanded = false;
+  const rig = await fixture(t,{reply:(api,body) => {
+    if (api!=='gr' || body.action!=='getInitialData') return;
+    const reply = todayReply(api,body);
+    const line = reply.json.pendingPOs[0];
+    reply.json.pendingPOs = Array.from({length:expanded?11:0},(_,i) => ({
+      ...line, id:'pending-'+i, productName:'สินค้า '+(i+1)
+    }));
+    return reply;
+  }});
+  const {page} = rig;
+  await openDashboard(rig);
+  await ready(page);
+  await page.click(todayToggle('due'));
+  const list = page.locator(todayList);
+  await list.getByText(/ไม่มี.*รอรับ/).waitFor();
+  assert.equal(await list.locator('[data-row]').count(),0);
+  assert.equal(await page.locator('[data-retry-today]').count(),0);
+  expanded = true;
+  await page.click('#warehouse-refresh');
+  await list.getByRole('button',{name:'ดูสินค้าเพิ่มเติม'}).click();
+  const rows = list.locator('[data-row]');
+  assert.equal(await rows.count(),11);
+  assert.ok(await rows.last().evaluate(node=>node===document.activeElement));
+  await page.click('#logout-btn');
+  await page.locator('#login-form').waitFor();
+  assert.equal(await rows.count(),0);
+  rig.session = account({id:'next',perms:{'app-trd':['viewInventory']}});
+  await openDashboard(rig);
+  await page.locator('[data-card="trd"] .wh-metric').waitFor();
+  assert.ok(await page.isHidden('#warehouse-today'));
+  assert.doesNotMatch(await page.innerText(report),/สินค้า 11/);
+});
+
+test('product controls respect grants, and a later server denial retires that source', async t => {
+  const rig = await fixture(t,{perms:{'app-gr':['receiveGR'],'app-trd':['viewInventory']},reply:todayReply});
+  const {page} = rig;
+  await openDashboard(rig);
+  await ready(page);
+  assert.ok(await page.isHidden(todayToggle('movements')));
+  await page.click(todayToggle('due'));
+  await page.locator(todayList+' [data-row]').first().waitFor();
+  rig.reply = (api,body) => api==='gr' && body.action==='getInitialData'
+    ? {status:403,json:{reason:'permission_denied'}} : todayReply(api,body);
+  await page.click('#warehouse-refresh');
+  await page.locator('[data-card="gr"]').waitFor({state:'detached'});
+  await page.locator('[data-card="trd"] .wh-metric').waitFor();
+  assert.ok(await page.isHidden(todayToggle('received')));
+  assert.ok(await page.isHidden(todayToggle('due')));
+  assert.equal(await page.locator(todayList+' [data-row]').count(),0);
+  assert.doesNotMatch(await page.innerText(report),/เนยจืด/);
+  assert.deepEqual(await values(page),['4']);
+  assert.ok(!domain(rig).includes('akra'));
 });
 
 test('a newer version shows the Main update prompt and existing Executive access still verifies', async t => {
