@@ -364,7 +364,38 @@
         return { rows };
     }
 
-    const api = Object.freeze({ eligible, range, read, readToday });
+    function createCache(ttlMs = 60000) {
+        const store = new Map();
+        let activeOwner = '';
+        function setOwner(ownerKey) {
+            const next = String(ownerKey || '');
+            if (next !== activeOwner) {
+                store.clear();
+                activeOwner = next;
+            }
+        }
+        function get(key, now = Date.now()) {
+            if (!activeOwner) return null;
+            const entry = store.get(key);
+            if (!entry) return null;
+            return { value: entry.value, fresh: (now - entry.cachedAt) < ttlMs, cachedAt: entry.cachedAt };
+        }
+        function set(key, value, now = Date.now()) {
+            if (!activeOwner) return;
+            store.set(key, { value, cachedAt: now });
+        }
+        function deleteByPrefix(prefix) {
+            for (const key of store.keys()) {
+                if (key.startsWith(prefix)) store.delete(key);
+            }
+        }
+        function clear() {
+            store.clear();
+        }
+        return Object.freeze({ setOwner, get, set, deleteByPrefix, clear });
+    }
+
+    const api = Object.freeze({ eligible, range, read, readToday, createCache });
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.WarehouseDashboardData = api;
 })(globalThis);

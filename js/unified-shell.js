@@ -140,20 +140,6 @@
         return null;
     }
 
-    function embeddedActionHost(header, rule) {
-        let host;
-        try { host = header.querySelector(rule.action); } catch (_) { return null; }
-        if (!host || !rule.createActionGroup) return host || null;
-        let actionGroup = host.querySelector('[data-akra-shell-action-group]');
-        if (!actionGroup) {
-            actionGroup = host.ownerDocument.createElement('div');
-            actionGroup.className = 'akra-shell-injected-actions';
-            actionGroup.dataset.akraShellActionGroup = 'true';
-            host.append(actionGroup);
-        }
-        return actionGroup;
-    }
-
     function actionSignature(element) {
         return [element.id, element.className, element.getAttribute('title'), element.getAttribute('aria-label'), element.getAttribute('onclick'), element.textContent]
             .filter(Boolean).join(' ').toLowerCase();
@@ -166,13 +152,6 @@
             || /akramodule\.home|gotoportal|gotomain|returntomain|portal/.test(signature.replace(/\s+/g, ''));
         if (type === 'refresh') return /refresh|รีเฟรช|loadinitialdata|fetchdata/.test(signature);
         return element.id === 'logout-btn' || /logout|ออกจากระบบ|ออก$/.test(signature);
-    }
-
-    function existingEmbeddedAction(header, type) {
-        return [...header.querySelectorAll('button, a')].find(element => {
-            if (element.hidden || element.getAttribute('aria-hidden') === 'true') return false;
-            return matchesEmbeddedAction(element, type);
-        }) || null;
     }
 
     function hideEmbeddedAction(header, type, marker) {
@@ -229,29 +208,6 @@
         (doc.head || doc.documentElement).appendChild(style);
     }
 
-    function injectedAction(doc, type, label, icon, handler, compact) {
-        const button = doc.createElement('button');
-        button.type = 'button';
-        button.className = 'akra-shell-injected-action';
-        if (compact) button.classList.add('akra-shell-injected-action--compact');
-        button.dataset.akraShellAction = type;
-        button.title = label;
-        button.setAttribute('aria-label', label);
-        button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">${icon}</svg><span>${label}</span>`;
-        button.addEventListener('click', handler);
-        return button;
-    }
-
-    function ensureEmbeddedAction(header, rule, type, label, icon, handler) {
-        if (existingEmbeddedAction(header, type)) return true;
-        const actionHost = embeddedActionHost(header, rule);
-        if (!actionHost) return false;
-        const button = injectedAction(header.ownerDocument, type, label, icon, handler, rule.compactActions);
-        if (type === 'home') actionHost.prepend(button);
-        else actionHost.append(button);
-        return true;
-    }
-
     function adaptEmbeddedHeader(frame) {
         if (!active || active.frame !== frame) return false;
         const doc = childHeaderDocument(frame);
@@ -290,6 +246,25 @@
             button.addEventListener('click', () => { if (open(app.id)) closeAppChooser(); });
             nav.appendChild(button);
         }
+        const wfSection = document.getElementById('shell-mobile-workflow-section');
+        const wfNav = document.getElementById('shell-mobile-workflow-nav');
+        if (wfSection && wfNav) {
+            wfNav.replaceChildren();
+            const items = WORKFLOW_NAV[active.id] || [];
+            const activeApp = (state.appConfig || []).find(app => app.id === active.id) || { id: active.id };
+            const wfTitle = document.getElementById('shell-mobile-workflow-title');
+            if (wfTitle) wfTitle.textContent = 'เมนูงาน · ' + (SIDEBAR_NAMES[active.id] || host.label(activeApp));
+            for (const item of items) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'shell-mobile-workflow-link';
+                button.textContent = item.label;
+                button.setAttribute('aria-label', `${host.label(activeApp)}: ${item.label}`);
+                button.addEventListener('click', () => { if (activateWorkflow(active.id, item)) closeAppChooser(); });
+                wfNav.appendChild(button);
+            }
+            wfSection.hidden = items.length === 0;
+        }
         if (!dialog.open) dialog.showModal();
         document.getElementById('shell-apps').setAttribute('aria-expanded', 'true');
         nav.querySelector('[aria-current="page"]')?.focus();
@@ -299,10 +274,40 @@
     function watchEmbeddedHeader(frame) {
         const doc = childHeaderDocument(frame);
         if (!doc || !active || active.frame !== frame) return;
-        adaptEmbeddedHeader(frame);
-        if (active.headerObserver) return;
-        active.headerObserver = new MutationObserver(() => adaptEmbeddedHeader(frame));
-        active.headerObserver.observe(doc.documentElement, { childList:true, subtree:true });
+        const entry = active;
+        const scheduleAdapt = () => {
+            if (entry.headerRaf || !active || active.frame !== frame) return;
+            const raf = window.requestAnimationFrame || (fn => setTimeout(fn, 16));
+            entry.headerRaf = raf(() => {
+                entry.headerRaf = 0;
+                if (!active || active.frame !== frame) return;
+                adaptEmbeddedHeader(frame);
+            });
+        };
+        const attachScopedObserver = () => {
+            const match = embeddedHeader(doc);
+            if (!match) return false;
+            entry.headerObserver?.disconnect();
+            entry.headerObserver = null;
+            if (!match.rule.extraHeaders) return true;
+            const scope = doc.querySelector('#main-view') || match.element;
+            if (scope) {
+                entry.headerObserver = new MutationObserver(scheduleAdapt);
+                entry.headerObserver.observe(scope, { childList: true, subtree: true });
+            }
+            return true;
+        };
+        if (adaptEmbeddedHeader(frame)) {
+            attachScopedObserver();
+            return;
+        }
+        if (entry.headerObserver) return;
+        const target = doc.body || doc.documentElement;
+        if (!target) return;
+        entry.headerObserver = new MutationObserver(() => {
+            if (adaptEmbeddedHeader(frame)) attachScopedObserver();
+        });
+        entry.headerObserver.observe(target, { childList: true, subtree: true });
     }
 
     function watchEmbeddedActivity(frame) {
@@ -436,6 +441,10 @@
         clearTimeout(readyTimer);
         clearPendingWorkflow();
         // The parent already confirmed navigation, or revoked this session.
+        if (active?.headerRaf) {
+            (window.cancelAnimationFrame || clearTimeout)(active.headerRaf);
+            active.headerRaf = 0;
+        }
         active?.headerObserver?.disconnect();
         try { active?.frame.contentWindow.AkraModule?.prepareLeave?.(); } catch (_) {}
         frameHost?.replaceChildren();
@@ -471,7 +480,7 @@
     function populate() {
         const state = host.state();
         const apps = (state.appConfig || []).filter(app => app.isActive !== false && canLaunch(app.id,state) && moduleUrl(app,window.location.origin));
-        const nextKey = JSON.stringify([active?.id, [...expandedApps].sort(), apps.map(app => [app.id, host.label(app), app.icon])]);
+        const nextKey = JSON.stringify([active?.id, apps.map(app => [app.id, host.label(app), app.icon])]);
         const renderWorkflow = (app, item) => {
             const button = document.createElement('button');
             button.type = 'button';
@@ -527,8 +536,13 @@
                 toggle.appendChild(toggleIcon);
                 toggle.addEventListener('click', event => {
                     event.stopPropagation();
-                    if (expandedApps.has(app.id)) expandedApps.delete(app.id); else expandedApps.add(app.id);
-                    populate();
+                    const willExpand = !expandedApps.has(app.id);
+                    if (willExpand) expandedApps.add(app.id); else expandedApps.delete(app.id);
+                    const isExpanded = active?.id === app.id || willExpand;
+                    group.classList[isExpanded ? 'add' : 'remove']('is-expanded');
+                    toggle.setAttribute('aria-expanded', String(isExpanded));
+                    const wfNav = group.children[1];
+                    if (wfNav) wfNav.hidden = !isExpanded;
                 });
                 row.appendChild(toggle);
             }

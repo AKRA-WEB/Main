@@ -481,7 +481,7 @@ test('product views load on demand for Bangkok today, even below a 30-day overvi
   await page.click('[data-days="30"]');
   await ready(page);
   await rows.filter({hasText:'เนยจืด'}).waitFor();
-  assert.equal(rig.calls.filter(c=>c.api==='gr' && c.action==='getInitialData').length,2);
+  assert.equal(rig.calls.filter(c=>c.api==='gr' && c.action==='getInitialData').length,1);
   assert.match(await page.innerText('#warehouse-period'),/17 พ\.ย\. 2026/);
   assert.match(await page.innerText('#warehouse-today-date'),/16 ธ\.ค\. 2026/);
   await page.click(todayToggle('movements'));

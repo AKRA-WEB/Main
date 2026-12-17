@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Update the inline script hash when changing the script below; tests/main-csp.test.cjs checks it. -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-CI13C7caRKrgDY4UeElnaRQ5jZBMClphsFB/F2z5V2g='; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-ToITirO9y6Cs1nGtOX2Kn1RbpT35qs2Bq3Ihlfq5280='; object-src 'none'; base-uri 'self'">
     <link rel="icon" href="assets/icons/bm.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/bm-192-v20261001-07.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -12,14 +12,14 @@
     <title>BUYMORETH | ศูนย์รวมระบบงาน</title>
     <link rel="stylesheet" href="css/bm-tokens.css?v=20261013.02">
     <link rel="stylesheet" href="css/unified-shell.css?v=20261013.02">
-    <script src="js/akra-shell-bridge.js?v=20261006.03"></script>
-    <script src="js/session-expiry.js?v=20261029.01"></script>
-    <script src="js/session-renewal.js?v=20261112.01"></script>
-    <script src="js/bm-dialog.js?v=20261014.01"></script>
-    <script src="js/unified-shell.js?v=20261112.01"></script>
-    <script src="js/main-push.js?v=20261005.01"></script>
-    <script src="js/permission-catalog.js?v=20261006.02"></script>
-    <script src="js/user-permission-editor.js?v=20261013.02"></script>
+    <script src="js/akra-shell-bridge.js?v=20261006.03" defer></script>
+    <script src="js/session-expiry.js?v=20261029.01" defer></script>
+    <script src="js/session-renewal.js?v=20261112.01" defer></script>
+    <script src="js/bm-dialog.js?v=20261014.01" defer></script>
+    <script src="js/unified-shell.js?v=20261112.01" defer></script>
+    <script src="js/main-push.js?v=20261005.01" defer></script>
+    <script src="js/permission-catalog.js?v=20261006.02" defer></script>
+    <script src="js/user-permission-editor.js?v=20261013.02" defer></script>
     <script src="js/main-pwa.js?v=20261002.02" defer></script>
     <script src="js/warehouse-dashboard-data.js?v=20261217.01" defer></script>
     <script src="js/warehouse-dashboard.js?v=20261217.01" defer></script>
@@ -144,7 +144,7 @@
         .main-nav-user__dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: #059669; }
         .main-nav-user__text { color: #334155; font-size: 12px; font-weight: 600; }
         .main-nav-role-badge { display: inline-block; margin-left: 6px; padding: 2px 6px; color: #1e40af; border-radius: 4px; background: #eff6ff; font-size: 10px; font-weight: 600; }
-        .main-dashboard-action { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 11px; border: 1px solid var(--main-line); border-radius: 7px; color: #46566f; background: #fff; font-size: 12px; font-weight: 600; transition: background .18s ease, color .18s ease; }
+        .main-dashboard-action { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 11px; border: 1px solid var(--main-line); border-radius: 7px; color: #46566f; background: #fff; font-size: 12px; font-weight: 600; transition: background .18s ease, color .18s ease; }
         .main-dashboard-action:hover { background: #eff6ff; color: #1e40af; border-color: #b8cdf5; }
         .main-dashboard-action.hidden { display: none; }
         .main-dashboard-action--danger { color: #b42332; }
@@ -201,7 +201,7 @@
         .main-dashboard-footer { padding-top: 30px; color: var(--main-muted); font-size: 11px; text-align: center; }
         @media (max-width: 1250px) {
             .main-dashboard-action__label, #line-status-badge { display: none; }
-            .main-dashboard-action { width: 40px; padding: 0; }
+            .main-dashboard-action { width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
             .main-dashboard-topbar { padding-inline: 24px; }
             .main-dashboard-content { padding-inline: 24px; }
             #app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -324,7 +324,7 @@
         <div class="main-dashboard-topbar">
             <div class="main-topbar-title">หน้าหลัก<small>ศูนย์รวมระบบงาน BUYMORETH</small></div>
             <nav class="main-dashboard-actions" aria-label="เมนูผู้ใช้งานระบบ">
-                <div class="main-nav-user"><i class="main-nav-user__dot" aria-hidden="true"></i><span id="user-name-display" class="main-nav-user__text"><strong>ADMIN</strong> · SESSION ACTIVE</span></div>
+                <div class="main-nav-user"><i class="main-nav-user__dot" aria-hidden="true"></i><span id="user-name-display" class="main-nav-user__text">กำลังโหลด...</span></div>
                 
                 <button type="button" id="mobile-account-toggle" class="main-dashboard-action hidden-desktop" aria-expanded="false" aria-controls="account-actions-menu">
                     <i data-lucide="user" class="w-4 h-4"></i><span class="main-dashboard-action__label">บัญชี</span>
@@ -464,6 +464,10 @@
             <div id="shell-frame-host"></div>
             <dialog id="shell-app-dialog" class="shell-app-dialog" aria-labelledby="shell-app-dialog-title">
                 <div class="shell-app-dialog-heading"><h2 id="shell-app-dialog-title">เลือกแอป</h2><button type="button" id="shell-app-dialog-close" aria-label="ปิดรายการแอป">ปิด</button></div>
+                <div id="shell-mobile-workflow-section" class="shell-mobile-workflow-section" hidden>
+                    <h3 id="shell-mobile-workflow-title" class="shell-mobile-workflow-title">เมนูงาน</h3>
+                    <nav id="shell-mobile-workflow-nav" aria-label="เมนูงานของแอปที่เปิดอยู่"></nav>
+                </div>
                 <nav id="shell-mobile-app-nav" aria-label="แอปที่มีสิทธิ์ใช้งาน"></nav>
             </dialog>
         </div>
@@ -806,8 +810,8 @@
            mutation via blockIfStale(). Reads listed in readActions stay allowed. */
         const AppVersionGuard = (function () {
             var cfg = { current: '', readActions: [], workState: null, notify: null };
-            var stale = false, started = false;
-            var POLL_MS = 5 * 60 * 1000;
+            var stale = false, started = false, lastReturnCheck = 0;
+            var POLL_MS = 5 * 60 * 1000, RETURN_COOLDOWN_MS = 60 * 1000;
 
             function reload() {
                 var work = {dirty:false,busy:false,unknown:true};
@@ -902,6 +906,12 @@
                 showModal();
                 return true;
             }
+            function checkOnReturn() {
+                var now = Date.now();
+                if (now - lastReturnCheck < RETURN_COOLDOWN_MS) return false;
+                lastReturnCheck = now;
+                return check();
+            }
             function start(options) {
                 cfg.current = options.current;
                 cfg.readActions = options.readActions || [];
@@ -911,10 +921,10 @@
                 started = true;
                 setInterval(check, POLL_MS);
                 document.addEventListener('visibilitychange', function () {
-                    if (document.visibilityState === 'visible') check();
+                    if (document.visibilityState === 'visible') checkOnReturn();
                 });
-                window.addEventListener('focus', check);
-                window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+                window.addEventListener('focus', checkOnReturn);
+                window.addEventListener('pageshow', function (e) { if (e.persisted) checkOnReturn(); });
             }
             return { start: start, check: check, blockIfStale: blockIfStale, isStale: function () { return stale; }, reloadNow: reload };
         })();
@@ -1248,7 +1258,7 @@
                 toast.className = `flex items-center gap-3 ${config.bg} text-white px-5 py-3 rounded-xl shadow-xl toast-slide-in min-w-[250px] font-medium text-sm`;
                 toast.innerHTML = `<i data-lucide="${config.icon}" class="w-5 h-5"></i> <span>${escapeHtml(message)}</span>`;
                 container.appendChild(toast);
-                lucide.createIcons();
+                lucide.createIcons({ root: toast });
                 setTimeout(() => {
                     toast.classList.replace('toast-slide-in', 'toast-fade-out');
                     setTimeout(() => toast.remove(), 300);
@@ -1757,7 +1767,7 @@
                 AdminInteractive.renderUserList(); 
                 AdminInteractive.renderRoleGrid();
                 AdminInteractive.updateAppPreview();
-                lucide.createIcons();
+                lucide.createIcons({ root: document.getElementById('editor-avatar') });
                 AdminInteractive.syncProfileControls();
             },
 
@@ -1791,7 +1801,7 @@
                     `;
                     grid.appendChild(div);
                 });
-                lucide.createIcons();
+                lucide.createIcons({ root: grid });
             },
 
             toggleRole: (roleVal) => {
@@ -2080,6 +2090,7 @@
             },
             _statusGen: 0,
             _inFlightOp: null,
+            _lastReturnAt: 0,
 
             // Correlates windows after Main verifies the token; backend authorization is unchanged.
             deviceSessionId: () => {
@@ -2114,14 +2125,18 @@
                 catch (_) { return null; }
             },
 
-            onReturn: () => {
+            onReturn: (options = {}) => {
                 if (document.hidden || !state.sessionToken || !LineAccount.sameOwner(LineAccount.owner())) return;
+                const now = Date.now();
+                if (options.force !== true && now - LineAccount._lastReturnAt < 60000) return;
+                LineAccount._lastReturnAt = now;
                 LineAccount.refreshStatus();
                 LineAccount.checkCallbackIntent();
             },
             resetOperations: () => {
                 ++LineAccount._statusGen;
                 LineAccount._inFlightOp = null;
+                LineAccount._lastReturnAt = 0;
                 for (const id of ['line-connect-btn','line-unbind-btn','line-profile-refresh-btn','line-profile-login-btn']) {
                     const button = document.getElementById(id);
                     if (button) { button.disabled = false; button.textContent = {'line-connect-btn':'เชื่อมต่อด้วย LINE (1-Tap)','line-unbind-btn':'ยกเลิกการเชื่อมต่อ','line-profile-refresh-btn':'อัปเดตชื่อและตรวจกลุ่มงาน','line-profile-login-btn':'ยืนยันชื่อบัญชีเดิมผ่าน LINE'}[id]; }
@@ -2250,30 +2265,43 @@
                 const badge = document.getElementById('line-status-badge');
                 if (!btn) return;
 
-                if (LineAccount.state.loading) {
-                    btn.className = 'p-2 text-slate-400 hover:bg-slate-100 rounded-lg transition-all relative flex items-center gap-1.5';
+                btn.classList.add('main-dashboard-action');
+                const isLoading = Boolean(LineAccount.state.loading);
+                const hasError = !isLoading && Boolean(LineAccount.state.error);
+                const isLinked = !isLoading && !hasError && Boolean(LineAccount.state.linked);
+                const isUnlinked = !isLoading && !hasError && !isLinked;
+
+                btn.classList.toggle('text-slate-400', isLoading || isUnlinked);
+                btn.classList.toggle('hover:bg-slate-100', isLoading);
+                btn.classList.toggle('text-amber-500', hasError);
+                btn.classList.toggle('hover:bg-amber-50', hasError);
+                btn.classList.toggle('text-[#06c755]', isLinked);
+                btn.classList.toggle('hover:text-[#06c755]', isUnlinked);
+                btn.classList.toggle('hover:bg-[#06c755]/10', isLinked || isUnlinked);
+
+                if (isLoading) {
                     btn.title = 'LINE: กำลังโหลด...';
-                    if (dot) dot.classList.add('hidden');
+                    if (dot) { dot.classList.add('hidden'); dot.classList.remove('block'); }
                     if (badge) badge.classList.add('hidden');
                     return;
                 }
 
-                if (LineAccount.state.error) {
-                    btn.className = 'p-2 text-amber-500 hover:bg-amber-50 rounded-lg transition-all relative flex items-center gap-1.5';
+                if (hasError) {
                     btn.title = 'LINE: เกิดข้อผิดพลาดในการโหลดสถานะ (แตะเพื่อดูรายละเอียด)';
                     if (dot) {
-                        dot.className = 'w-2 h-2 rounded-full bg-amber-400 absolute top-1.5 right-1.5 block';
+                        dot.classList.remove('hidden', 'bg-slate-300', 'bg-[#06c755]');
+                        dot.classList.add('block', 'bg-amber-400');
                     }
                     if (badge) badge.classList.add('hidden');
                     return;
                 }
 
-                if (LineAccount.state.linked) {
-                    btn.className = 'p-2 text-[#06c755] hover:bg-[#06c755]/10 rounded-lg transition-all relative flex items-center gap-1.5';
+                if (isLinked) {
                     const name = LineAccount.state.displayName || 'ผูกบัญชีแล้ว';
                     btn.title = `ผูกบัญชี LINE: ${name} (แตะเพื่อตรวจความพร้อมในกลุ่ม)`;
                     if (dot) {
-                        dot.className = 'w-2 h-2 rounded-full bg-[#06c755] absolute top-1.5 right-1.5 block';
+                        dot.classList.remove('hidden', 'bg-slate-300', 'bg-amber-400');
+                        dot.classList.add('block', 'bg-[#06c755]');
                     }
                     if (badge && LineAccount.state.displayName) {
                         badge.textContent = LineAccount.state.displayName;
@@ -2282,9 +2310,8 @@
                         badge.classList.add('hidden');
                     }
                 } else {
-                    btn.className = 'p-2 text-slate-400 hover:text-[#06c755] hover:bg-[#06c755]/10 rounded-lg transition-all relative flex items-center gap-1.5';
                     btn.title = 'ยังไม่ได้เชื่อมต่อกับ LINE (แตะเพื่อเชื่อมต่อ)';
-                    if (dot) dot.classList.add('hidden');
+                    if (dot) { dot.classList.add('hidden'); dot.classList.remove('block'); }
                     if (badge) badge.classList.add('hidden');
                 }
             },
@@ -2584,10 +2611,10 @@
             }
         };
         window.LineAccount = LineAccount;
-        window.addEventListener('focus', LineAccount.onReturn);
-        document.addEventListener('visibilitychange', LineAccount.onReturn);
+        window.addEventListener('focus', () => LineAccount.onReturn());
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) LineAccount.onReturn(); });
         window.addEventListener('storage', event => {
-            if (event.key === 'akra_line_account_changed') LineAccount.onReturn();
+            if (event.key === 'akra_line_account_changed') LineAccount.onReturn({ force: true });
         });
 
         const App = {
@@ -2937,7 +2964,7 @@
                 });
                 setTimeout(checkAppVersion, 0);
 
-                lucide.createIcons();
+                lucide.createIcons({ root: document.body });
                 AdminInteractive.init();
                 
                 document.getElementById('login-form').addEventListener('submit', App.handleLogin);
@@ -3121,7 +3148,7 @@
 
                 const btn = document.getElementById('login-btn');
                 const btnText = document.getElementById('login-btn-text');
-                btn.disabled = true; btnText.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mr-2 inline"></i> ตรวจสอบ...'; lucide.createIcons();
+                btn.disabled = true; btnText.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin mr-2 inline"></i> ตรวจสอบ...'; lucide.createIcons({ root: btnText });
                 
                 try {
                     const data = await API.postAction({ action: 'login', id: username, password: pwd });
@@ -3209,7 +3236,7 @@
 
                 const btn = document.getElementById('submit-change-pwd-btn');
                 const btnText = document.getElementById('submit-change-pwd-text');
-                btn.disabled = true; btnText.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin mr-2 inline"></i> กำลังบันทึก...'; lucide.createIcons();
+                btn.disabled = true; btnText.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin mr-2 inline"></i> กำลังบันทึก...'; lucide.createIcons({ root: btnText });
                 const change = { epoch: changeSessionEpoch, request: null, exiting: false };
                 App.passwordChange = change;
 
@@ -3258,7 +3285,7 @@
                 } finally {
                     if (App.passwordChange === change) {
                         App.passwordChange = null;
-                        btn.disabled = false; btnText.innerText = 'บันทึกรหัสผ่านใหม่'; lucide.createIcons();
+                        btn.disabled = false; btnText.innerText = 'บันทึกรหัสผ่านใหม่';
                     }
                 }
             },
@@ -3373,9 +3400,12 @@
                 const adminBtn = document.getElementById('admin-btn');
                 state.currentRoles.includes("ADMIN") ? adminBtn.classList.remove('hidden') : adminBtn.classList.add('hidden');
                 const execBtn = document.getElementById('exec-btn'); if (execBtn) execBtn.classList.add('hidden');
-                document.getElementById('main-case-dashboard-link').hidden = !(
-                    state.currentUserId && state.sessionToken && state.currentRoles.length > 0 && !state.mustChangePassword
-                );
+                const caseDashLink = document.getElementById('main-case-dashboard-link');
+                if (caseDashLink) {
+                    caseDashLink.hidden = !(
+                        state.currentUserId && state.sessionToken && state.currentRoles.length > 0 && !state.mustChangePassword
+                    );
+                }
 
                 const grid = document.getElementById('app-grid');
                 grid.innerHTML = ''; 
@@ -3440,7 +3470,7 @@
                         grid.appendChild(button);
                     });
                 }
-                lucide.createIcons();
+                lucide.createIcons({ root: grid });
             }
         };
 

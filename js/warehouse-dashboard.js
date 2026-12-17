@@ -30,6 +30,32 @@
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
     let todayMode = '', todayRequest;
+    const reportCache = data.createCache(60000);
+    const todayCache = data.createCache(60000);
+
+    function cacheOwner(state) {
+        return state?.sessionToken
+            ? JSON.stringify([state.identityId, state.sessionEpoch, state.sessionVersion, state.sessionAuthorizationRevision, state.sessionToken])
+            : '';
+    }
+
+    function cloneReport(report) {
+        return {
+            summary: report.summary ? { ...report.summary } : undefined,
+            trend: report.trend ? report.trend.map(point => ({ ...point })) : undefined,
+            rows: report.rows ? report.rows.slice() : [],
+            total: report.total,
+            nextOffset: report.nextOffset ?? null,
+            asOf: report.asOf,
+            fetched: report.fetched,
+            pageStatus: report.pageStatus ?? null
+        };
+    }
+
+    function clearAllCaches() {
+        reportCache.clear();
+        todayCache.clear();
+    }
 
     function element(tag, className, ...children) {
         const node = document.createElement(tag);
@@ -220,14 +246,24 @@
         if (!eligible().includes(spec.key)) return sync();
         const range = data.range(1);
         byId('warehouse-today-date').textContent = day(range.to) + ' · เวลาไทย';
+        const tKey = 't:' + mode + ':' + range.to;
+        const cached = todayCache.get(tKey);
+        if (cached) {
+            renderProducts(spec, cached.value.slice());
+            if (cached.fresh) return;
+        }
         todayRequest = new AbortController();
         const { signal } = todayRequest;
-        const message = element('p', 'wh-message', 'กำลังโหลดรายการสินค้า…');
-        message.setAttribute('role', 'status');
-        list.append(message);
+        let message;
+        if (!cached) {
+            message = element('p', 'wh-message', 'กำลังโหลดรายการสินค้า…');
+            message.setAttribute('role', 'status');
+            list.append(message);
+        }
         try {
             const result = await data.readToday(mode, { state: host.state(), apiUrl: host.apiUrl, range, canLaunch, signal });
             if (signal.aborted || !eligible().includes(spec.key)) return;
+            todayCache.set(tKey, result.rows.slice());
             renderProducts(spec, result.rows);
         } catch (error) {
             if (signal.aborted) return;
@@ -237,10 +273,12 @@
                 return host.reauthenticate();
             }
             if (error.status === 403) return dropSource(spec.key);
-            message.textContent = 'โหลดรายการสินค้าไม่สำเร็จ';
-            const retry = button('wh-retry', () => showToday(mode), 'ลองโหลดรายการอีกครั้ง');
-            retry.dataset.retryToday = mode;
-            list.append(retry);
+            if (!cached && message) {
+                message.textContent = 'โหลดรายการสินค้าไม่สำเร็จ';
+                const retry = button('wh-retry', () => showToday(mode), 'ลองโหลดรายการอีกครั้ง');
+                retry.dataset.retryToday = mode;
+                list.append(retry);
+            }
         }
     }
 
@@ -357,6 +395,10 @@
     function dropSource(key) {
         denied.add(key);
         reports.delete(key);
+        reportCache.deleteByPrefix('r:' + key + ':');
+        for (const [m, spec] of Object.entries(todayViews)) {
+            if (spec.key === key) todayCache.deleteByPrefix('t:' + m + ':');
+        }
         sources = sources.filter(source => source !== key);
         if (filter === key) filter = 'all';
         if (dialog.dataset.row?.startsWith(key + ':')) closeDetail();
@@ -376,12 +418,86 @@
         const { signal } = batch;
         const report = reports.get(key);
         const paging = offset !== undefined;
-        if (paging) report.pageStatus = 'loading';
-        else {
+        const cacheKey = 'r:' + key + ':' + days;
+        const cached = !paging ? reportCache.get(cacheKey) : null;
+        if (paging) {
+            report.pageStatus = 'loading';
+        } else if (cached) {
+            Object.assign(report, cloneReport(cached.value), { status: 'ready' });
+            renderCard(key);
+            if (cached.fresh) {
+                renderList();
+                return;
+            }
+        } else {
             report.status = 'loading';
             renderCard(key);
         }
         renderList();
+        const handleLoadError = (error, isPaging) => {
+            if (signal.aborted || denied.has(key)) return;
+            if (error.name === 'AbortError') return sync();
+            if (error.status === 401) {
+                reset();
+                host.reauthenticate();
+                return;
+            }
+            if (error.status === 403) return dropSource(key);
+            if (isPaging) {
+                report.nextOffset = offset ?? 0;
+                report.pageStatus = 'error';
+            } else {
+                reportCache.deleteByPrefix(cacheKey);
+                report.status = 'error';
+                report.pageStatus = null;
+                renderCard(key);
+            }
+            renderList();
+        };
+        if (key === 'gr' && !paging) {
+            report.pageStatus = 'loading';
+            const summaryPromise = data.read('gr', {
+                state: host.state(), apiUrl: host.apiUrl, range: period, canLaunch, signal
+            });
+            const pagePromise = data.read('gr', {
+                state: host.state(), apiUrl: host.apiUrl, range: period, canLaunch, signal, offset: 0
+            }).then(value => ({ ok: true, value }), error => ({ ok: false, error }));
+            try {
+                const result = await summaryPromise;
+                if (signal.aborted || !eligible().includes(key)) return;
+                Object.assign(report, result, { status: 'ready', fetched: new Date() });
+                if (report.total === 0) {
+                    report.pageStatus = null;
+                    reportCache.set(cacheKey, cloneReport(report));
+                    renderCard(key);
+                    renderList();
+                    return;
+                }
+                renderCard(key);
+                renderList();
+            } catch (error) {
+                return handleLoadError(error, false);
+            }
+            const pageResult = await pagePromise;
+            if (signal.aborted || !eligible().includes(key)) return;
+            if (!pageResult.ok) return handleLoadError(pageResult.error, true);
+            const page = pageResult.value;
+            const combined = [...report.rows, ...page.rows];
+            const unique = new Map(combined.map(row => [row.id, row]));
+            if (report.total !== page.total || unique.size !== (page.nextOffset ?? page.total)) {
+                reportCache.deleteByPrefix(cacheKey);
+                reports.set(key, { status: 'error' });
+                renderCard(key);
+                renderList();
+                return;
+            }
+            report.rows = [...unique.values()];
+            report.nextOffset = page.nextOffset;
+            report.pageStatus = null;
+            reportCache.set(cacheKey, cloneReport(report));
+            renderList();
+            return;
+        }
         try {
             const result = await data.read(key, {
                 state: host.state(), apiUrl: host.apiUrl, range: period, canLaunch, signal, offset
@@ -391,6 +507,7 @@
                 const combined = [...report.rows, ...result.rows];
                 const unique = new Map(combined.map(row => [row.id, row]));
                 if (report.total !== result.total || unique.size !== (result.nextOffset ?? result.total)) {
+                    reportCache.deleteByPrefix(cacheKey);
                     reports.set(key, { status: 'error' });
                     renderCard(key);
                     renderList();
@@ -399,32 +516,21 @@
                 report.rows = [...unique.values()];
                 report.nextOffset = result.nextOffset;
                 report.pageStatus = null;
+                reportCache.set(cacheKey, cloneReport(report));
             } else {
                 Object.assign(report, result, { status: 'ready', fetched: new Date() });
+                reportCache.set(cacheKey, cloneReport(report));
                 renderCard(key);
-                if (key === 'gr' && report.total > 0) return load('gr', 0);
             }
         } catch (error) {
-            if (signal.aborted || denied.has(key)) return;
-            if (error.name === 'AbortError') return sync();
-            if (error.status === 401) {
-                reset();
-                host.reauthenticate();
-                return;
-            }
-            if (error.status === 403) return dropSource(key);
-            if (paging) {
-                report.nextOffset = offset;
-                report.pageStatus = 'error';
-            } else {
-                report.status = 'error';
-                renderCard(key);
-            }
+            return handleLoadError(error, paging);
         }
         renderList();
     }
 
-    function refresh() {
+    function refresh(options = {}) {
+        const { preserveToday = false, manual = false } = options;
+        if (manual) clearAllCaches();
         batch?.abort();
         batch = new AbortController();
         shown = pageSize;
@@ -445,7 +551,10 @@
         });
         byId('warehouse-cards').replaceChildren(...cards);
         renderTodayOptions();
-        showToday(sources.includes(todayViews[todayMode]?.key) ? todayMode : '');
+        const todayAllowed = sources.includes(todayViews[todayMode]?.key);
+        if (!preserveToday || !todayAllowed) {
+            showToday(todayAllowed ? todayMode : '');
+        }
         for (const key of sources) load(key);
     }
 
@@ -477,6 +586,9 @@
 
     function reset() {
         if (!host) return;
+        clearAllCaches();
+        reportCache.setOwner('');
+        todayCache.setOwner('');
         leave();
         entry.hidden = true;
         owner = null;
@@ -494,13 +606,19 @@
         const identity = [state.identityId, state.sessionEpoch, state.sessionVersion, state.sessionAuthorizationRevision];
         if (!owner || identity.some((value, i) => value !== owner.identity[i])) reset();
         const renewed = owner && owner.token !== state.sessionToken;
-        if (renewed) denied.clear();
+        if (renewed) {
+            denied.clear();
+            clearAllCaches();
+        }
+        const ok = cacheOwner(state);
+        reportCache.setOwner(ok);
+        todayCache.setOwner(ok);
         owner = { identity, token: state.sessionToken };
         const keys = eligible();
         entry.hidden = !keys.length;
         if (!view.hidden && (renewed || keys.join() !== sources.join())) {
             if (dialog.open) closeDetail();
-            refresh();
+            refresh({ manual: renewed });
         }
     }
 
@@ -514,11 +632,11 @@
             if (history.state?.warehouse === navigationId) history.back();
             else { leave(); entry.focus(); }
         });
-        byId('warehouse-refresh').addEventListener('click', refresh);
+        byId('warehouse-refresh').addEventListener('click', () => refresh({ manual: true }));
         for (const button of view.querySelectorAll('[data-days]')) {
             button.addEventListener('click', () => {
                 days = Number(button.dataset.days);
-                refresh();
+                refresh({ preserveToday: true });
             });
         }
         dialog.addEventListener('cancel', event => { event.preventDefault(); closeDetail(); });

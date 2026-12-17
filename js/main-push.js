@@ -213,7 +213,7 @@
         status = document.getElementById('main-gr-push-status');
         if (!section || !button || !status) { host = null; return; }
         button.addEventListener('click', toggle);
-        root.addEventListener('focus', () => sync(true));
+        root.addEventListener('focus', () => sync());
         root.navigator.serviceWorker?.addEventListener('message', event => {
             const message = event.data;
             let source;

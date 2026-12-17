@@ -23,7 +23,7 @@
 .shell-app-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; transition: transform .16s ease; }
 .shell-app-group.is-expanded .shell-app-toggle svg { transform: rotate(180deg); }
 .shell-workflow-nav { display: grid; gap: 2px; margin: 0 0 4px 28px; padding: 3px 0 3px 9px; border-left: 1px solid #31425f; }
-.shell-workflow-link { display: flex; min-height: 34px; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 7px; color: #9eb0c7; background: transparent; font: inherit; font-size: 11px; font-weight: 500; text-align: left; cursor: pointer; }
+.shell-workflow-link { display: flex; min-height: 44px; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid transparent; border-radius: 7px; color: #9eb0c7; background: transparent; font: inherit; font-size: 11px; font-weight: 500; text-align: left; cursor: pointer; }
 .shell-workflow-link svg { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .shell-workflow-link::before { width: 4px; height: 4px; flex: 0 0 4px; border-radius: 50%; background: currentColor; content: ''; }
 .shell-workflow-link:hover { border-color: #31425f; background: #1b2a43; color: #fff; }
@@ -35,7 +35,7 @@
 .shell-sidebar-footer small { color: #8495ad; font-size: 10px; line-height: 1.45; }
 .shell-workspace { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; }
 .shell-toolbar { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 16px; border-bottom: 1px solid #dce3ed; background: #fff; flex-shrink: 0; }
-.shell-toolbar button, .shell-toolbar select, #shell-retry { font: inherit; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 11px; color: #172033; cursor: pointer; }
+.shell-toolbar button, .shell-toolbar select, #shell-retry { font: inherit; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; padding: 6px 11px; color: #172033; cursor: pointer; }
 .shell-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
 .shell-toolbar button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .shell-toolbar button:hover { background: #f8fafc; border-color: #94a3b8; }
@@ -54,7 +54,11 @@
 .shell-app-dialog::backdrop { background: rgba(15,23,42,.5); }
 .shell-app-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .shell-app-dialog-heading h2 { font-size: var(--bm-text-title); font-weight: 700; }
-.shell-app-dialog-heading button, .shell-mobile-app-link { min-height: 44px; border: 1px solid var(--bm-border); border-radius: var(--bm-radius-sm); padding: 10px 12px; background: var(--bm-surface); color: var(--bm-text); font: inherit; cursor: pointer; }
+.shell-app-dialog-heading button, .shell-mobile-app-link, .shell-mobile-workflow-link { min-height: 44px; border: 1px solid var(--bm-border); border-radius: var(--bm-radius-sm); padding: 10px 12px; background: var(--bm-surface); color: var(--bm-text); font: inherit; cursor: pointer; }
+.shell-mobile-workflow-section { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--bm-border); }
+.shell-mobile-workflow-title { margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #475569; }
+#shell-mobile-workflow-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.shell-mobile-workflow-link { text-align: left; font-size: 13px; background: #f8fafc; }
 #shell-mobile-app-nav { display: grid; gap: 8px; }
 .shell-mobile-app-link { width: 100%; text-align: left; }
 .shell-mobile-app-link[aria-current="page"] { background: var(--bm-primary); color: var(--bm-on-primary); border-color: var(--bm-primary); }
@@ -72,7 +76,7 @@ body.shell-active #dashboard-section { display: none !important; }
 @media (max-width: 640px) {
     .shell-sidebar { display: none; }
     .shell-toolbar { gap: 7px; min-height: 56px; padding: 7px 10px; }
-    .shell-toolbar button { min-width: 40px; padding: 6px 8px; font-size: 12px; }
+    .shell-toolbar button { min-width: 44px; min-height: 44px; padding: 6px 8px; font-size: 12px; }
     .shell-toolbar button span { display: none; }
     .shell-toolbar #shell-apps span { display: inline; }
     .shell-toolbar button svg { width: 18px; height: 18px; }
