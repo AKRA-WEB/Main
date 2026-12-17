@@ -49,7 +49,7 @@
     let days = 7, filter = 'all', shown = pageSize;
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
-    let todayMode = '', todayRequest, todayGroupByVendor = true;
+    let todayMode = '', todayRequest, todayViewStyle = 'vendor', todayCopyWithQty = true;
     const reportCache = data.createCache(60000);
     const todayCache = data.createCache(60000);
 
@@ -249,6 +249,41 @@
         byId('warehouse-today-date').textContent = day(period.to) + ' · เวลาไทย';
     }
 
+    async function copyPlainText(text) {
+        const value = String(text || '');
+        if (!value) return false;
+        try {
+            if (navigator.clipboard && root.isSecureContext) {
+                await navigator.clipboard.writeText(value);
+                return true;
+            }
+        } catch (_) {}
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+            document.body.append(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            ta.remove();
+            return ok;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function flashCopyButton(btn, defaultLabel, ok) {
+        if (!btn) return;
+        if (btn._copyTimer) root.clearTimeout(btn._copyTimer);
+        btn.classList.toggle('is-copied', ok);
+        btn.textContent = ok ? 'คัดลอกแล้ว' : 'คัดลอกไม่สำเร็จ';
+        btn._copyTimer = root.setTimeout(() => {
+            btn.classList.remove('is-copied');
+            btn.textContent = defaultLabel;
+        }, 1800);
+    }
+
     function vendorItemButton(key, row, mode) {
         const subMeta = [
             row.billNumber || '',
@@ -277,41 +312,79 @@
         const info = element('p', 'wh-message', infoText);
         info.setAttribute('role', 'status');
         const bar = element('div', 'wh-today-bar', info);
+        let fullCopyText = '';
         if (rows.length && supportsVendor) {
+            fullCopyText = data.formatVendorCopyText(groups, {
+                heading: todayMode === 'due' ? 'รอรับวันนี้' : spec.label,
+                dateLabel: day(data.range(1).to),
+                includeQuantity: todayCopyWithQty
+            });
+            const actions = element('div', 'wh-today-actions');
+            const copyAllBtn = button('wh-copy-btn', async () => {
+                const ok = await copyPlainText(fullCopyText);
+                flashCopyButton(copyAllBtn, 'คัดลอกทั้งหมด', ok);
+            }, 'คัดลอกทั้งหมด');
+            copyAllBtn.dataset.copyAllVendors = '1';
+
             const toggleGroup = element('div', 'wh-today-view');
             toggleGroup.setAttribute('role', 'group');
             toggleGroup.setAttribute('aria-label', 'รูปแบบการแสดงผล');
-            const byVendorBtn = button('', () => {
-                if (todayGroupByVendor) return;
-                todayGroupByVendor = true;
-                renderProducts(spec, rows);
-                list.querySelector('[data-today-group="vendor"]')?.focus({ preventScroll: true });
-            }, 'แยกตาม Vendor');
-            byVendorBtn.dataset.todayGroup = 'vendor';
-            byVendorBtn.setAttribute('aria-pressed', String(todayGroupByVendor));
-            const flatBtn = button('', () => {
-                if (!todayGroupByVendor) return;
-                todayGroupByVendor = false;
-                renderProducts(spec, rows);
-                list.querySelector('[data-today-group="flat"]')?.focus({ preventScroll: true });
-            }, 'รายการทั้งหมด');
-            flatBtn.dataset.todayGroup = 'flat';
-            flatBtn.setAttribute('aria-pressed', String(!todayGroupByVendor));
-            toggleGroup.append(byVendorBtn, flatBtn);
-            bar.append(toggleGroup);
+            for (const [id, text] of [['vendor', 'แยกตาม Vendor'], ['copy', 'ข้อความคัดลอก'], ['flat', 'รายการทั้งหมด']]) {
+                const btn = button('', () => {
+                    if (todayViewStyle === id) return;
+                    todayViewStyle = id;
+                    renderProducts(spec, rows);
+                    list.querySelector('[data-today-group="' + id + '"]')?.focus({ preventScroll: true });
+                }, text);
+                btn.dataset.todayGroup = id;
+                btn.setAttribute('aria-pressed', String(todayViewStyle === id));
+                toggleGroup.append(btn);
+            }
+            actions.append(copyAllBtn, toggleGroup);
+            bar.append(actions);
         }
         list.replaceChildren(bar);
         if (!rows.length) return;
 
-        let count = 0;
-        const more = button('wh-more-products', () => appendPage(true), 'ดูสินค้าเพิ่มเติม');
-        if (supportsVendor && todayGroupByVendor) {
+        if (supportsVendor && todayViewStyle === 'copy') {
+            const qtyCheckbox = document.createElement('input');
+            qtyCheckbox.type = 'checkbox';
+            qtyCheckbox.checked = todayCopyWithQty;
+            qtyCheckbox.dataset.copyQtyToggle = '1';
+            qtyCheckbox.addEventListener('change', () => {
+                todayCopyWithQty = qtyCheckbox.checked;
+                renderProducts(spec, rows);
+                list.querySelector('[data-copy-qty-toggle]')?.focus({ preventScroll: true });
+            });
+            const qtyOpt = element('label', 'wh-copy-opt', qtyCheckbox, element('span', '', 'แสดงจำนวน/หน่วย'));
+            const panelCopyBtn = button('wh-copy-btn', async () => {
+                const ok = await copyPlainText(fullCopyText);
+                flashCopyButton(panelCopyBtn, 'คัดลอกข้อความทั้งหมด', ok);
+            }, 'คัดลอกข้อความทั้งหมด');
+            panelCopyBtn.dataset.copyPanelBtn = '1';
+            const pre = element('pre', 'wh-copy-pre', fullCopyText);
+            pre.dataset.copyText = '1';
+            const copyPanel = element('div', 'wh-copy-panel',
+                element('div', 'wh-copy-panel-bar', qtyOpt, panelCopyBtn), pre);
+            copyPanel.dataset.copyPanel = '1';
+            list.append(copyPanel);
+            return;
+        }
+
+        if (supportsVendor && todayViewStyle === 'vendor') {
+            let count = 0;
             const groupsHost = element('div', 'wh-vendor-groups');
             list.append(groupsHost);
             const ordered = groups.flatMap(g => g.items.map(row => ({ group: g, row })));
             const groupBodies = new Map();
-            function appendPage(focus) {
-                const chunk = ordered.slice(count, count + 10);
+            const moreWrap = element('div', 'wh-more-actions');
+            const moreBtn = button('wh-more-products', () => appendVendorPage(true, 10), 'ดูสินค้าเพิ่มเติม');
+            const moreAllBtn = button('wh-more-all', () => appendVendorPage(true, ordered.length - count), '');
+            moreAllBtn.dataset.moreAll = '1';
+            moreWrap.append(moreBtn, moreAllBtn);
+
+            function appendVendorPage(focus, step = 10) {
+                const chunk = ordered.slice(count, count + step);
                 let firstAdded = null;
                 for (const { group, row } of chunk) {
                     let itemsBox = groupBodies.get(group.vendor);
@@ -321,8 +394,16 @@
                             titleWrap.append(element('span', 'wh-vendor-bills',
                                 group.bills.length <= 2 ? group.bills.join(', ') : number(group.bills.length) + ' บิล'));
                         }
-                        const head = element('div', 'wh-vendor-head', titleWrap,
-                            element('span', 'wh-vendor-count', number(group.items.length) + ' รายการ'));
+                        const copyVendorBtn = button('wh-vendor-copy', async () => {
+                            const text = data.formatVendorCopyText([group], { includeQuantity: todayCopyWithQty });
+                            const ok = await copyPlainText(text);
+                            flashCopyButton(copyVendorBtn, 'คัดลอก', ok);
+                        }, 'คัดลอก');
+                        copyVendorBtn.dataset.copyVendor = group.vendor;
+                        copyVendorBtn.setAttribute('aria-label', 'คัดลอกรายการของ ' + group.vendor);
+                        const headRight = element('div', 'wh-vendor-head-right',
+                            element('span', 'wh-vendor-count', number(group.items.length) + ' รายการ'), copyVendorBtn);
+                        const head = element('div', 'wh-vendor-head', titleWrap, headRight);
                         itemsBox = element('div', 'wh-vendor-items');
                         const section = element('section', 'wh-vendor-group wh-' + spec.key + (todayMode === 'due' ? ' wh-due' : ''), head, itemsBox);
                         section.dataset.vendorGroup = group.vendor;
@@ -334,24 +415,30 @@
                     itemsBox.append(btn);
                 }
                 count += chunk.length;
-                more.remove();
-                if (count < ordered.length) list.append(more);
+                moreWrap.remove();
+                const remaining = ordered.length - count;
+                if (remaining > 0) {
+                    moreAllBtn.textContent = 'แสดงทั้งหมด (เหลือ ' + number(remaining) + ' รายการ)';
+                    list.append(moreWrap);
+                }
                 if (focus && firstAdded) firstAdded.focus({ preventScroll: true });
             }
-            appendPage(false);
+            appendVendorPage(false, 10);
             return;
         }
 
+        let count = 0;
+        const moreFlat = button('wh-more-products', () => appendFlatPage(true), 'ดูสินค้าเพิ่มเติม');
         list.append(element('div', 'wh-columns', ...['ระบบ', 'สินค้า', 'สถานะ', spec.amount].map(x => element('span', '', x))));
-        function appendPage(focus) {
+        function appendFlatPage(focus) {
             const page = rows.slice(count, count + 10).map(row => rowButton(spec.key, row, todayMode));
             count += page.length;
-            more.remove();
+            moreFlat.remove();
             list.append(...page);
-            if (count < rows.length) list.append(more);
+            if (count < rows.length) list.append(moreFlat);
             if (focus) page[0].focus({ preventScroll: true });
         }
-        appendPage(false);
+        appendFlatPage(false);
     }
 
     async function showToday(mode) {
@@ -717,7 +804,8 @@
         owner = null;
         days = 7;
         filter = 'all';
-        todayGroupByVendor = true;
+        todayViewStyle = 'vendor';
+        todayCopyWithQty = true;
         denied.clear();
         navigationId++;
     }

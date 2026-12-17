@@ -508,6 +508,27 @@
             });
     }
 
+    function formatVendorCopyText(groups, options = {}) {
+        const list = Array.isArray(groups) ? groups : [];
+        const includeQuantity = options.includeQuantity !== false;
+        const lines = [];
+        if (options.heading) {
+            const itemCount = list.reduce((sum, g) => sum + (Array.isArray(g.items) ? g.items.length : 0), 0);
+            const datePart = options.dateLabel ? ' (' + options.dateLabel + ')' : '';
+            lines.push(options.heading + datePart + ' · ' + list.length.toLocaleString('th-TH') + ' Vendor · ' + itemCount.toLocaleString('th-TH') + ' รายการ');
+        }
+        for (const group of list) {
+            if (lines.length) lines.push('');
+            lines.push(String(group.vendor || 'ไม่ระบุผู้ขาย'));
+            for (const item of (Array.isArray(group.items) ? group.items : [])) {
+                const title = String(item?.title || '').trim();
+                const qty = includeQuantity && item?.quantity ? ' · ' + item.quantity : '';
+                lines.push('- ' + title + qty);
+            }
+        }
+        return lines.join('\n');
+    }
+
     function createCache(ttlMs = 60000) {
         const store = new Map();
         let activeOwner = '';
@@ -539,7 +560,7 @@
         return Object.freeze({ setOwner, get, set, deleteByPrefix, clear });
     }
 
-    const api = Object.freeze({ eligible, range, read, readToday, groupByVendor, createCache });
+    const api = Object.freeze({ eligible, range, read, readToday, groupByVendor, formatVendorCopyText, createCache });
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.WarehouseDashboardData = api;
 })(globalThis);

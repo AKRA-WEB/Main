@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { eligible, range, read, readToday, groupByVendor } = require('../js/warehouse-dashboard-data.js');
+const { eligible, range, read, readToday, groupByVendor, formatVendorCopyText } = require('../js/warehouse-dashboard-data.js');
 
 const apiUrl = 'https://fixture.invalid/functions/v1/auth-api';
 const today = '2026-12-16';
@@ -464,4 +464,27 @@ test('groupByVendor groups multi-bill receipts and due lines cleanly per vendor 
         ['ออคิดจืด', '1 ลัง']
     ]);
     assert.deepEqual(grouped[2].items.map(i => i.title), ['สินค้าไม่ระบุผู้ขาย']);
+});
+
+test('formatVendorCopyText produces clean copy-ready Vendor bulleted text with and without quantities', () => {
+    const groups = groupByVendor([
+        { id: '1', title: 'แป้งบัวแดง', vendor: 'UFM', billNumber: 'GR-2', quantity: '5 ถุง' },
+        { id: '2', title: 'ออคิดจืด', vendor: 'ออคิด', billNumber: 'GR-1', quantity: '2 ลัง' },
+        { id: '3', title: 'ออคิดเค็ม', vendor: 'ออคิด', billNumber: 'GR-1', quantity: '3 กล่อง' }
+    ]);
+    assert.equal(formatVendorCopyText(groups, { heading: 'รับเข้าแล้ว', dateLabel: '16 ธ.ค. 2026' }), [
+        'รับเข้าแล้ว (16 ธ.ค. 2026) · 2 Vendor · 3 รายการ',
+        '',
+        'ออคิด',
+        '- ออคิดจืด · 2 ลัง',
+        '- ออคิดเค็ม · 3 กล่อง',
+        '',
+        'UFM',
+        '- แป้งบัวแดง · 5 ถุง'
+    ].join('\n'));
+    assert.equal(formatVendorCopyText([groups[0]], { includeQuantity: false }), [
+        'ออคิด',
+        '- ออคิดจืด',
+        '- ออคิดเค็ม'
+    ].join('\n'));
 });

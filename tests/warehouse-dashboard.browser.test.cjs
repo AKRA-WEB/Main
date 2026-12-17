@@ -611,7 +611,7 @@ test('a newer version shows the Main update prompt and existing Executive access
   assert.ok(rig.calls.some(c => c.action==='verifyToken'));
 });
 
-test('daily received and due views group products by Vendor by default and toggle to flat without refetching', async t => {
+test('daily received and due views keep Vendor grouping across ดูสินค้าเพิ่มเติม and support easy copy-ready summary', async t => {
   const rig = await fixture(t, { reply: (api, body) => {
     if (api === 'gr' && body.action === 'getInitialData') {
       return { json: { success: true, grSchemaVersion: 2, pendingPOs: [
@@ -620,14 +620,26 @@ test('daily received and due views group products by Vendor by default and toggl
       ] } };
     }
     if (api === 'gr' && body.data?.limit === 50) {
-      const json = receipt(body.data, { problems: 0, approved: 2 });
+      const json = receipt(body.data, { problems: 0, approved: 3 });
       json.bills = [
-        { grId: 'gr-1', grNumber: 'GR-101', poNumber: 'PO-11', vendor: 'ออคิด', status: 'GR Completed', ataDate: today, itemCount: 2, items: [
+        { grId: 'gr-1', grNumber: 'GR-101', poNumber: 'PO-11', vendor: 'ออคิด', status: 'GR Completed', ataDate: today, itemCount: 8, items: [
           { id: 'r1', sku: 'OR-1', product: 'ออคิดจืด', grQty: 2, unit: 'ลัง', locIn: 'W5' },
-          { id: 'r2', sku: 'OR-2', product: 'ออคิดเค็ม', grQty: 3, unit: 'กล่อง', locIn: 'C2' }
+          { id: 'r2', sku: 'OR-2', product: 'ออคิดเค็ม', grQty: 3, unit: 'กล่อง', locIn: 'C2' },
+          { id: 'r3', sku: 'OR-3', product: 'ออคิดปอนด์จืด', grQty: 1, unit: 'ลัง', locIn: 'W5' },
+          { id: 'r4', sku: 'OR-4', product: 'ออคิดปอนด์เค็ม', grQty: 4, unit: 'ลัง', locIn: 'W5' },
+          { id: 'r5', sku: 'OR-5', product: 'วิปปิ้งครีมออคิด', grQty: 6, unit: 'กล่อง', locIn: 'C2' },
+          { id: 'r6', sku: 'OR-6', product: 'นมข้นหวานออคิด', grQty: 5, unit: 'ลัง', locIn: 'W2' },
+          { id: 'r7', sku: 'OR-7', product: 'นมข้นจืดออคิด', grQty: 8, unit: 'ลัง', locIn: 'W2' },
+          { id: 'r8', sku: 'OR-8', product: 'ชีสแผ่นออคิด', grQty: 10, unit: 'แพ็ก', locIn: 'C1' }
         ] },
-        { grId: 'gr-2', grNumber: 'GR-102', poNumber: 'PO-12', vendor: 'UFM', status: 'GR Completed', ataDate: today, itemCount: 1, items: [
-          { id: 'r3', sku: 'UF-1', product: 'แป้งบัวแดง', grQty: 5, unit: 'ถุง', locIn: 'W5' }
+        { grId: 'gr-2', grNumber: 'GR-102', poNumber: 'PO-12', vendor: 'UFM', status: 'GR Completed', ataDate: today, itemCount: 3, items: [
+          { id: 'r9', sku: 'UF-1', product: 'แป้งบัวแดง', grQty: 5, unit: 'ถุง', locIn: 'W5' },
+          { id: 'r10', sku: 'UF-2', product: 'แป้งหงส์ขาว', grQty: 7, unit: 'ถุง', locIn: 'W5' },
+          { id: 'r11', sku: 'UF-3', product: 'แป้งว่าว', grQty: 9, unit: 'ถุง', locIn: 'W5' }
+        ] },
+        { grId: 'gr-3', grNumber: 'GR-103', poNumber: 'PO-13', vendor: 'คิงมิลลิ่ง', status: 'GR Completed', ataDate: today, itemCount: 2, items: [
+          { id: 'r12', sku: 'KM-1', product: 'แป้งมงกุฎม่วง', grQty: 12, unit: 'ลัง', locIn: 'W2' },
+          { id: 'r13', sku: 'KM-2', product: 'แป้งมงกุฎเขียว', grQty: 15, unit: 'ลัง', locIn: 'W2' }
         ] }
       ];
       return { json };
@@ -635,6 +647,7 @@ test('daily received and due views group products by Vendor by default and toggl
     return todayReply(api, body);
   } });
   const { page } = rig;
+  await rig.context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   await openDashboard(rig);
   await ready(page);
   const priorCalls = rig.calls.length;
@@ -643,12 +656,20 @@ test('daily received and due views group products by Vendor by default and toggl
   const groups = list.locator('[data-vendor-group]');
   await groups.nth(1).waitFor();
   assert.equal(await groups.count(), 2);
-  assert.match(await list.locator('[role="status"]').innerText(), /2\s*Vendor.*3\s*รายการ/);
-  assert.match(await list.locator('[data-vendor-group="ออคิด"]').innerText(), /ออคิดจืด/);
-  assert.match(await list.locator('[data-vendor-group="ออคิด"]').innerText(), /ออคิดเค็ม/);
-  assert.match(await list.locator('[data-vendor-group="UFM"]').innerText(), /แป้งบัวแดง/);
+  assert.equal(await list.locator('[data-row]').count(), 10);
+  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
+  assert.match(await list.locator('[role="status"]').innerText(), /3\s*Vendor.*13\s*รายการ/);
   const callsAfterReceived = rig.calls.length;
   assert.equal(callsAfterReceived, priorCalls + 1);
+
+  // Clicking ดูสินค้าเพิ่มเติม MUST stay grouped by Vendor inside [data-vendor-group] and NOT append flat rows!
+  await list.getByRole('button', { name: 'ดูสินค้าเพิ่มเติม' }).click();
+  assert.equal(await groups.count(), 3);
+  assert.equal(await list.locator('[data-vendor-group] [data-row]').count(), 13);
+  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
+  assert.equal(await list.locator('[data-vendor-group="ออคิด"] [data-row]').count(), 8);
+  assert.equal(await list.locator('[data-vendor-group="UFM"] [data-row]').count(), 3);
+  assert.equal(await list.locator('[data-vendor-group="คิงมิลลิ่ง"] [data-row]').count(), 2);
 
   await list.locator('[data-vendor-group="ออคิด"] [data-row]').first().click();
   const dialog = page.locator(report + ' dialog');
@@ -658,9 +679,29 @@ test('daily received and due views group products by Vendor by default and toggl
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
 
+  // Verify copy-all and per-vendor copy buttons
+  await list.locator('[data-copy-all-vendors]').click();
+  assert.equal(await list.locator('[data-copy-all-vendors]').innerText(), 'คัดลอกแล้ว');
+  const copiedAll = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  assert.match(copiedAll, /คิงมิลลิ่ง[\s\S]*- แป้งมงกุฎม่วง · 12 ลัง[\s\S]*ออคิด[\s\S]*- ออคิดจืด · 2 ลัง[\s\S]*UFM[\s\S]*- แป้งบัวแดง · 5 ถุง/);
+
+  await list.locator('[data-copy-vendor="UFM"]').click();
+  assert.equal(await list.locator('[data-copy-vendor="UFM"]').innerText(), 'คัดลอกแล้ว');
+  const copiedVendor = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  assert.equal(copiedVendor, 'UFM\n- แป้งบัวแดง · 5 ถุง\n- แป้งหงส์ขาว · 7 ถุง\n- แป้งว่าว · 9 ถุง');
+
+  // Verify copy-ready text view + quantity toggle without refetching
+  await list.locator('[data-today-group="copy"]').click();
+  const copyPre = list.locator('[data-copy-text]');
+  await copyPre.waitFor();
+  assert.match(await copyPre.innerText(), /- ออคิดจืด · 2 ลัง/);
+  await list.locator('[data-copy-qty-toggle]').click();
+  assert.doesNotMatch(await copyPre.innerText(), /· 2 ลัง/);
+  assert.match(await copyPre.innerText(), /- ออคิดจืด\n- ออคิดเค็ม/);
+
   await list.locator('[data-today-group="flat"]').click();
   assert.equal(await groups.count(), 0);
-  assert.equal(await list.locator('[data-row]').count(), 3);
+  assert.equal(await list.locator('[data-row]').count(), 10);
   assert.equal(rig.calls.length, callsAfterReceived);
 
   await list.locator('[data-today-group="vendor"]').click();
@@ -671,7 +712,7 @@ test('daily received and due views group products by Vendor by default and toggl
     await page.setViewportSize({ width, height: 820 });
     const check = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
-      clipped: [...document.querySelectorAll('.wh-vendor-name, .wh-vendor-count, .wh-today-view button, .wh-vendor-item')]
+      clipped: [...document.querySelectorAll('.wh-vendor-name, .wh-vendor-count, .wh-vendor-copy, .wh-copy-btn, .wh-today-view button, .wh-vendor-item')]
         .some(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
     }));
     assert.deepEqual(check, { overflow: false, clipped: false }, 'width ' + width);
