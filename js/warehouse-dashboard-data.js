@@ -394,9 +394,13 @@
             const id = uniqueId(seen, item.id);
             const title = item.productName || item.product;
             requireValid(typeof title === 'string' && title.trim() && Number.isFinite(item.poQty) && item.poQty >= 0);
+            const vendor = String(item.vendor || '').trim().replace(/\s+/g, ' ') || 'ไม่ระบุผู้ขาย';
+            const billNumber = String(item.poNumber || 'ไม่ระบุเลข PO');
+            const location = String(item.warehouse || '').trim();
             rows.push({ id, date, title, status: 'รอรับ', tone: 'warning', quantity: quantity(item.poQty, item.unit),
-                reference: (item.vendor || 'ไม่ระบุผู้ขาย') + ' · ' + (item.poNumber || 'ไม่ระบุเลข PO'),
-                details: [['รหัสสินค้า', item.sku || '—'], ['คลังปลายทาง', item.warehouse || '—']] });
+                vendor, billNumber, location,
+                reference: vendor + ' · ' + billNumber,
+                details: [['ผู้ขาย', vendor], ['รหัสสินค้า', item.sku || '—'], ['คลังปลายทาง', item.warehouse || '—']] });
         }
         return rows;
     }
@@ -409,10 +413,14 @@
             requireValid(Number.isFinite(item.grQty) && item.grQty >= 0);
             if (!item.grQty) continue;
             requireValid(typeof item.product === 'string' && item.product.trim());
+            const vendor = String(bill.vendor || '').trim().replace(/\s+/g, ' ') || 'ไม่ระบุผู้ขาย';
+            const billNumber = String(bill.grNumber || bill.grId);
+            const location = String(item.locIn || '').trim();
             rows.push({ id, date, title: item.product, status: 'รับแล้ว', tone: 'success',
                 quantity: quantity(item.grQty, item.unit),
-                reference: (bill.vendor || 'ไม่ระบุผู้ขาย') + ' · ' + (bill.grNumber || bill.grId),
-                details: [['รหัสสินค้า', item.sku || '—'], ['ใบสั่งซื้อ', bill.poNumber || '—'], ['จุดรับ', item.locIn || '—']] });
+                vendor, billNumber, location,
+                reference: vendor + ' · ' + billNumber,
+                details: [['ผู้ขาย', vendor], ['รหัสสินค้า', item.sku || '—'], ['ใบสั่งซื้อ', bill.poNumber || '—'], ['จุดรับ', item.locIn || '—']] });
         }
     }
 
@@ -474,6 +482,32 @@
         return { rows };
     }
 
+    function groupByVendor(rows) {
+        const unknown = 'ไม่ระบุผู้ขาย';
+        const map = new Map();
+        for (const row of (Array.isArray(rows) ? rows : [])) {
+            const raw = typeof row?.vendor === 'string' ? row.vendor.trim().replace(/\s+/g, ' ') : '';
+            const vendor = raw || unknown;
+            let group = map.get(vendor);
+            if (!group) {
+                group = { vendor, bills: [], _billSet: new Set(), items: [] };
+                map.set(vendor, group);
+            }
+            const bill = typeof row?.billNumber === 'string' ? row.billNumber.trim() : '';
+            if (bill && !group._billSet.has(bill)) {
+                group._billSet.add(bill);
+                group.bills.push(bill);
+            }
+            group.items.push(row);
+        }
+        return Array.from(map.values(), ({ vendor, bills, items }) => ({ vendor, bills, items }))
+            .sort((a, b) => {
+                if (a.vendor === unknown && b.vendor !== unknown) return 1;
+                if (b.vendor === unknown && a.vendor !== unknown) return -1;
+                return a.vendor.localeCompare(b.vendor, 'th');
+            });
+    }
+
     function createCache(ttlMs = 60000) {
         const store = new Map();
         let activeOwner = '';
@@ -505,7 +539,7 @@
         return Object.freeze({ setOwner, get, set, deleteByPrefix, clear });
     }
 
-    const api = Object.freeze({ eligible, range, read, readToday, createCache });
+    const api = Object.freeze({ eligible, range, read, readToday, groupByVendor, createCache });
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.WarehouseDashboardData = api;
 })(globalThis);

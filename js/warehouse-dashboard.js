@@ -49,7 +49,7 @@
     let days = 7, filter = 'all', shown = pageSize;
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
-    let todayMode = '', todayRequest;
+    let todayMode = '', todayRequest, todayGroupByVendor = true;
     const reportCache = data.createCache(60000);
     const todayCache = data.createCache(60000);
 
@@ -249,17 +249,100 @@
         byId('warehouse-today-date').textContent = day(period.to) + ' · เวลาไทย';
     }
 
+    function vendorItemButton(key, row, mode) {
+        const subMeta = [
+            row.billNumber || '',
+            row.location ? ((mode === 'due' ? 'คลัง ' : 'จุดรับ ') + row.location) : ''
+        ].filter(Boolean).join(' · ');
+        const name = element('span', 'wh-name', row.title, subMeta ? element('small', '', subMeta) : '');
+        const status = element('span', 'wh-status wh-' + row.tone, row.status);
+        const value = element('span', 'wh-date wh-amount', row.quantity);
+        const node = button('wh-row wh-vendor-item wh-' + key, () => openDetail(key, row, mode, node.dataset.row),
+            element('span', 'wh-vendor-bullet'), name, status, value, icon('ChevronRight'));
+        node.querySelector('.wh-vendor-bullet').setAttribute('aria-hidden', 'true');
+        node.dataset.row = key + ':' + mode + ':' + row.id;
+        return node;
+    }
+
     function renderProducts(spec, rows) {
         const list = byId('warehouse-today-list');
         const label = todayMode === 'due' ? 'กำหนดส่งวันนี้และยังไม่ได้รับ' : spec.label;
-        const info = element('p', 'wh-message', rows.length
-            ? label + ' · ' + number(rows.length) + ' รายการ' : spec.empty);
+        const supportsVendor = todayMode === 'received' || todayMode === 'due';
+        const groups = supportsVendor ? data.groupByVendor(rows) : [];
+        const infoText = !rows.length
+            ? spec.empty
+            : supportsVendor
+            ? label + ' · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ'
+            : label + ' · ' + number(rows.length) + ' รายการ';
+        const info = element('p', 'wh-message', infoText);
         info.setAttribute('role', 'status');
-        list.replaceChildren(info);
+        const bar = element('div', 'wh-today-bar', info);
+        if (rows.length && supportsVendor) {
+            const toggleGroup = element('div', 'wh-today-view');
+            toggleGroup.setAttribute('role', 'group');
+            toggleGroup.setAttribute('aria-label', 'รูปแบบการแสดงผล');
+            const byVendorBtn = button('', () => {
+                if (todayGroupByVendor) return;
+                todayGroupByVendor = true;
+                renderProducts(spec, rows);
+                list.querySelector('[data-today-group="vendor"]')?.focus({ preventScroll: true });
+            }, 'แยกตาม Vendor');
+            byVendorBtn.dataset.todayGroup = 'vendor';
+            byVendorBtn.setAttribute('aria-pressed', String(todayGroupByVendor));
+            const flatBtn = button('', () => {
+                if (!todayGroupByVendor) return;
+                todayGroupByVendor = false;
+                renderProducts(spec, rows);
+                list.querySelector('[data-today-group="flat"]')?.focus({ preventScroll: true });
+            }, 'รายการทั้งหมด');
+            flatBtn.dataset.todayGroup = 'flat';
+            flatBtn.setAttribute('aria-pressed', String(!todayGroupByVendor));
+            toggleGroup.append(byVendorBtn, flatBtn);
+            bar.append(toggleGroup);
+        }
+        list.replaceChildren(bar);
         if (!rows.length) return;
-        list.append(element('div', 'wh-columns', ...['ระบบ', 'สินค้า', 'สถานะ', spec.amount].map(x => element('span', '', x))));
+
         let count = 0;
         const more = button('wh-more-products', () => appendPage(true), 'ดูสินค้าเพิ่มเติม');
+        if (supportsVendor && todayGroupByVendor) {
+            const groupsHost = element('div', 'wh-vendor-groups');
+            list.append(groupsHost);
+            const ordered = groups.flatMap(g => g.items.map(row => ({ group: g, row })));
+            const groupBodies = new Map();
+            function appendPage(focus) {
+                const chunk = ordered.slice(count, count + 10);
+                let firstAdded = null;
+                for (const { group, row } of chunk) {
+                    let itemsBox = groupBodies.get(group.vendor);
+                    if (!itemsBox) {
+                        const titleWrap = element('div', 'wh-vendor-title-wrap', element('h3', 'wh-vendor-name', group.vendor));
+                        if (group.bills.length > 0) {
+                            titleWrap.append(element('span', 'wh-vendor-bills',
+                                group.bills.length <= 2 ? group.bills.join(', ') : number(group.bills.length) + ' บิล'));
+                        }
+                        const head = element('div', 'wh-vendor-head', titleWrap,
+                            element('span', 'wh-vendor-count', number(group.items.length) + ' รายการ'));
+                        itemsBox = element('div', 'wh-vendor-items');
+                        const section = element('section', 'wh-vendor-group wh-' + spec.key + (todayMode === 'due' ? ' wh-due' : ''), head, itemsBox);
+                        section.dataset.vendorGroup = group.vendor;
+                        groupsHost.append(section);
+                        groupBodies.set(group.vendor, itemsBox);
+                    }
+                    const btn = vendorItemButton(spec.key, row, todayMode);
+                    if (!firstAdded) firstAdded = btn;
+                    itemsBox.append(btn);
+                }
+                count += chunk.length;
+                more.remove();
+                if (count < ordered.length) list.append(more);
+                if (focus && firstAdded) firstAdded.focus({ preventScroll: true });
+            }
+            appendPage(false);
+            return;
+        }
+
+        list.append(element('div', 'wh-columns', ...['ระบบ', 'สินค้า', 'สถานะ', spec.amount].map(x => element('span', '', x))));
         function appendPage(focus) {
             const page = rows.slice(count, count + 10).map(row => rowButton(spec.key, row, todayMode));
             count += page.length;
@@ -634,6 +717,7 @@
         owner = null;
         days = 7;
         filter = 'all';
+        todayGroupByVendor = true;
         denied.clear();
         navigationId++;
     }

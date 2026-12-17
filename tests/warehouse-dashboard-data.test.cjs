@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { eligible, range, read, readToday } = require('../js/warehouse-dashboard-data.js');
+const { eligible, range, read, readToday, groupByVendor } = require('../js/warehouse-dashboard-data.js');
 
 const apiUrl = 'https://fixture.invalid/functions/v1/auth-api';
 const today = '2026-12-16';
@@ -445,4 +445,23 @@ test('today checks access before fetching and rejects late or denied continuatio
     next = () => { params.state.sessionEpoch++; return receivedPage(50); };
     await assert.rejects(readToday('received', params), { name: 'AbortError' });
     assert.equal(fetch.mock.callCount(), 4);
+});
+
+test('groupByVendor groups multi-bill receipts and due lines cleanly per vendor without merging units', () => {
+    const grouped = groupByVendor([
+        { id: '1', title: 'แป้งบัวแดง', vendor: 'UFM', billNumber: 'GR-2', quantity: '5 ถุง' },
+        { id: '2', title: 'ออคิดจืด', vendor: ' ออคิด ', billNumber: 'GR-1', quantity: '2 ลัง' },
+        { id: '3', title: 'สินค้าไม่ระบุผู้ขาย', vendor: '', billNumber: 'GR-3', quantity: '1 ชิ้น' },
+        { id: '4', title: 'ออคิดเค็ม', vendor: 'ออคิด', billNumber: 'GR-4', quantity: '3 กล่อง' },
+        { id: '5', title: 'ออคิดจืด', vendor: 'ออคิด', billNumber: 'GR-1', quantity: '1 ลัง' }
+    ]);
+    assert.deepEqual(grouped.map(g => g.vendor), ['ออคิด', 'UFM', 'ไม่ระบุผู้ขาย']);
+    assert.deepEqual(grouped[1].items.map(i => i.title), ['แป้งบัวแดง']);
+    assert.deepEqual(grouped[0].bills, ['GR-1', 'GR-4']);
+    assert.deepEqual(grouped[0].items.map(i => [i.title, i.quantity]), [
+        ['ออคิดจืด', '2 ลัง'],
+        ['ออคิดเค็ม', '3 กล่อง'],
+        ['ออคิดจืด', '1 ลัง']
+    ]);
+    assert.deepEqual(grouped[2].items.map(i => i.title), ['สินค้าไม่ระบุผู้ขาย']);
 });
