@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Update the inline script hash when changing the script below; tests/main-csp.test.cjs checks it. -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-CPaygUMp+PKoLZjj1MJMhG1uyDZidHk5Isfm5Jnu6e8='; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-UG7Cdi8A+DU3ehrVOKlv4Hk++HERN58IqyUC/3HDV0Y='; object-src 'none'; base-uri 'self'">
     <link rel="icon" href="assets/icons/bm.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/bm-192-v20261001-07.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -21,6 +21,8 @@
     <script src="js/permission-catalog.js?v=20261006.02"></script>
     <script src="js/user-permission-editor.js?v=20261013.02"></script>
     <script src="js/main-pwa.js?v=20261002.02" defer></script>
+    <script src="js/warehouse-dashboard-data.js?v=20261216.01" defer></script>
+    <script src="js/warehouse-dashboard.js?v=20261216.01" defer></script>
     <link rel="preconnect" href="https://hgxrrskztbpejirrdpbq.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +33,7 @@
     
     <!-- Tailwind CSS (precompiled; see tailwind.config.js / tailwind.src.css) -->
     <link rel="stylesheet" href="tailwind.css?v=20260917.02">
+    <link rel="stylesheet" href="css/warehouse-dashboard.css?v=20261216.01">
 
     <!-- Lucide Icons -->
     <script src="assets/lucide-0.468.0.min.js" defer></script>
@@ -337,10 +340,13 @@
             </nav>
         </div>
 
-        <div class="main-dashboard-content">
+        <div class="main-dashboard-content" id="main-launcher-view">
             <header class="main-dashboard-intro">
                 <h1>ระบบปฏิบัติการ <span>BUYMORETH</span></h1>
                 <p>เลือกระบบที่คุณต้องการใช้งานจากรายการด้านล่าง</p>
+                <button type="button" id="warehouse-dashboard-btn" class="main-pwa-install" aria-controls="warehouse-dashboard" hidden>
+                    <i data-lucide="chart-column" aria-hidden="true"></i>ภาพรวมคลังสินค้า
+                </button>
             </header>
 
             <section class="main-launcher">
@@ -370,6 +376,35 @@
 
             <footer class="main-dashboard-footer">© 2026 BUYMORETH</footer>
         </div>
+        <section id="warehouse-dashboard" class="main-dashboard-content" aria-labelledby="warehouse-heading" hidden>
+            <div class="wh-nav">
+                <button type="button" id="warehouse-back"><i data-lucide="arrow-left" aria-hidden="true"></i>กลับหน้าหลัก</button>
+                <button type="button" id="warehouse-refresh"><i data-lucide="refresh-cw" aria-hidden="true"></i>รีเฟรช</button>
+            </div>
+            <header class="wh-heading">
+                <div>
+                    <h1 id="warehouse-heading" tabindex="-1">ภาพรวมคลังสินค้า</h1>
+                    <p id="warehouse-period"></p>
+                </div>
+                <div class="wh-days" role="group" aria-label="ช่วงวันที่">
+                    <button type="button" data-days="1">วันนี้</button>
+                    <button type="button" data-days="7">7 วัน</button>
+                    <button type="button" data-days="30">30 วัน</button>
+                </div>
+            </header>
+            <div id="warehouse-cards"></div>
+            <section class="wh-queue" aria-labelledby="warehouse-list-title">
+                <div class="wh-toolbar">
+                    <div>
+                        <h2 id="warehouse-list-title" tabindex="-1">รายการที่ต้องดู</h2>
+                        <p id="warehouse-coverage" role="status"></p>
+                    </div>
+                    <div class="wh-filters" role="group" aria-label="กรองตามระบบ"></div>
+                </div>
+                <div id="warehouse-list"></div>
+            </section>
+            <dialog aria-labelledby="warehouse-detail-title"></dialog>
+        </section>
     </main>
 
     <section id="unified-shell" hidden aria-label="พื้นที่ทำงาน BUYMORETH">
@@ -727,7 +762,7 @@
             STORAGE_USER_DATA: "akra_user_data",
             STORAGE_APP_CONFIG: "akra_app_config"
         };
-        const CURRENT_VERSION = "20261207.01";
+        const CURRENT_VERSION = "20261216.01";
         const TEMP_PASSWORD_EXPIRED_MESSAGE = 'รหัสผ่านชั่วคราวหมดอายุแล้ว กรุณาขอให้ผู้ดูแลระบบรีเซ็ตรหัสผ่านใหม่';
         const fontStylesheet = document.getElementById('main-fonts');
         if (fontStylesheet) {
@@ -1216,6 +1251,7 @@
                     AdminInteractive.userPermissionEditor.reset();
                 }
                 if (sectionId !== 'admin-section') AdminInteractive.resetProfile();
+                if (sectionId !== 'dashboard-section') window.WarehouseDashboard?.leave();
                 ['boot-section', 'login-section', 'dashboard-section', 'admin-section'].forEach(sec => {
                     document.getElementById(sec).classList.toggle('hidden', sec !== sectionId);
                 });
@@ -2588,7 +2624,7 @@
                 safeStorage.setItem(CONFIG.STORAGE_APP_CONFIG, JSON.stringify(state.appConfig));
                 window.AkraModule?.watchSession({appId:'', user:data.user, token:state.sessionToken,
                     invalidated:() => App.handleLogout({preserveStoredSession:true}),
-                    refreshed:token => { state.sessionToken = token; window.AkraShell?.sync(); window.AkraPush?.sync(); }
+                    refreshed:token => { state.sessionToken = token; window.AkraShell?.sync(); window.AkraPush?.sync(); window.WarehouseDashboard?.sync(); }
                 });
                 App.expiryWatcher?.stop();
                 App.expiryWatcher = window.AkraSessionExpiry?.watch({
@@ -2610,6 +2646,7 @@
                     }
                 });
                 window.AkraPush?.sync();
+                window.WarehouseDashboard?.sync();
             },
 
             sessionRenewalBusy: () => {
@@ -2676,6 +2713,7 @@
             handleSessionRefreshFailure: (message) => {
                 state.sessionRefreshPending = false;
                 state.sessionRefreshFailed = true;
+                window.WarehouseDashboard?.reset();
                 window.AkraPush?.reset();
                 App.closePendingNavigation();
                 UI.showToast(message, 'warning');
@@ -2864,6 +2902,11 @@
                     activity: event => App.renewalWatcher?.activity(event)
                 });
                 window.AkraPush?.init({state:() => state, apiUrl:CONFIG.API_URL.replace(/auth-api$/, 'push-api')});
+                window.WarehouseDashboard?.init({
+                    state: () => state, apiUrl: CONFIG.API_URL,
+                    reauthenticate: () => App.reauthenticate(),
+                    notify: message => UI.showToast(message, 'warning')
+                });
                 AppVersionGuard.start({
                     current: CURRENT_VERSION,
                     readActions: ['log', 'getAdminData', 'login', 'refreshSession', 'renewSession', 'logoutSession', 'getLineAccountStatus'],
@@ -2897,6 +2940,7 @@
                     catTabs.addEventListener('click', (e) => {
                         const tab = e.target.closest('.main-cat-tab');
                         if (!tab) return;
+                        window.WarehouseDashboard?.leave();
                         catTabs.querySelectorAll('.main-cat-tab').forEach(t => {
                             const isSelected = t === tab;
                             t.classList.toggle('active', isSelected);
@@ -3236,6 +3280,7 @@
                 App.expiryWatcher?.stop();
                 App.expiryWatcher = null;
                 window.AkraModule?.stopWatchingSession();
+                window.WarehouseDashboard?.reset();
                 window.AkraPush?.reset();
                 window.AkraShell?.reset();
                 state.sessionEpoch += 1;
@@ -3304,6 +3349,7 @@
             renderDashboard: () => {
                 window.AkraShell?.sync();
                 window.AkraPush?.sync();
+                window.WarehouseDashboard?.sync();
                 const userDisplay = document.getElementById('user-name-display');
                 userDisplay.replaceChildren();
                 userDisplay.append(document.createTextNode(String(state.currentUser || '')));
