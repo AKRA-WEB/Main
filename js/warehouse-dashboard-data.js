@@ -2,7 +2,7 @@
 (function (root) {
     'use strict';
 
-    const apps = { gr: 'app-gr', trd: 'app-trd', w5: 'app-w5' };
+    const apps = { gr: 'app-gr', trd: 'app-trd', w5: 'app-w5', damage: 'app-damage' };
     const periods = [1, 7, 30];
     const bangkok = new Intl.DateTimeFormat('sv-SE', {
         timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -16,10 +16,12 @@
             || root.AkraSessionExpiry?.isExpired(state.sessionToken) || typeof canLaunch !== 'function') return [];
         return Object.keys(apps).filter(key => {
             const app = apps[key];
-            const grants = state.currentPerms?.[app] ?? (key === 'w5' ? state.currentPerms?.['app-akra'] : null);
-            return Array.isArray(grants) && canLaunch(app, state) && (key === 'gr'
-                ? grants.includes('receiveGR') || grants.includes('approveGR')
-                : grants.includes('viewInventory'));
+            const grants = state.currentPerms?.[app]
+                ?? (key === 'w5' ? state.currentPerms?.['app-akra'] : key === 'damage' ? state.currentPerms?.['app-ret'] : null);
+            if (!Array.isArray(grants) || !canLaunch(app, state)) return false;
+            if (key === 'gr') return grants.includes('receiveGR') || grants.includes('approveGR');
+            if (key === 'damage') return grants.length > 0;
+            return grants.includes('viewInventory');
         });
     }
 
@@ -196,6 +198,102 @@
         return { summary, trend: trend(report.trends, 'movementCount', period, movementCount), rows, total: rows.length, asOf };
     }
 
+    function returnsAndClaims(payload, period) {
+        requireValid(payload.status === 'success' && payload.data && typeof payload.data === 'object'
+            && Array.isArray(payload.data.returns) && Array.isArray(payload.data.claims)
+            && Array.isArray(payload.data.claimBills));
+        const d = payload.data;
+        const ST_HOLDING = 'อยู่คลังพักสินค้า / รอพิจารณา';
+        const fallbackDate = period.to;
+        const parseDate = value => {
+            if (typeof value !== 'string') return fallbackDate;
+            const trimmed = value.trim();
+            if (validDay(trimmed)) return trimmed;
+            if (trimmed.includes('T') && Number.isFinite(Date.parse(trimmed))) return bangkok.format(new Date(trimmed));
+            const match = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (match) {
+                const year = Number(match[3]);
+                const iso = (year > 2500 ? year - 543 : year) + '-' + match[2].padStart(2, '0') + '-' + match[1].padStart(2, '0');
+                if (validDay(iso)) return iso;
+            }
+            return fallbackDate;
+        };
+        const pendingReturns = d.returns.filter(r => r && (r.status === 'รอ QC' || r.status === 'PENDING'));
+        const waitingClaims = d.claims.filter(c => c && (c.whStatus === 'ยังไม่รับ' || c.status === ST_HOLDING));
+        const stockCount = d.claimDetailsLoaded === false
+            ? count(Number(d.claimStockCount || 0))
+            : Array.isArray(d.claimStock)
+                ? d.claimStock.filter(item => Number(item?.availableQty || 0) > 0).length
+                : 0;
+        const openClaimBills = d.claimBills.filter(b => b && b.status !== 'ปิดงานแล้ว' && b.status !== 'ยกเลิก');
+        const pendingQC = pendingReturns.length;
+        const damagedWaitingClaim = waitingClaims.length + stockCount;
+        const openClaims = openClaimBills.length;
+        const totalOpen = pendingQC + damagedWaitingClaim + openClaims;
+        const rows = [];
+        const seen = new Set();
+        for (const r of pendingReturns) {
+            const id = 'ret:' + sourceId(r.id);
+            if (seen.has(id)) continue;
+            seen.add(id);
+            rows.push({
+                id,
+                date: parseDate(r.dateStr),
+                title: String(r.name || r.sku || 'สินค้ารับคืน'),
+                reference: String(r.billNo && r.billNo !== '-' ? r.billNo : r.sku || id),
+                status: 'รอตรวจ QC',
+                tone: 'warning',
+                details: [
+                    ['SKU', String(r.sku || '—')],
+                    ['จำนวน', String(r.qty ?? '—') + ' ' + String(r.unit || 'ชิ้น')],
+                    ['แหล่งที่มา', String(r.source || '—')]
+                ]
+            });
+        }
+        for (const c of waitingClaims) {
+            const id = 'clm:' + sourceId(c.id);
+            if (seen.has(id)) continue;
+            seen.add(id);
+            rows.push({
+                id,
+                date: parseDate(c.reportDate),
+                title: String(c.name || c.sku || 'สินค้าชำรุดรอเคลม'),
+                reference: String(c.vendor || c.sku || id),
+                status: c.whStatus === 'ยังไม่รับ' ? 'รอคลังรับของ' : 'รอพิจารณา',
+                tone: 'danger',
+                details: [
+                    ['SKU', String(c.sku || '—')],
+                    ['จำนวน', String(c.qty ?? '—') + ' ' + String(c.unit || 'ชิ้น')],
+                    ['คลัง', String(c.whLocation || '—')]
+                ]
+            });
+        }
+        for (const b of openClaimBills) {
+            const id = 'bill:' + sourceId(b.id || b.claimBillNo);
+            if (seen.has(id)) continue;
+            seen.add(id);
+            rows.push({
+                id,
+                date: parseDate(b.createdAt || b.billDate),
+                title: String(b.vendor || b.claimBillNo || 'ใบเคลม'),
+                reference: String(b.claimBillNo || id),
+                status: String(b.status || 'เปิดอยู่'),
+                tone: 'info',
+                details: [
+                    ['เลขใบเคลม', String(b.claimBillNo || '—')],
+                    ['สถานะ', String(b.status || '—')]
+                ]
+            });
+        }
+        rows.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+        return {
+            summary: { totalOpen, pendingQC, damagedWaitingClaim, openClaims },
+            trend: [],
+            rows,
+            total: totalOpen
+        };
+    }
+
     const pageSize = 50;
 
     function request(key, token, period, days, offset, mode, snapshot) {
@@ -204,6 +302,18 @@
             options: { headers: { Authorization: 'Bearer ' + token } }, parse: transfers
         };
         const headers = { 'Content-Type': 'application/json' };
+        if (key === 'damage') {
+            headers.Authorization = 'Bearer ' + token;
+            return {
+                path: 'returnitem-api',
+                parse: returnsAndClaims,
+                options: {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ action: 'getInitialData', limit: 300, includeClaimDetails: false, token })
+                }
+            };
+        }
         if (key === 'w5') {
             headers.Authorization = 'Bearer ' + token;
             const filters = { startDate: period.from, endDate: period.to, offset: offset ?? 0, limit: mode ? pageSize : 1, ...snapshot };

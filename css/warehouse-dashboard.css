@@ -56,6 +56,7 @@
 .wh-gr { --tone: #04765c; --tint: #e3f6ee; --pale: #f1faf6; }
 .wh-trd { --tone: #703dbb; --tint: #efe9fd; --pale: #f8f5ff; }
 .wh-w5 { --tone: #1859ca; --tint: #e6efff; --pale: #f3f7ff; }
+.wh-damage { --tone: #a21caf; --tint: #fae8ff; --pale: #fdf4ff; }
 .wh-queue, .wh-card, #warehouse-dashboard dialog {
     background: white;
     border: 1px solid var(--wh-line);
@@ -87,6 +88,21 @@
 #warehouse-dashboard .wh-stats dt { font-size: 12px; }
 .wh-stats dd { font-weight: 700; font-size: 18px; }
 #warehouse-dashboard .wh-note { padding: 0 18px 10px; font-size: 12px; }
+.wh-workflows { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+.wh-workflow-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid var(--tint);
+    border-radius: 9px;
+    background: var(--pale);
+    color: var(--tone);
+    cursor: pointer;
+}
+.wh-workflow-btn:hover { background: var(--tint); }
+#warehouse-dashboard .wh-workflow-btn svg { width: 14px; height: 14px; }
 .wh-card-bottom { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 18px 4px; }
 #warehouse-dashboard .wh-card-bottom :is(small,button) { font-size: 12px; }
 .wh-module { color: var(--tone); gap: 3px; }
@@ -204,6 +220,7 @@
     #warehouse-dashboard .wh-stats { margin: 0 16px; padding: 9px 0 4px; }
     .wh-stats dd { font-size: 17px; }
     #warehouse-dashboard .wh-note { padding: 4px 16px; }
+    .wh-workflows { padding: 4px 16px 8px; }
     .wh-icon { width: 35px; height: 35px; }
     .wh-label h3 { font-size: 15px; gap: 7px; }
     #warehouse-dashboard .wh-filter { min-height: 44px; padding: 8px 16px; }

@@ -5,9 +5,29 @@
     if (!data) return;
 
     const systems = {
-        gr:  { label: 'GR', title: 'รับสินค้า', icon: 'Inbox', date: 'วันรับสินค้า', unit: 'บิลอนุมัติ' },
-        trd: { label: 'AKRATRD', title: 'เบิกย้ายไป TRD', icon: 'Truck', date: 'วันเบิก', unit: 'รายการเบิก' },
-        w5:  { label: 'AKRA W5', title: 'เคลื่อนไหวในคลัง', icon: 'Package', date: 'วันเคลื่อนไหว', unit: 'ครั้ง' }
+        gr:     { label: 'GR', title: 'รับสินค้า', icon: 'Inbox', date: 'วันรับสินค้า', unit: 'บิลอนุมัติ' },
+        trd:    { label: 'AKRATRD', title: 'เบิกย้ายไป TRD', icon: 'Truck', date: 'วันเบิก', unit: 'รายการเบิก' },
+        w5:     { label: 'AKRA W5', title: 'คลัง W5 (เกณฑ์ <20)', icon: 'Package', date: 'วันเคลื่อนไหว', unit: 'ครั้ง' },
+        damage: { label: 'RETURN', title: 'รับคืนและเคลม', icon: 'PackageX', date: 'สถานะล่าสุด', unit: 'รายการค้าง' }
+    };
+    const cardWorkflows = {
+        gr: [
+            { label: 'รับสินค้า', selector: '.gr-nav-receiving' },
+            { label: 'Dashboard GR', selector: '.gr-nav-vendor' }
+        ],
+        trd: [
+            { label: 'จัดส่งสินค้า', selector: '#trd-module-nav .trd-module-tab:nth-child(3)' },
+            { label: 'Analytics', selector: '#trd-module-nav .trd-module-tab:nth-child(4)' }
+        ],
+        w5: [
+            { label: 'ใบจัด', selector: '.w5-bottom-nav button:nth-child(2)' },
+            { label: 'แดชบอร์ด', selector: '.w5-bottom-nav button:nth-child(3)' }
+        ],
+        damage: [
+            { label: 'ยังไม่ตรวจสภาพ', selector: '#desktop-nav [data-tab="QC_RET"]' },
+            { label: 'คลังสินค้าชำรุด', selector: '#desktop-nav [data-tab="MANAGE_CLM"]' },
+            { label: 'ติดตามสถานะเคลม', selector: '#desktop-nav [data-tab="TRACK_CLM"]' }
+        ]
     };
     const todayViews = {
         received: { key: 'gr', label: 'รับเข้าแล้ว', amount: 'จำนวนรับ', date: 'วันรับสินค้า', empty: 'วันนี้ยังไม่มีสินค้าที่รับเข้าและอนุมัติแล้ว' },
@@ -116,10 +136,16 @@
             note: s.exceptions ? 'ข้อยกเว้นอาจรวมรายการที่ตรวจรับแล้ว' : '',
             action: 'รอส่งและรอตรวจรับ · ' + number(s.unsent + s.awaiting) + ' รายการ'
         };
+        if (key === 'damage') return {
+            primary: s.totalOpen,
+            stats: [['รอตรวจ QC', number(s.pendingQC)], ['ชำรุดรอเคลม', number(s.damagedWaitingClaim)], ['ใบเคลมเปิดอยู่', number(s.openClaims)]],
+            note: s.totalOpen ? '' : 'ไม่มีงานรับคืนหรือเคลมค้างในระบบ',
+            action: 'งานรับคืนและเคลม · ' + number(s.totalOpen) + ' รายการ'
+        };
         return {
             primary: s.movementCount,
             stats: [['รับเข้า', number(s.byType.in)], ['เบิกออก', number(s.byType.out)], ['ปรับยอด', number(s.byType.adjust)]],
-            action: 'สต็อกปัจจุบัน · หมด ' + number(s.zeroStockCount) + ' · ใกล้หมด ' + number(s.lowStockCount)
+            action: 'สต็อกคลัง W5 (เกณฑ์ <20) · หมด ' + number(s.zeroStockCount) + ' · ใกล้หมด ' + number(s.lowStockCount)
         };
     }
 
@@ -154,7 +180,7 @@
             const { primary, stats, action, note } = describe(key, report.summary);
             const value = element('div', 'wh-value', element('div', 'wh-number',
                 element('strong', 'wh-metric', number(primary)), spec.unit));
-            if (days !== 1) value.append(chart(report.trend, spec.unit));
+            if (days !== 1 && Array.isArray(report.trend) && report.trend.length) value.append(chart(report.trend, spec.unit));
             top.append(value);
             const metrics = element('dl', 'wh-stats');
             for (const [label, count] of stats) {
@@ -162,6 +188,19 @@
             }
             content.push(metrics);
             if (note) content.push(element('p', 'wh-note', note));
+            const workflows = cardWorkflows[key];
+            if (workflows?.length && typeof root.AkraShell?.openWorkflow === 'function') {
+                const wfWrap = element('div', 'wh-workflows');
+                for (const wf of workflows) {
+                    const wfBtn = button('wh-workflow-btn', () => {
+                        if (!eligible().includes(key)) return sync();
+                        if (root.AkraShell.openWorkflow('app-' + key, wf.selector)) leave();
+                    }, wf.label, icon('ArrowUpRight'));
+                    wfBtn.dataset.workflow = key;
+                    wfWrap.append(wfBtn);
+                }
+                content.push(wfWrap);
+            }
             const launch = button('wh-module', () => {
                 if (!eligible().includes(key)) return sync();
                 if (root.AkraShell.open('app-' + key)) leave();
@@ -314,7 +353,8 @@
         }
         if (selected.includes('gr')) notices.push('GR ตามวันรับสินค้า');
         if (selected.includes('trd')) notices.push('TRD ตามวันเบิก');
-        if (selected.includes('w5')) notices.push('W5 ใช้สต็อกปัจจุบัน');
+        if (selected.includes('w5')) notices.push('W5 ใช้สต็อกปัจจุบัน (เกณฑ์ <20)');
+        if (selected.includes('damage')) notices.push('RETURN สถานะปัจจุบัน');
         if (pending.length) notices.push('กำลังโหลด ' + pending.join(', '));
         if (failed.length) notices.push('ยังไม่รวมข้อมูลที่โหลดไม่ได้จาก ' + failed.join(', '));
         byId('warehouse-coverage').textContent = notices.join(' · ');
@@ -619,6 +659,12 @@
         if (!view.hidden && (renewed || keys.join() !== sources.join())) {
             if (dialog.open) closeDetail();
             refresh({ manual: renewed });
+        }
+        if (view.hidden && !entry.hidden && root.location?.hash === '#warehouse-dashboard' && !byId('dashboard-section')?.inert) {
+            if (typeof root.history?.replaceState === 'function') {
+                root.history.replaceState(null, '', root.location.pathname + root.location.search + '#/');
+            }
+            open();
         }
     }
 

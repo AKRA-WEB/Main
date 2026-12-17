@@ -376,6 +376,54 @@ test('today empty results are distinct from malformed, duplicate, shifted or inc
     }
 });
 
+test('Returnitem summary gates on app-damage permission, counts Pending QC / Damaged / Open Claims, and rejects malformed replies', async t => {
+    const input = options();
+    input.state.active = ['app-gr', 'app-damage'];
+    input.state.currentPerms = { 'app-gr': ['receiveGR'], 'app-ret': ['QC_RET'] };
+    assert.deepEqual(eligible(input.state, canLaunch), ['gr', 'damage']);
+    input.state.currentPerms['app-damage'] = []; // Canonical denial overrides app-ret alias
+    assert.deepEqual(eligible(input.state, canLaunch), ['gr']);
+    await assert.rejects(read('damage', input), { status: 403 });
+
+    input.state.currentPerms['app-damage'] = ['QC_RET', 'WH_CLM'];
+    let reply = {
+        status: 'success',
+        data: {
+            returns: [
+                { id: 'r1', status: 'รอ QC', name: 'ผงโกโก้', sku: 'SKU-1', qty: 2, unit: 'กล่อง', dateStr: '16/12/2026' },
+                { id: 'r2', status: 'PENDING', name: 'นมข้น', sku: 'SKU-2', qty: 1, unit: 'ลัง', dateStr: today },
+                { id: 'r3', status: 'ตัดรอบแล้ว', name: 'เสร็จแล้ว', sku: 'SKU-3', qty: 1 }
+            ],
+            claims: [
+                { id: 'c1', whStatus: 'ยังไม่รับ', name: 'แก้วแตก', sku: 'SKU-4', qty: 3, reportDate: '16/12/2026' },
+                { id: 'c2', whStatus: 'รับเข้าคลังแล้ว', status: 'อยู่คลังพักสินค้า / รอพิจารณา', name: 'ฝาแตก', sku: 'SKU-5', qty: 1 }
+            ],
+            claimDetailsLoaded: false,
+            claimStockCount: 4,
+            claimBills: [
+                { id: 'b1', claimBillNo: 'CLM-101', vendor: 'ผู้ขาย A', status: 'ส่งเคลมแล้ว', createdAt: today },
+                { id: 'b2', claimBillNo: 'CLM-100', vendor: 'ผู้ขาย B', status: 'ปิดงานแล้ว' },
+                { id: 'b3', claimBillNo: 'CLM-099', vendor: 'ผู้ขาย C', status: 'ยกเลิก' }
+            ]
+        }
+    };
+    const fetch = stub(t, (url, init) => {
+        assert.equal(url, apiUrl.replace('auth-api', 'returnitem-api'));
+        assert.equal(init.method, 'POST');
+        assert.equal(init.headers.Authorization, 'Bearer fixture');
+        const body = JSON.parse(init.body);
+        assert.deepEqual(body, { action: 'getInitialData', limit: 300, includeClaimDetails: false, token: 'fixture' });
+        return reply;
+    });
+    const report = await read('damage', input);
+    assert.equal(fetch.mock.callCount(), 1);
+    assert.deepEqual(report.summary, { totalOpen: 9, pendingQC: 2, damagedWaitingClaim: 6, openClaims: 1 });
+    assert.equal(report.rows.length, 5);
+
+    reply = { status: 'error', data: null };
+    await assert.rejects(read('damage', input), /invalid_warehouse_report/);
+});
+
 test('today checks access before fetching and rejects late or denied continuation without exposing earlier pages', async t => {
     const params = daily();
     let next;

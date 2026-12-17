@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
-  <meta name="description" content="Case-Bot Dashboard · ศูนย์ติดตามเคสลูกค้า งานภายใน คลัง SOP และคำสั่ง LINE สำหรับทีม AKRA">
+  <meta name="description" content="Case-Bot Dashboard · ศูนย์ติดตามเคสลูกค้า งานภายใน ฐานข้อมูลบอต (Bot KB) และคำสั่ง LINE สำหรับทีม AKRA">
   <title>Case-Bot Dashboard | ระบบติดตามเคส AKRA</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 10h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-4 4v-4H9a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z' fill='%23ea580c'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://hgxrrskztbpejirrdpbq.supabase.co" crossorigin>
@@ -1789,7 +1789,7 @@
 
       <form id="login-form" novalidate>
         <h2 class="auth-title">เข้าสู่ระบบพนักงาน AKRA</h2>
-        <p class="auth-sub">ใช้รหัสพนักงานและรหัสผ่านเดียวกับ AKRA Main เพื่อจัดการเคสและคลัง SOP</p>
+        <p class="auth-sub">ใช้รหัสพนักงานและรหัสผ่านเดียวกับ AKRA Main เพื่อจัดการเคสและฐานข้อมูลบอต (Bot KB)</p>
         <div id="login-error" class="form-error-box" role="alert" hidden style="margin-bottom:14px"></div>
         <div style="display:grid;gap:12px">
           <label class="field">
@@ -1854,7 +1854,7 @@
         <button id="nav-tab-low-stock" class="cb-nav-item" type="button" data-tab="low-stock" aria-controls="tab-low-stock" hidden>
           <span class="cb-nav-left">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            <span>สต็อกต่ำ</span>
+            <span>สต็อกต่ำ (POSPOS)</span>
           </span>
           <span id="nav-badge-low-stock" class="cb-nav-badge">—</span>
         </button>
@@ -1870,7 +1870,7 @@
         <button class="cb-nav-item" type="button" data-tab="sops">
           <span class="cb-nav-left">
             <svg class="icon" viewBox="0 0 24 24"><path d="M4 5.5c3-1.2 5.7-.5 8 1.5v12c-2.3-2-5-2.7-8-1.5zM20 5.5c-3-1.2-5.7-.5-8 1.5v12c2.3-2 5-2.7 8-1.5z"/></svg>
-            <span>คลัง SOP</span>
+            <span>ฐานข้อมูลบอต (Bot KB)</span>
           </span>
           <span id="nav-badge-sops" class="cb-nav-badge">—</span>
         </button>
@@ -1915,7 +1915,7 @@
         </button>
         <div class="cb-version-meta">
           <span>CaseDashboard</span>
-          <span id="sidebar-version">v20261125.03</span>
+          <span id="sidebar-version">v20261217.01</span>
         </div>
       </div>
     </aside>
@@ -2136,11 +2136,11 @@
         </section>
 
         <!-- ===== TAB 2: SOP LIBRARY ===== -->
-        <section id="tab-sops" aria-label="คลัง SOP" hidden style="display:grid;gap:16px">
+        <section id="tab-sops" aria-label="ฐานข้อมูลบอต (Bot KB)" hidden style="display:grid;gap:16px">
           <section class="panel">
             <div class="panel-head">
               <div class="panel-title-wrap">
-                <h2 class="panel-title">คลัง SOP มาตรฐานการทำงาน</h2>
+                <h2 class="panel-title">ฐานข้อมูลบอต (Bot KB)</h2>
                 <span id="sop-total-badge" class="count-badge">0 เรื่อง</span>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2433,11 +2433,11 @@
         </section>
 
         <!-- ===== LOW-STOCK READ-ONLY VIEW (PHASE 4, ALL ACTIVE STAFF) ===== -->
-        <section id="tab-low-stock" class="ls-shell" aria-label="รายการสต็อกต่ำ" hidden>
+        <section id="tab-low-stock" class="ls-shell" aria-label="รายการสต็อกต่ำ (POSPOS)" hidden>
           <section class="panel mh-panel">
             <div class="mh-panel-head">
               <div class="mh-panel-title-group">
-                <h2 class="panel-title">รายการสต็อกต่ำ</h2>
+                <h2 class="panel-title">รายการสต็อกต่ำ (POSPOS)</h2>
                 <span id="low-stock-count-badge" class="mh-count-text tabular">—</span>
                 <span id="low-stock-readonly-badge" class="ls-readonly-badge">
                   <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -3555,7 +3555,7 @@
         { cat: 'ดูภาพรวมงาน', cmd: 'เคสค้าง', desc: 'ดูรายการเคสที่ยังไม่ปิดทั้งหมดในกลุ่ม' },
         { cat: 'สรุปประจำวัน', cmd: 'สรุปงานวันนี้', desc: 'สรุปเคสที่มีความเคลื่อนไหวในวันนี้' },
         { cat: 'ถามผู้ช่วย AI', cmd: '@Case-Bot สรุปเคส CASE-0001', desc: 'ให้ AI สรุปสถานะ สาเหตุ และสิ่งที่ต้องติดตามต่อ' },
-        { cat: 'คลัง SOP', cmd: 'ดู SOP-0001', desc: 'เรียกอ่านขั้นตอนมาตรฐานการทำงานในกลุ่ม LINE' },
+        { cat: 'ฐานข้อมูลบอต (Bot KB)', cmd: 'ดู SOP-0001', desc: 'เรียกอ่านขั้นตอนมาตรฐานการทำงานในกลุ่ม LINE' },
         { cat: 'คำย่อ & คำถาม', cmd: '@Case-Bot ดูคำย่อ', desc: 'ตรวจสอบคำย่อสินค้าที่บันทึกไว้ (Admin เพิ่ม/ลบผ่าน LINE ได้)' },
         { cat: 'ข้อมูลสมาชิก', cmd: '@Case-Bot ในร้านมีสมาชิกชื่อ พี่นนท์ ไหม', desc: 'ค้นหาสมาชิก เบอร์โทร ที่อยู่จัดส่ง สินค้าประจำ และประวัติเคส' },
         { cat: 'ฝากสั่งสินค้า', cmd: '@Case-Bot พี่นนท์ฝากสั่ง แป้งขนมครก 5 ลัง', desc: 'บันทึกรายการฝากสั่ง พร้อมเด้งเตือนทุก 7 วัน 09:00 น.' },
@@ -5716,11 +5716,11 @@
         state.activeTab = tab;
         const titles = {
           cases: 'ภาพรวมและเคสทั้งหมด',
-          sops: 'คลัง SOP มาตรฐานการทำงาน',
+          sops: 'ฐานข้อมูลบอต (Bot KB)',
           line: 'คำสั่ง LINE & การเชื่อมต่อ',
           aliases: 'คำย่อสินค้าสำหรับค้นหาใน DATA',
           members: 'สมาชิกและศูนย์ลูกค้า',
-          'low-stock': 'รายการสต็อกต่ำ',
+          'low-stock': 'รายการสต็อกต่ำ (POSPOS)',
           'damage-claims': 'ของเสียและการเคลมสินค้า',
           review: 'คำถามที่บอตยังตอบไม่ได้ & บันทึกคำถาม'
         };
@@ -6185,7 +6185,7 @@
         const ownerInit = item.ownerName ? item.ownerName.slice(0, 1).toUpperCase() : '?';
 
         return `
-          <tr class="${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}" tabindex="0" role="button" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">
+          <tr class="${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}">
             <td>
               <div class="case-cell-top">${renderCaseBadgesHtml(item)}</div>
               <strong class="case-title-text">${escapeHtml(item.title || 'ยังไม่ระบุเรื่อง')}</strong>
@@ -6204,7 +6204,7 @@
             <td><span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(caseStatusBadgeText(item))}</span></td>
             <td>${dueHtml}</td>
             <td style="text-align:right;white-space:nowrap">
-              <button class="btn btn-secondary btn-xs" type="button" data-open-case="${escapeHtml(item.code)}">รายละเอียด</button>
+              <button class="btn btn-secondary btn-xs" type="button" data-open-case="${escapeHtml(item.code)}" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">รายละเอียด</button>
             </td>
           </tr>`;
       }
@@ -6218,7 +6218,7 @@
           : item.dueAt ? `กำหนด ${formatDate(item.dueAt)}` : (item.followUpCondition || 'ยังไม่กำหนด');
 
         return `
-          <article class="case-card ${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}" tabindex="0" role="button" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">
+          <article class="case-card ${over ? 'is-overdue' : ''} ${sel ? 'is-selected' : ''}" data-open-case="${escapeHtml(item.code)}">
             <div class="case-card-head">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${renderCaseBadgesHtml(item)}</div>
               <span class="badge badge-${escapeHtml(item.status)}">${escapeHtml(caseStatusBadgeText(item))}</span>
@@ -6236,7 +6236,10 @@
                 <span class="avatar-dot ${item.ownerName ? '' : 'unassigned'}" style="width:22px;height:22px;font-size:10.5px">${escapeHtml(item.ownerName ? item.ownerName.slice(0, 1).toUpperCase() : '—')}</span>
                 <span>${escapeHtml(item.ownerName || (item.caseMode === 'record_only' ? 'ปิดจบแล้ว' : 'ยังไม่ระบุ'))}</span>
               </span>
-              <span class="due-text ${over ? 'overdue' : ''}" style="font-size:11.5px">${escapeHtml(dueTxt)}</span>
+              <span style="display:inline-flex;align-items:center;gap:8px">
+                <span class="due-text ${over ? 'overdue' : ''}" style="font-size:11.5px">${escapeHtml(dueTxt)}</span>
+                <button class="btn btn-secondary btn-xs" type="button" data-open-case="${escapeHtml(item.code)}" aria-label="เปิดรายละเอียด ${escapeHtml(item.code)}">รายละเอียด</button>
+              </span>
             </div>
           </article>`;
       }
@@ -7188,7 +7191,7 @@
         } catch (err) {
           if (err?.aborted || err?.name === 'AbortError') return;
           if (generation !== state.accessGeneration || seq !== state.sops.requestSeq) return;
-          state.sops.error = err.message || 'โหลดคลัง SOP ไม่สำเร็จ';
+          state.sops.error = err.message || 'โหลดฐานข้อมูลบอต (Bot KB) ไม่สำเร็จ';
         } finally {
           if (generation === state.accessGeneration && seq === state.sops.requestSeq) {
             if (state.sops.controller === controller) state.sops.controller = null;
@@ -7215,7 +7218,7 @@
         $$('[data-sop-status]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.sopStatus === state.sops.status)));
 
         if (state.sops.loading && !state.sops.loaded) {
-          container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดคลัง SOP...</p></div>`;
+          container.innerHTML = `<div class="empty-state"><svg class="icon icon-lg spin" style="color:var(--accent)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg><p>กำลังโหลดฐานข้อมูลบอต (Bot KB)...</p></div>`;
           return;
         }
         if (state.sops.error) {
@@ -7461,7 +7464,7 @@
         btn.textContent = 'กำลังบันทึก...';
         try {
           const res = await adminPost(base ? 'sop_update' : 'sop_create', payload, makeIdempotencyKey(intents.sopForm, payload));
-          if (!res?.sop?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณารีเฟรชคลัง SOP แล้วตรวจผล');
+          if (!res?.sop?.code) throw new Error('ระบบตอบกลับข้อมูลไม่ครบ กรุณารีเฟรชฐานข้อมูลบอต (Bot KB) แล้วตรวจผล');
           sopDetailCache.delete(res.sop.code);
           sopHistoryCache.delete(res.sop.code);
           closeModal('sop-form-modal');

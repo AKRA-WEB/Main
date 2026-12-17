@@ -3,127 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BUYMORETH Executive Analytics Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>BUYMORETH Executive Cockpit</title>
     <style>
-        body { font-family: 'Prompt', sans-serif; background-color: #0F172A; color: #F1F5F9; }
+        :root { color-scheme: dark; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: clamp(16px, 4vw, 32px);
+            min-height: 100vh;
+            font-family: 'Noto Sans Thai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #0f172a;
+            color: #f1f5f9;
+            line-height: 1.6;
+        }
         [hidden] { display: none !important; }
-        header h1 { flex-wrap: wrap; }
-        header > div, header h1 { min-width: 0; overflow-wrap: anywhere; }
-        header a, header button { min-height: 44px; display: inline-flex; align-items: center; }
+        header {
+            max-width: 960px;
+            margin: 0 auto;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: #fff;
+            flex: 0 0 auto;
+        }
+        h1 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 700; overflow-wrap: anywhere; }
+        .subtitle { margin: 2px 0 0; font-size: 0.875rem; color: #94a3b8; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            min-height: 44px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #e2e8f0;
+            font: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .btn:hover { background: #334155; }
+        .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
         button:disabled { opacity: .65; cursor: wait; }
-        a:focus-visible, button:focus-visible { outline: 2px solid #93C5FD; outline-offset: 4px; }
+        a:focus-visible, button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+        #executive-access-status, noscript p {
+            max-width: 960px;
+            margin: 24px auto 0;
+            color: #cbd5e1;
+        }
+        main { max-width: 960px; margin: 24px auto 0; }
+        .notice-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: clamp(18px, 4vw, 28px);
+        }
+        .notice-card h2 { margin: 0 0 8px; font-size: 1.15rem; color: #fff; }
+        .notice-card p { margin: 0 0 18px; color: #cbd5e1; font-size: 0.95rem; }
+        .notice-actions { display: flex; flex-wrap: wrap; gap: 12px; }
     </style>
 </head>
-<body class="text-slate-100 min-h-screen p-4 md:p-8">
-    <!-- Header -->
-    <header class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-800 gap-4">
-        <div>
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/30">
-                    A
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                        BUYMORETH Executive Cockpit
-                        <span class="text-sm bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full border border-slate-700">ยังไม่เชื่อมต่อข้อมูล</span>
-                    </h1>
-                    <p class="text-sm text-slate-400 mt-0.5">ภาพรวมการดำเนินงานและจัดซื้อ</p>
-                </div>
+<body>
+    <header>
+        <div class="brand">
+            <div class="mark" aria-hidden="true">BM</div>
+            <div>
+                <h1>BUYMORETH Executive Cockpit</h1>
+                <p class="subtitle">หน้านี้ย้ายข้อมูลสรุปไปรวมไว้ในหน้าหลัก BUYMORETH แล้ว</p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <a href="./" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm rounded-xl font-medium transition-colors">
-                ← กลับสู่ BUYMORETH
-            </a>
-            <button id="executive-recheck" type="button" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-xl font-medium transition-colors">
-                ตรวจสอบสิทธิ์อีกครั้ง
-            </button>
+        <div class="actions">
+            <a href="./" class="btn">← กลับสู่ BUYMORETH</a>
+            <button id="executive-recheck" type="button" class="btn btn-primary">ตรวจสอบสิทธิ์อีกครั้ง</button>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <p id="executive-access-status" role="status" aria-live="polite" class="max-w-7xl mx-auto mt-6 text-base text-slate-300">กำลังตรวจสอบสิทธิ์จาก BUYMORETH…</p>
-    <noscript><p class="max-w-7xl mx-auto mt-6">กรุณาเปิด JavaScript เพื่อตรวจสอบสิทธิ์ หรือกลับสู่ BUYMORETH</p></noscript>
-    <main id="executive-content" hidden class="max-w-7xl mx-auto mt-8 space-y-8">
-        <!-- Top Metrics KPI Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-slate-800/60 backdrop-blur border border-slate-700/60 p-5 rounded-2xl shadow-xl">
-                <p class="text-xs font-medium text-slate-400">บิลจัดซื้อทั้งหมด (Total PO)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span id="metric-total-po" class="text-3xl font-bold text-white tracking-tight">—</span>
-                </div>
-                <p class="text-sm text-slate-400 mt-2">ยังไม่มีข้อมูลสรุป</p>
-            </div>
+    <p id="executive-access-status" role="status" aria-live="polite">กำลังตรวจสอบสิทธิ์จาก BUYMORETH…</p>
+    <noscript><p>กรุณาเปิด JavaScript เพื่อตรวจสอบสิทธิ์ หรือกลับสู่ BUYMORETH</p></noscript>
 
-            <div class="bg-slate-800/60 backdrop-blur border border-slate-700/60 p-5 rounded-2xl shadow-xl">
-                <p class="text-xs font-medium text-slate-400">ตรวจรับเข้าคลังสำเร็จ (GR)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span id="metric-total-gr" class="text-3xl font-bold text-white tracking-tight">—</span>
-                </div>
-                <p class="text-sm text-slate-400 mt-2">ยังไม่มีข้อมูลสรุป</p>
-            </div>
-
-            <div class="bg-slate-800/60 backdrop-blur border border-slate-700/60 p-5 rounded-2xl shadow-xl">
-                <p class="text-xs font-medium text-slate-400">คู่ค้า Vendor ทั้งหมด</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span id="metric-vendors" class="text-3xl font-bold text-white tracking-tight">—</span>
-                </div>
-                <p class="text-sm text-slate-400 mt-2">ยังไม่มีข้อมูลสรุป</p>
-            </div>
-
-            <div class="bg-slate-800/60 backdrop-blur border border-slate-700/60 p-5 rounded-2xl shadow-xl">
-                <p class="text-xs font-medium text-slate-400">สถานะฐานข้อมูล (Cloud Edge)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span class="text-3xl font-bold text-white tracking-tight">—</span>
-                </div>
-                <p class="text-sm text-slate-400 mt-2">หน้านี้ยังไม่ได้ตรวจวัดสถานะฐานข้อมูล</p>
-            </div>
-        </section>
-
-        <!-- Executive Deep Dive Grid -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Purchasing Overview -->
-            <div class="bg-slate-800/60 border border-slate-700/60 p-6 rounded-2xl shadow-xl">
-                <h2 class="text-sm font-semibold text-white mb-4 flex items-center justify-between">
-                    <span>🛒 สรุปภาพรวมฝ่ายจัดซื้อ (Purchasing Overview)</span>
-                </h2>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">บิลที่รอตรวจรับ (Pending GR)</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">บิลที่ตรวจรับเสร็จสิ้น (Completed)</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">อัตราการส่งมอบสำเร็จ (Fulfillment Rate)</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Warehouse & Operations -->
-            <div class="bg-slate-800/60 border border-slate-700/60 p-6 rounded-2xl shadow-xl">
-                <h2 class="text-sm font-semibold text-white mb-4 flex items-center justify-between">
-                    <span>📦 สรุปภาพรวมคลังสินค้าและการเคลม (Warehouse & Claims)</span>
-                </h2>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">คลังรับสินค้าหลัก</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">สาขาย่อย</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                    <div class="flex justify-between items-center p-3 bg-slate-900/60 rounded-xl border border-slate-800">
-                        <span class="text-xs text-slate-300">ระบบคลังสินค้าชำรุดและการเคลม</span>
-                        <span class="text-sm text-slate-300">—</span>
-                    </div>
-                </div>
+    <main id="executive-content" hidden>
+        <section class="notice-card" aria-labelledby="executive-retired-title">
+            <h2 id="executive-retired-title">ย้ายไปใช้งานที่ภาพรวมคลังสินค้าใน BUYMORETH แล้ว</h2>
+            <p>
+                ข้อมูลสรุปคลังสินค้า GR, AKRATRD, AKRA W5 และการรับคืน/เคลมจากแหล่งข้อมูลจริงถูกควบรวมไว้ที่หน้า
+                <strong>ภาพรวมคลังสินค้า</strong> ใน BUYMORETH เพื่อให้ตรวจสอบได้จากที่เดียว
+            </p>
+            <div class="notice-actions">
+                <a href="index.html#warehouse-dashboard" class="btn btn-primary">เปิดภาพรวมคลังสินค้าใน BUYMORETH</a>
+                <a href="./" class="btn">กลับหน้าหลัก BUYMORETH</a>
             </div>
         </section>
     </main>
