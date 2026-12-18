@@ -32,7 +32,8 @@ function receipt(filters, {problems = 2, approved = Math.max(5, problems)} = {})
   const total = issues ? problems : approved;
   const bills = Array.from({length:total}, (_, i) => ({
     grId:'bill-'+i, grIds:i ? ['gr-'+i] : ['part-a','part-b'], grNumber:'GR-TEST-'+(101+i), poNumber:'PO-'+(1+i),
-    ataDate:today, grDate:today, vendor:'ผู้ขายจำลอง '+(101+i), issueCodes:i < problems ? ['DAMAGED'] : [],
+    ataDate:today, grDate:today, status:'GR Completed', itemCount:0, items:[],
+    vendor:'ผู้ขายจำลอง '+(101+i), issueCodes:i < problems ? ['DAMAGED'] : [],
     issueNote:i < problems ? 'กล่องชำรุด' : '', liftRounds:1, liftUsed:true, batchId:'same-round'
   }));
   const offset = filters.offset || 0;
@@ -59,15 +60,19 @@ function transfers() {
   return {status:'success', items, products:items.map(item => ({name:item.itemName,unit:'ถุง'})), totalItems:999};
 }
 
-function warehouse(filters, movementCount = 9) {
+function warehouse(filters, movementCount = 9, todayEmpty = true) {
   const products = [0,1,19,20].map((stock,i) => ({
     id:i+1, name:['กล่องเค้ก','ถ้วยกระดาษ','กระดาษรองอบ','ถุงหิ้ว'][i], stock, unit:i%2 ? 'แพ็ก' : 'ใบ'
   }));
+  const isTodayFeed = filters?.limit === 50 && todayEmpty;
+  const total = isTodayFeed ? 0 : movementCount;
   return {success:true, dashboard:{
-    filters, total:movementCount, snapshotAt:now, options:{products,users:[],range:{firstDate:today,lastDate:today}}, productSummary:[], page:{offset:0,limit:50}, history:[],
-    summary:{movementCount, productCount:movementCount ? 2 : 0, userCount:movementCount ? 1 : 0,
-      byType:movementCount ? {in:5,out:3,adjust:1} : {in:0,out:0,adjust:0}},
-    trends:movementCount ? [{date:today,movementCount,inCount:5,outCount:3,adjustCount:1}] : [],
+    filters, total, snapshotAt:now, snapshotToken:isTodayFeed ? 'fixture-empty' : undefined,
+    options:{products,users:[],range:{firstDate:today,lastDate:today}}, productSummary:[],
+    page:{offset:filters?.offset || 0,limit:filters?.limit || 50,hasMore:false,nextOffset:null}, history:[],
+    summary:{movementCount:total, productCount:total ? 2 : 0, userCount:total ? 1 : 0,
+      byType:total ? {in:5,out:3,adjust:1} : {in:0,out:0,adjust:0}},
+    trends:total ? [{date:today,movementCount:total,inCount:5,outCount:3,adjustCount:1}] : [],
     inventory:{asOf:now, products, summary:{productCount:4,zeroStockCount:1,lowStockCount:2,byUnit:[]}}
   }};
 }
@@ -98,7 +103,7 @@ function todayReply(api, body) {
   if (api === 'akra' && body.filters.limit === 50) {
     const {startDate,endDate,offset} = body.filters;
     assert.deepEqual([startDate,endDate,offset],[today,today,0]);
-    const json = warehouse(body.filters,3);
+    const json = warehouse(body.filters,3,false);
     const d = json.dashboard;
     d.summary.byType = {in:1,out:1,adjust:1};
     Object.assign(d.trends[0],{inCount:1,outCount:1,adjustCount:1});
@@ -238,7 +243,9 @@ test('Main loads all three summaries only on entry and supports keyboard and mob
   await page.keyboard.press('Enter');
   await ready(page);
   assert.equal(await page.locator('#shell-module-frame').count(),0);
-  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','trd']);
+  await page.locator(todayList+' [role="status"]').waitFor();
+  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','gr','trd']);
+  assert.equal(await page.getAttribute(todayToggle('received'),'aria-expanded'),'true');
   assert.deepEqual(await values(page),['5','4','9']);
   assert.deepEqual(await page.locator('.wh-stats dd').allInnerTexts(),
     ['2','1','2.5 วัน','1','2','1','1','5','3','1']);
@@ -312,9 +319,9 @@ test('new range wins over late replies, and empty W5 history keeps stock with se
 
 test('launcher eligibility requires an active app, current session and explicit read permission', async t => {
   for (const [options,expected] of [
-    [{perms:{'app-gr':['approveGR'],'app-trd':['manageInventory']}},['gr','gr']],
-    [{perms:{'app-akra':['viewInventory']}},['akra']],
-    [{disabled:'trd'},['akra','gr','gr']],
+    [{perms:{'app-gr':['approveGR'],'app-trd':['manageInventory']}},['gr','gr','gr']],
+    [{perms:{'app-akra':['viewInventory']}},['akra','akra']],
+    [{disabled:'trd'},['akra','gr','gr','gr']],
     [{perms:{}},[]],
     [{changePassword:true},[]]
   ]) {
@@ -325,6 +332,7 @@ test('launcher eligibility requires an active app, current session and explicit 
       await page.click(entry);
       await page.locator('.wh-metric').first().waitFor();
       if (expected.includes('gr')) await ready(page);
+      await page.locator(todayList+' [role="status"]').waitFor();
     } else {
       assert.ok(await page.isHidden(entry));
     }
@@ -350,7 +358,8 @@ test('one broken source is isolated, retry targets that source and a later denia
   await retry.waitFor();
   await retry.click();
   await page.locator('[data-row^="trd:"]').first().waitFor();
-  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','trd','trd','trd']);
+  await page.locator(todayList+' [role="status"]').waitFor();
+  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','gr','trd','trd','trd']);
   await page.click('.wh-filters [data-source="trd"]');
   await page.click('#warehouse-refresh');
   await ready(page);
@@ -448,23 +457,25 @@ test('duplicate GR identifiers fail closed until a coherent reload, without hidi
 const todayList = '#warehouse-today-list';
 const todayToggle = mode => '[data-today="'+mode+'"]';
 
-test('product views load on demand for Bangkok today, even below a 30-day overview', async t => {
+test('product views auto-open compactly on entry for Bangkok today, even below a 30-day overview', async t => {
   const rig = await fixture(t,{reply:todayReply});
   const {page} = rig;
   await openDashboard(rig);
   await ready(page);
-  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','trd']);
   const list = page.locator(todayList);
   const rows = list.locator('[data-row]');
   const received = page.locator(todayToggle('received'));
-  await received.focus();
-  await page.keyboard.press('Enter');
+  await list.locator('[data-vendor-group]').first().waitFor();
+  assert.equal(await received.getAttribute('aria-expanded'),'true');
+  assert.equal(await rows.count(),0);
+  assert.deepEqual(domain(rig).sort(),['akra','gr','gr','gr','trd']);
+  await list.locator('[data-toggle-vendor-items]').click();
   await rows.nth(1).waitFor();
   assert.equal(await rows.count(),2);
   const cocoa = rows.filter({hasText:'ผงโกโก้'});
   assert.match(await cocoa.innerText(),/12\s*กล่อง/);
   assert.match(await rows.filter({hasText:'กาแฟคั่วบด'}).innerText(),/8\s*ถุง/);
-  assert.deepEqual(domain(rig).slice(4),['gr']);
+  assert.deepEqual(domain(rig).slice(5),[]);
   await cocoa.click();
   const dialog = page.locator(report+' dialog');
   await dialog.waitFor();
@@ -477,7 +488,7 @@ test('product views load on demand for Bangkok today, even below a 30-day overvi
   await rows.filter({hasText:'เนยจืด'}).waitFor();
   assert.equal(await rows.count(),1);
   assert.match(await list.innerText(),/6\s*ลัง/);
-  assert.deepEqual(domain(rig).slice(4),['gr','gr']);
+  assert.deepEqual(domain(rig).slice(5),['gr']);
   await page.click('[data-days="30"]');
   await ready(page);
   await rows.filter({hasText:'เนยจืด'}).waitFor();
@@ -528,21 +539,19 @@ test('a late GR delivery cannot replace a different product view, and retry stay
   const {page} = rig;
   await openDashboard(rig);
   await ready(page);
-  await Promise.all([
-    page.waitForRequest(req=>req.url().endsWith('/gr-api') && req.postDataJSON()?.data?.limit===50),
-    page.click(todayToggle('received'))
-  ]);
   await page.click(todayToggle('due'));
   await page.locator('[data-retry-today]').waitFor();
   assert.deepEqual(await values(page),['5','4','9']);
   await page.click('[data-retry-today]');
   const list = page.locator(todayList);
+  await list.locator('[data-vendor-group="ร้านตัวอย่าง"]').waitFor();
+  await list.locator('[data-toggle-vendor-items]').click();
   await list.getByText('เนยจืด',{exact:false}).first().waitFor();
   slow.resolve();
   await page.click(todayToggle('movements'));
   await list.locator('[data-row]').nth(2).waitFor();
   assert.doesNotMatch(await list.innerText(),/ผงโกโก้|เนยจืด/);
-  assert.deepEqual(domain(rig).slice(4),['gr','gr','gr','akra']);
+  assert.deepEqual(domain(rig).slice(5),['gr','gr','akra']);
 });
 
 test('empty daily results, expanding products and leaving Main keep no stale rows', async t => {
@@ -566,6 +575,8 @@ test('empty daily results, expanding products and leaving Main keep no stale row
   assert.equal(await page.locator('[data-retry-today]').count(),0);
   expanded = true;
   await page.click('#warehouse-refresh');
+  await list.locator('[data-vendor-group]').first().waitFor();
+  await list.locator('[data-toggle-vendor-items]').click();
   await list.getByRole('button',{name:'ดูสินค้าเพิ่มเติม'}).click();
   const rows = list.locator('[data-row]');
   assert.equal(await rows.count(),11);
@@ -587,7 +598,7 @@ test('product controls respect grants, and a later server denial retires that so
   await ready(page);
   assert.ok(await page.isHidden(todayToggle('movements')));
   await page.click(todayToggle('due'));
-  await page.locator(todayList+' [data-row]').first().waitFor();
+  await page.locator(todayList+' [data-vendor-group]').first().waitFor();
   rig.reply = (api,body) => api==='gr' && body.action==='getInitialData'
     ? {status:403,json:{reason:'permission_denied'}} : todayReply(api,body);
   await page.click('#warehouse-refresh');
@@ -595,6 +606,7 @@ test('product controls respect grants, and a later server denial retires that so
   await page.locator('[data-card="trd"] .wh-metric').waitFor();
   assert.ok(await page.isHidden(todayToggle('received')));
   assert.ok(await page.isHidden(todayToggle('due')));
+  assert.equal(await page.locator(todayList+' [data-vendor-group]').count(),0);
   assert.equal(await page.locator(todayList+' [data-row]').count(),0);
   assert.doesNotMatch(await page.innerText(report),/เนยจืด/);
   assert.deepEqual(await values(page),['4']);
@@ -658,44 +670,17 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
   await rig.context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   await openDashboard(rig);
   await ready(page);
-  const priorCalls = rig.calls.length;
-  await page.click(todayToggle('received'));
   const list = page.locator(todayList);
   const groups = list.locator('[data-vendor-group]');
-  await groups.nth(1).waitFor();
-  assert.equal(await groups.count(), 2);
-  assert.equal(await list.locator('[data-row]').count(), 10);
-  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
-  assert.match(await list.locator('[role="status"]').innerText(), /3\s*Vendor.*13\s*รายการ/);
-  const callsAfterReceived = rig.calls.length;
-  assert.equal(callsAfterReceived, priorCalls + 1);
-
-  // Clicking ดูสินค้าเพิ่มเติม MUST stay grouped by Vendor inside [data-vendor-group] and NOT append flat rows!
-  await list.getByRole('button', { name: 'ดูสินค้าเพิ่มเติม' }).click();
-  assert.equal(await groups.count(), 3);
-  assert.equal(await list.locator('[data-vendor-group] [data-row]').count(), 13);
-  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
-  assert.equal(await list.locator('[data-vendor-group="ออคิด"] [data-row]').count(), 8);
-  assert.equal(await list.locator('[data-vendor-group="UFM"] [data-row]').count(), 3);
-  assert.equal(await list.locator('[data-vendor-group="คิงมิลลิ่ง"] [data-row]').count(), 2);
-
-  await list.locator('[data-vendor-group="ออคิด"] [data-row]').first().click();
-  const dialog = page.locator(report + ' dialog');
-  await dialog.waitFor();
-  assert.match(await dialog.innerText(), /ออคิด/);
-  assert.match(await dialog.innerText(), /ผู้รับลงสินค้า[\s\S]*เอี้ยง/);
-  assert.match(await dialog.innerText(), /GR-101/);
-  await page.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'hidden' });
-
-  assert.match(await list.locator('[data-vendor-group="ออคิด"] .wh-vendor-receiver').innerText(), /ผู้รับลงสินค้า : เอี้ยง/);
-
-  // Toggle "ซ่อนรายการสินค้า" -> shows all 3 Vendors immediately with items collapsed, supports per-vendor expand & compact copy
-  await list.locator('[data-toggle-vendor-items]').click();
-  assert.equal(rig.calls.length, callsAfterReceived);
+  // Auto-opened GR received defaults to compact Vendor-only summary showing all 3 Vendors without extra API calls
+  await groups.nth(2).waitFor();
+  assert.equal(await page.getAttribute(todayToggle('received'), 'aria-expanded'), 'true');
   assert.equal(await groups.count(), 3);
   assert.equal(await list.locator('[data-row]').count(), 0);
   assert.equal(await list.locator('.wh-more-products').count(), 0);
+  assert.match(await list.locator('[role="status"]').innerText(), /3\s*Vendor.*13\s*รายการ/);
+  assert.match(await list.locator('[data-vendor-group="ออคิด"] .wh-vendor-receiver').innerText(), /ผู้รับลงสินค้า : เอี้ยง/);
+  const callsAfterAutoReceived = rig.calls.length;
 
   await list.locator('[data-copy-all-vendors]').click();
   await list.locator('[data-copy-all-vendors].is-copied').waitFor();
@@ -719,10 +704,30 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
   }
   await page.setViewportSize({ width: 1366, height: 900 });
 
+  // Expand all items via แสดงรายการสินค้า -> keeps Vendor grouping and pagination (10 rows, 2 groups initially) with 0 extra API calls
   await list.locator('[data-toggle-vendor-items]').click();
+  assert.equal(rig.calls.length, callsAfterAutoReceived);
+  assert.equal(await groups.count(), 2);
   assert.equal(await list.locator('[data-row]').count(), 10);
+  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
+
+  // Clicking ดูสินค้าเพิ่มเติม MUST stay grouped by Vendor inside [data-vendor-group] and NOT append flat rows!
   await list.getByRole('button', { name: 'ดูสินค้าเพิ่มเติม' }).click();
-  assert.equal(await list.locator('[data-row]').count(), 13);
+  assert.equal(await groups.count(), 3);
+  assert.equal(await list.locator('[data-vendor-group] [data-row]').count(), 13);
+  assert.equal(await list.locator('.wh-row:not(.wh-vendor-item)').count(), 0);
+  assert.equal(await list.locator('[data-vendor-group="ออคิด"] [data-row]').count(), 8);
+  assert.equal(await list.locator('[data-vendor-group="UFM"] [data-row]').count(), 3);
+  assert.equal(await list.locator('[data-vendor-group="คิงมิลลิ่ง"] [data-row]').count(), 2);
+
+  await list.locator('[data-vendor-group="ออคิด"] [data-row]').first().click();
+  const dialog = page.locator(report + ' dialog');
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /ออคิด/);
+  assert.match(await dialog.innerText(), /ผู้รับลงสินค้า[\s\S]*เอี้ยง/);
+  assert.match(await dialog.innerText(), /GR-101/);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
 
   // Verify copy-all and per-vendor copy buttons
   await list.locator('[data-copy-all-vendors]').click();
@@ -750,11 +755,11 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
   assert.equal(await groups.count(), 0);
   assert.equal(await list.locator('[data-row]').count(), 10);
   assert.match(await list.locator('[data-row]').filter({ hasText: 'ออคิดจืด' }).innerText(), /ผู้รับลงสินค้า : เอี้ยง/);
-  assert.equal(rig.calls.length, callsAfterReceived);
+  assert.equal(rig.calls.length, callsAfterAutoReceived);
 
   await list.locator('[data-today-group="vendor"]').click();
   assert.equal(await groups.count(), 2);
-  assert.equal(rig.calls.length, callsAfterReceived);
+  assert.equal(rig.calls.length, callsAfterAutoReceived);
 
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 820 });

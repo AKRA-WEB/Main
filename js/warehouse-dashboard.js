@@ -50,7 +50,7 @@
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
     let todayMode = '', todayRequest, todayViewStyle = 'vendor', todayCopyWithQty = true;
-    let todayHideVendorItems = false, todayExpandedVendors = new Set(), todayW5Filter = 'all';
+    let todayHideVendorItems = true, todayExpandedVendors = new Set(), todayW5Filter = 'all';
     const reportCache = data.createCache(60000);
     const todayCache = data.createCache(60000);
 
@@ -881,8 +881,14 @@
         renderList();
     }
 
+    function defaultTodayMode() {
+        if (sources.includes('gr')) return 'received';
+        if (sources.includes('w5')) return 'movements';
+        return '';
+    }
+
     function refresh(options = {}) {
-        const { preserveToday = false, manual = false } = options;
+        const { preserveToday = false, manual = false, autoToday = false } = options;
         if (manual) clearAllCaches();
         batch?.abort();
         batch = new AbortController();
@@ -906,7 +912,8 @@
         renderTodayOptions();
         const todayAllowed = sources.includes(todayViews[todayMode]?.key);
         if (!preserveToday || !todayAllowed) {
-            showToday(todayAllowed ? todayMode : '');
+            const nextToday = todayAllowed ? todayMode : (autoToday ? defaultTodayMode() : '');
+            showToday(nextToday);
         }
         for (const key of sources) load(key);
     }
@@ -919,7 +926,7 @@
         view.hidden = false;
         byId('warehouse-heading').focus({ preventScroll: true });
         root.scrollTo(0, 0);
-        refresh();
+        refresh({ autoToday: true });
     }
 
     function leave() {
@@ -927,6 +934,9 @@
         batch?.abort();
         clearDetail();
         showToday('');
+        todayHideVendorItems = true;
+        todayExpandedVendors.clear();
+        todayW5Filter = 'all';
         view.hidden = true;
         byId('main-launcher-view').hidden = false;
         reports.clear();
@@ -949,7 +959,7 @@
         filter = 'all';
         todayViewStyle = 'vendor';
         todayCopyWithQty = true;
-        todayHideVendorItems = false;
+        todayHideVendorItems = true;
         todayExpandedVendors.clear();
         todayW5Filter = 'all';
         denied.clear();
