@@ -386,3 +386,51 @@ test('dirty workflow, admin and child logout wait for their captured in-page dec
         if(action==='admin')assert.equal(c.count().admins,1);if(action==='logout')assert.equal(c.count().logouts,1);
     }
 });
+
+test('parked pooled frames keep live token access while retaining eviction, revocation and path guards',()=>{
+    const c=setup();
+    c.shell.open('app-gr');c.message('ready');const gr=c.frame();
+    c.shell.open('app-tracking');c.message('ready');const tracking=c.frame();
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'session-one');
+    assert.equal(c.shell.tokenFor(tracking.contentWindow),'session-one');
+    c.shell.home();
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'session-one');
+    c.state.sessionToken='session-two';
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'session-two');
+    const origPathname=gr.contentWindow.location.pathname;
+    gr.contentWindow.location.pathname='/wrong/';
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'');
+    gr.contentWindow.location.pathname=origPathname;
+    c.state.appConfig[1].isActive=false;
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'');
+    c.state.appConfig[1].isActive=true;
+    c.shell.open('app-gr',{reload:true});
+    assert.equal(c.shell.tokenFor(gr.contentWindow),'');
+    assert.equal(gr.leaving,true);
+});
+
+test('parked frame auth-required evicts only that parked frame without forcing reauthentication',()=>{
+    let reauth=0;
+    const c=setup({reauthenticate:()=>reauth++});
+    c.shell.open('app-gr');c.message('ready');const gr=c.frame();
+    c.shell.open('app-tracking');c.message('ready');const tracking=c.frame();
+    c.message('auth-required',{},gr.contentWindow);
+    assert.equal(reauth,0);
+    assert.equal(gr.leaving,true);
+    assert.equal(c.elements['shell-frame-host'].children.includes(gr),false);
+    assert.equal(c.frame(),tracking);
+    c.shell.open('app-gr');
+    assert.notEqual(c.frame(),gr);
+});
+
+test('suspended active frame is evicted when leaving home and reloads cleanly when opened again',()=>{
+    let reauth=0;
+    const c=setup({reauthenticate:()=>reauth++});
+    c.shell.open('app-gr');c.message('ready');const firstGr=c.frame();
+    c.message('auth-required',{},firstGr.contentWindow);
+    assert.equal(reauth,1);
+    c.shell.home({confirmed:true});
+    assert.equal(firstGr.leaving,true);
+    c.shell.open('app-gr');
+    assert.notEqual(c.frame(),firstGr);
+});

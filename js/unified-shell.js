@@ -483,7 +483,7 @@
         clearTimeout(readyTimer);
         clearPendingWorkflow();
         stopHeaderWatch(active);
-        if (!active.ready) {
+        if (!active.ready || suspended) {
             evictEntry(active.id);
             return;
         }
@@ -687,7 +687,7 @@
         const perfEnabled = new URL(window.location.pathname + window.location.search, window.location.origin).searchParams.get('akra_perf') === '1';
         const url = moduleUrl(app,window.location.origin,perfEnabled);
         if (!url) { host.notify('แอปนี้ยังไม่ได้ตั้งค่าเส้นทางที่รองรับ กรุณาติดต่อผู้ดูแล'); return false; }
-        if (active?.id === id && !options.reload) { clearPendingWorkflow(); options.onOpened?.(); return true; }
+        if (active?.id === id && !options.reload && !suspended) { clearPendingWorkflow(); options.onOpened?.(); return true; }
         if (!options.force && !confirmLeave(() => open(id, {...options, force:true}))) return false;
         const nextOwnerKey = ownerFingerprint(state);
         if (nextOwnerKey !== lastPoolOwnerKey) {
@@ -755,17 +755,34 @@
         options.onOpened?.();
         return true;
     }
+    function entryFor(source) {
+        if (!source) return null;
+        if (active && source === active.frame.contentWindow) return active;
+        for (const entry of pool.values()) {
+            if (entry.ready && source === entry.frame.contentWindow) return entry;
+        }
+        return null;
+    }
     function tokenFor(source) {
-        if (!active || source !== active.frame.contentWindow || suspended) return '';
+        const entry = entryFor(source);
+        if (!entry || suspended) return '';
         const state = host.state();
-        if (active.epoch !== state.sessionEpoch || active.user !== state.currentUserId || !canLaunch(active.id,state)) return '';
+        if (entry.epoch !== state.sessionEpoch || entry.user !== state.currentUserId || !canLaunch(entry.id,state)) return '';
         try {
-            if (source.location.origin !== window.location.origin || source.location.pathname !== new URL(active.url).pathname) return '';
+            if (source.location.origin !== window.location.origin || source.location.pathname !== new URL(entry.url).pathname) return '';
         } catch (_) { return ''; }
         return state.sessionToken;
     }
     function onMessage(event) {
-        if (!active || !acceptsMessage(event,active.frame.contentWindow,window.location.origin)) return;
+        if (!event || event.origin !== window.location.origin || event.data?.channel !== 'akra-shell' || event.data.version !== 1) return;
+        if (!active || event.source !== active.frame.contentWindow) {
+            const parked = entryFor(event.source);
+            if (parked && parked !== active && event.data.type === 'auth-required') {
+                evictEntry(parked.id);
+            }
+            return;
+        }
+        if (!acceptsMessage(event,active.frame.contentWindow,window.location.origin)) return;
         const message = event.data;
         if (message.type === 'home') { home(); return; }
         if (message.type === 'logout') { if (confirmLeave(() => host.logout())) host.logout(); return; }
