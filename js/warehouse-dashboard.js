@@ -50,6 +50,7 @@
     let sources = [], denied = new Set(), reports = new Map();
     let navigationId = 0;
     let todayMode = '', todayRequest, todayViewStyle = 'vendor', todayCopyWithQty = true;
+    let todayHideVendorItems = false, todayExpandedVendors = new Set(), todayW5Filter = 'all';
     const reportCache = data.createCache(60000);
     const todayCache = data.createCache(60000);
 
@@ -222,7 +223,10 @@
 
     function rowButton(key, row, mode = '') {
         const spec = systems[key];
-        const name = element('span', 'wh-name', row.title, element('small', '', row.reference));
+        const refText = mode === 'received' && row.receiver
+            ? row.reference + ' · ผู้รับลงสินค้า : ' + row.receiver
+            : row.reference;
+        const name = element('span', 'wh-name', row.title, element('small', '', refText));
         const status = element('span', 'wh-status wh-' + row.tone, row.status);
         const value = mode
             ? element('span', 'wh-date wh-amount', row.quantity)
@@ -230,6 +234,18 @@
         const node = button('wh-row wh-' + key, () => openDetail(key, row, mode, node.dataset.row),
             element('span', 'wh-code', spec.label), name, status, value, icon('ChevronRight'));
         node.dataset.row = key + ':' + (mode ? mode + ':' : '') + row.id;
+        return node;
+    }
+
+    function movementRowButton(row) {
+        const actor = element('span', 'wh-actor', row.actor || 'ไม่ระบุผู้ทำรายการ');
+        actor.dataset.w5Actor = '1';
+        const name = element('span', 'wh-name', row.title, element('small', '', row.reference));
+        const status = element('span', 'wh-status wh-' + row.tone, row.status);
+        const value = element('span', 'wh-date wh-amount', row.quantity);
+        const node = button('wh-row wh-w5 wh-w5-movement', () => openDetail('w5', row, 'movements', node.dataset.row),
+            actor, name, status, value, icon('ChevronRight'));
+        node.dataset.row = 'w5:movements:' + row.id;
         return node;
     }
 
@@ -284,10 +300,11 @@
         }, 1800);
     }
 
-    function vendorItemButton(key, row, mode) {
+    function vendorItemButton(key, row, mode, showReceiver = false) {
         const subMeta = [
             row.billNumber || '',
-            row.location ? ((mode === 'due' ? 'คลัง ' : 'จุดรับ ') + row.location) : ''
+            row.location ? ((mode === 'due' ? 'คลัง ' : 'จุดรับ ') + row.location) : '',
+            showReceiver && row.receiver ? ('ผู้รับลงสินค้า : ' + row.receiver) : ''
         ].filter(Boolean).join(' · ');
         const name = element('span', 'wh-name', row.title, subMeta ? element('small', '', subMeta) : '');
         const status = element('span', 'wh-status wh-' + row.tone, row.status);
@@ -301,14 +318,30 @@
 
     function renderProducts(spec, rows) {
         const list = byId('warehouse-today-list');
+        const isW5Movements = todayMode === 'movements';
         const label = todayMode === 'due' ? 'กำหนดส่งวันนี้และยังไม่ได้รับ' : spec.label;
         const supportsVendor = todayMode === 'received' || todayMode === 'due';
         const groups = supportsVendor ? data.groupByVendor(rows) : [];
-        const infoText = !rows.length
-            ? spec.empty
-            : supportsVendor
-            ? label + ' · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ'
-            : label + ' · ' + number(rows.length) + ' รายการ';
+        const billCount = supportsVendor ? new Set(rows.map(r => r.billNumber).filter(Boolean)).size : 0;
+        const visibleRows = isW5Movements && todayW5Filter === 'out'
+            ? rows.filter(r => r.movementType === 'out')
+            : rows;
+        let infoText;
+        if (!rows.length) {
+            infoText = spec.empty;
+        } else if (supportsVendor) {
+            if (todayMode === 'received' && billCount > 0) {
+                infoText = label + ' · ' + number(billCount) + ' บิล · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ';
+            } else if (todayMode === 'due' && billCount > 0) {
+                infoText = label + ' · ' + number(billCount) + ' PO · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ';
+            } else {
+                infoText = label + ' · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ';
+            }
+        } else if (isW5Movements && todayW5Filter === 'out') {
+            infoText = 'เบิกออก · ' + number(visibleRows.length) + ' รายการ';
+        } else {
+            infoText = label + ' · ' + number(rows.length) + ' รายการ';
+        }
         const info = element('p', 'wh-message', infoText);
         info.setAttribute('role', 'status');
         const bar = element('div', 'wh-today-bar', info);
@@ -317,7 +350,9 @@
             fullCopyText = data.formatVendorCopyText(groups, {
                 heading: todayMode === 'due' ? 'รอรับวันนี้' : spec.label,
                 dateLabel: day(data.range(1).to),
-                includeQuantity: todayCopyWithQty
+                includeQuantity: todayCopyWithQty,
+                includeItems: !todayHideVendorItems,
+                billCount: todayMode === 'received' ? billCount : 0
             });
             const actions = element('div', 'wh-today-actions');
             const copyAllBtn = button('wh-copy-btn', async () => {
@@ -325,6 +360,19 @@
                 flashCopyButton(copyAllBtn, 'คัดลอกทั้งหมด', ok);
             }, 'คัดลอกทั้งหมด');
             copyAllBtn.dataset.copyAllVendors = '1';
+            actions.append(copyAllBtn);
+
+            if (todayViewStyle === 'vendor') {
+                const hideItemsBtn = button('wh-toggle-items-btn', () => {
+                    todayHideVendorItems = !todayHideVendorItems;
+                    todayExpandedVendors.clear();
+                    renderProducts(spec, rows);
+                    list.querySelector('[data-toggle-vendor-items]')?.focus({ preventScroll: true });
+                }, todayHideVendorItems ? 'แสดงรายการสินค้า' : 'ซ่อนรายการสินค้า');
+                hideItemsBtn.dataset.toggleVendorItems = '1';
+                hideItemsBtn.setAttribute('aria-pressed', String(todayHideVendorItems));
+                actions.append(hideItemsBtn);
+            }
 
             const toggleGroup = element('div', 'wh-today-view');
             toggleGroup.setAttribute('role', 'group');
@@ -340,16 +388,45 @@
                 btn.setAttribute('aria-pressed', String(todayViewStyle === id));
                 toggleGroup.append(btn);
             }
-            actions.append(copyAllBtn, toggleGroup);
+            actions.append(toggleGroup);
             bar.append(actions);
+        } else if (rows.length && isW5Movements) {
+            const filterGroup = element('div', 'wh-today-view');
+            filterGroup.setAttribute('role', 'group');
+            filterGroup.setAttribute('aria-label', 'กรองประเภทการเคลื่อนไหว');
+            for (const [id, text] of [['all', 'ทั้งหมด'], ['out', 'เฉพาะเบิกออก']]) {
+                const btn = button('', () => {
+                    if (todayW5Filter === id) return;
+                    todayW5Filter = id;
+                    renderProducts(spec, rows);
+                    list.querySelector('[data-w5-filter="' + id + '"]')?.focus({ preventScroll: true });
+                }, text);
+                btn.dataset.w5Filter = id;
+                btn.setAttribute('aria-pressed', String(todayW5Filter === id));
+                filterGroup.append(btn);
+            }
+            bar.append(element('div', 'wh-today-actions', filterGroup));
         }
         list.replaceChildren(bar);
         if (!rows.length) return;
 
         if (supportsVendor && todayViewStyle === 'copy') {
+            const itemsCheckbox = document.createElement('input');
+            itemsCheckbox.type = 'checkbox';
+            itemsCheckbox.checked = !todayHideVendorItems;
+            itemsCheckbox.dataset.copyItemsToggle = '1';
+            itemsCheckbox.addEventListener('change', () => {
+                todayHideVendorItems = !itemsCheckbox.checked;
+                todayExpandedVendors.clear();
+                renderProducts(spec, rows);
+                list.querySelector('[data-copy-items-toggle]')?.focus({ preventScroll: true });
+            });
+            const itemsOpt = element('label', 'wh-copy-opt', itemsCheckbox, element('span', '', 'แสดงรายการสินค้า'));
+
             const qtyCheckbox = document.createElement('input');
             qtyCheckbox.type = 'checkbox';
             qtyCheckbox.checked = todayCopyWithQty;
+            qtyCheckbox.disabled = todayHideVendorItems;
             qtyCheckbox.dataset.copyQtyToggle = '1';
             qtyCheckbox.addEventListener('change', () => {
                 todayCopyWithQty = qtyCheckbox.checked;
@@ -357,6 +434,8 @@
                 list.querySelector('[data-copy-qty-toggle]')?.focus({ preventScroll: true });
             });
             const qtyOpt = element('label', 'wh-copy-opt', qtyCheckbox, element('span', '', 'แสดงจำนวน/หน่วย'));
+            const copyOpts = element('div', 'wh-copy-opts', itemsOpt, qtyOpt);
+
             const panelCopyBtn = button('wh-copy-btn', async () => {
                 const ok = await copyPlainText(fullCopyText);
                 flashCopyButton(panelCopyBtn, 'คัดลอกข้อความทั้งหมด', ok);
@@ -365,16 +444,74 @@
             const pre = element('pre', 'wh-copy-pre', fullCopyText);
             pre.dataset.copyText = '1';
             const copyPanel = element('div', 'wh-copy-panel',
-                element('div', 'wh-copy-panel-bar', qtyOpt, panelCopyBtn), pre);
+                element('div', 'wh-copy-panel-bar', copyOpts, panelCopyBtn), pre);
             copyPanel.dataset.copyPanel = '1';
             list.append(copyPanel);
             return;
         }
 
         if (supportsVendor && todayViewStyle === 'vendor') {
-            let count = 0;
+            function buildVendorSection(group, collapsed) {
+                const titleWrap = element('div', 'wh-vendor-title-wrap', element('h3', 'wh-vendor-name', group.vendor));
+                if (Array.isArray(group.receivers) && group.receivers.length > 0) {
+                    titleWrap.append(element('span', 'wh-vendor-receiver', 'ผู้รับลงสินค้า : ' + group.receivers.join(', ')));
+                }
+                if (group.bills.length > 0) {
+                    const billLabel = todayMode === 'received'
+                        ? (number(group.bills.length) + ' บิล' + (group.bills.length <= 2 ? ' · ' + group.bills.join(', ') : ''))
+                        : (group.bills.length <= 2 ? group.bills.join(', ') : number(group.bills.length) + ' PO');
+                    titleWrap.append(element('span', 'wh-vendor-bills', billLabel));
+                }
+                const headRight = element('div', 'wh-vendor-head-right',
+                    element('span', 'wh-vendor-count', number(group.items.length) + ' รายการ'));
+                if (todayHideVendorItems) {
+                    const toggleVendorBtn = button('wh-vendor-toggle', () => {
+                        if (todayExpandedVendors.has(group.vendor)) todayExpandedVendors.delete(group.vendor);
+                        else todayExpandedVendors.add(group.vendor);
+                        renderProducts(spec, rows);
+                        const matched = [...list.querySelectorAll('[data-vendor-toggle]')].find(btn => btn.dataset.vendorToggle === group.vendor);
+                        matched?.focus({ preventScroll: true });
+                    }, collapsed ? 'ดูรายการ' : 'ซ่อน');
+                    toggleVendorBtn.dataset.vendorToggle = group.vendor;
+                    toggleVendorBtn.setAttribute('aria-expanded', String(!collapsed));
+                    headRight.append(toggleVendorBtn);
+                }
+                const copyVendorBtn = button('wh-vendor-copy', async () => {
+                    const text = data.formatVendorCopyText([group], { includeQuantity: todayCopyWithQty });
+                    const ok = await copyPlainText(text);
+                    flashCopyButton(copyVendorBtn, 'คัดลอก', ok);
+                }, 'คัดลอก');
+                copyVendorBtn.dataset.copyVendor = group.vendor;
+                copyVendorBtn.setAttribute('aria-label', 'คัดลอกรายการของ ' + group.vendor);
+                headRight.append(copyVendorBtn);
+                const head = element('div', 'wh-vendor-head', titleWrap, headRight);
+                const itemsBox = element('div', 'wh-vendor-items');
+                if (collapsed) itemsBox.hidden = true;
+                const section = element('section',
+                    'wh-vendor-group wh-' + spec.key + (todayMode === 'due' ? ' wh-due' : '') + (collapsed ? ' is-collapsed' : ''),
+                    head, itemsBox);
+                section.dataset.vendorGroup = group.vendor;
+                section.dataset.vendorCollapsed = String(Boolean(collapsed));
+                return { section, itemsBox };
+            }
+
             const groupsHost = element('div', 'wh-vendor-groups');
             list.append(groupsHost);
+
+            if (todayHideVendorItems) {
+                for (const group of groups) {
+                    const collapsed = !todayExpandedVendors.has(group.vendor);
+                    const { section, itemsBox } = buildVendorSection(group, collapsed);
+                    if (!collapsed) {
+                        const showReceiverOnItem = Array.isArray(group.receivers) && group.receivers.length > 1;
+                        itemsBox.append(...group.items.map(row => vendorItemButton(spec.key, row, todayMode, showReceiverOnItem)));
+                    }
+                    groupsHost.append(section);
+                }
+                return;
+            }
+
+            let count = 0;
             const ordered = groups.flatMap(g => g.items.map(row => ({ group: g, row })));
             const groupBodies = new Map();
             const moreWrap = element('div', 'wh-more-actions');
@@ -389,28 +526,13 @@
                 for (const { group, row } of chunk) {
                     let itemsBox = groupBodies.get(group.vendor);
                     if (!itemsBox) {
-                        const titleWrap = element('div', 'wh-vendor-title-wrap', element('h3', 'wh-vendor-name', group.vendor));
-                        if (group.bills.length > 0) {
-                            titleWrap.append(element('span', 'wh-vendor-bills',
-                                group.bills.length <= 2 ? group.bills.join(', ') : number(group.bills.length) + ' บิล'));
-                        }
-                        const copyVendorBtn = button('wh-vendor-copy', async () => {
-                            const text = data.formatVendorCopyText([group], { includeQuantity: todayCopyWithQty });
-                            const ok = await copyPlainText(text);
-                            flashCopyButton(copyVendorBtn, 'คัดลอก', ok);
-                        }, 'คัดลอก');
-                        copyVendorBtn.dataset.copyVendor = group.vendor;
-                        copyVendorBtn.setAttribute('aria-label', 'คัดลอกรายการของ ' + group.vendor);
-                        const headRight = element('div', 'wh-vendor-head-right',
-                            element('span', 'wh-vendor-count', number(group.items.length) + ' รายการ'), copyVendorBtn);
-                        const head = element('div', 'wh-vendor-head', titleWrap, headRight);
-                        itemsBox = element('div', 'wh-vendor-items');
-                        const section = element('section', 'wh-vendor-group wh-' + spec.key + (todayMode === 'due' ? ' wh-due' : ''), head, itemsBox);
-                        section.dataset.vendorGroup = group.vendor;
-                        groupsHost.append(section);
+                        const built = buildVendorSection(group, false);
+                        itemsBox = built.itemsBox;
+                        groupsHost.append(built.section);
                         groupBodies.set(group.vendor, itemsBox);
                     }
-                    const btn = vendorItemButton(spec.key, row, todayMode);
+                    const showReceiverOnItem = Array.isArray(group.receivers) && group.receivers.length > 1;
+                    const btn = vendorItemButton(spec.key, row, todayMode, showReceiverOnItem);
                     if (!firstAdded) firstAdded = btn;
                     itemsBox.append(btn);
                 }
@@ -424,6 +546,26 @@
                 if (focus && firstAdded) firstAdded.focus({ preventScroll: true });
             }
             appendVendorPage(false, 10);
+            return;
+        }
+
+        if (isW5Movements) {
+            if (!visibleRows.length) {
+                list.append(element('p', 'wh-message', 'วันนี้ยังไม่มีรายการเบิกออกในคลัง W5'));
+                return;
+            }
+            let count = 0;
+            const moreMovements = button('wh-more-products', () => appendMovementPage(true), 'ดูสินค้าเพิ่มเติม');
+            list.append(element('div', 'wh-columns wh-w5-columns', ...['ผู้เบิก / ผู้ทำรายการ', 'สินค้า', 'สถานะ', 'จำนวน'].map(x => element('span', '', x))));
+            function appendMovementPage(focus) {
+                const page = visibleRows.slice(count, count + 10).map(row => movementRowButton(row));
+                count += page.length;
+                moreMovements.remove();
+                list.append(...page);
+                if (count < visibleRows.length) list.append(moreMovements);
+                if (focus && page.length) page[0].focus({ preventScroll: true });
+            }
+            appendMovementPage(false);
             return;
         }
 
@@ -444,6 +586,7 @@
     async function showToday(mode) {
         todayRequest?.abort();
         todayMode = mode;
+        todayExpandedVendors.clear();
         const list = byId('warehouse-today-list');
         list.replaceChildren();
         list.hidden = !mode;
@@ -806,6 +949,9 @@
         filter = 'all';
         todayViewStyle = 'vendor';
         todayCopyWithQty = true;
+        todayHideVendorItems = false;
+        todayExpandedVendors.clear();
+        todayW5Filter = 'all';
         denied.clear();
         navigationId++;
     }

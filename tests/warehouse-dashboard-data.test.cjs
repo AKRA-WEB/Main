@@ -488,3 +488,67 @@ test('formatVendorCopyText produces clean copy-ready Vendor bulleted text with a
         '- ออคิดเค็ม'
     ].join('\n'));
 });
+
+test('received receipts carry bill receiver into details, groupByVendor and copy text, including Vendor-only summary', async t => {
+    const fetch = stub(t, () => {
+        const res = receivedPage(0, 2);
+        res.bills[0].vendor = 'ออคิด';
+        res.bills[0].receiver = ' เอี้ยง ';
+        res.bills[0].items = [
+            { id: 'i1', product: 'ออคิดจืด', sku: 'OR-1', grQty: 2, unit: 'ลัง', locIn: 'W5' },
+            { id: 'i2', product: 'ออคิดเค็ม', sku: 'OR-2', grQty: 3, unit: 'กล่อง', locIn: 'C2' }
+        ];
+        res.bills[0].itemCount = 2;
+        res.bills[1].vendor = 'UFM';
+        res.bills[1].receiver = '';
+        res.bills[1].items = [
+            { id: 'i3', product: 'แป้งบัวแดง', sku: 'UF-1', grQty: 5, unit: 'ถุง', locIn: 'W5' }
+        ];
+        res.bills[1].itemCount = 1;
+        return res;
+    });
+    const { rows } = await readToday('received', daily());
+    assert.equal(fetch.mock.callCount(), 1);
+    assert.equal(rows[0].receiver, 'เอี้ยง');
+    assert.deepEqual(rows[0].details.find(([k]) => k === 'ผู้รับลงสินค้า'), ['ผู้รับลงสินค้า', 'เอี้ยง']);
+    assert.equal(rows[2].receiver, '');
+    assert.deepEqual(rows[2].details.find(([k]) => k === 'ผู้รับลงสินค้า'), ['ผู้รับลงสินค้า', '—']);
+
+    const groups = groupByVendor(rows);
+    assert.deepEqual(groups.map(g => [g.vendor, g.receivers]), [['ออคิด', ['เอี้ยง']], ['UFM', []]]);
+    assert.equal(formatVendorCopyText(groups, { heading: 'รับเข้าแล้ว', dateLabel: '16 ธ.ค. 2026', billCount: 2 }), [
+        'รับเข้าแล้ว (16 ธ.ค. 2026) · 2 บิล · 2 Vendor · 3 รายการ',
+        '',
+        'ออคิด · ผู้รับลงสินค้า : เอี้ยง',
+        '- ออคิดจืด · 2 ลัง',
+        '- ออคิดเค็ม · 3 กล่อง',
+        '',
+        'UFM',
+        '- แป้งบัวแดง · 5 ถุง'
+    ].join('\n'));
+    assert.equal(formatVendorCopyText(groups, { heading: 'รับเข้าแล้ว', dateLabel: '16 ธ.ค. 2026', billCount: 2, includeItems: false }), [
+        'รับเข้าแล้ว (16 ธ.ค. 2026) · 2 บิล · 2 Vendor · 3 รายการ',
+        '',
+        '- ออคิด · ผู้รับลงสินค้า : เอี้ยง · 1 บิล (GR-0) · 2 รายการ',
+        '- UFM · 1 บิล (GR-1) · 1 รายการ'
+    ].join('\n'));
+});
+
+test('today W5 movements extract requester/actor cleanly without borrowing current product units', async t => {
+    stub(t, () => {
+        const res = movementsPage(0, 2);
+        res.dashboard.history[0].user = ' เอี้ยง ';
+        res.dashboard.history[1].user = '';
+        return res;
+    });
+    const { rows } = await readToday('movements', daily());
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].actor, 'เอี้ยง');
+    assert.equal(rows[0].movementType, 'in');
+    assert.equal(rows[0].quantity, '1 ไม่ระบุหน่วย');
+    assert.deepEqual(rows[0].details[0], ['ผู้ทำรายการ', 'เอี้ยง']);
+    assert.equal(rows[1].actor, '');
+    assert.equal(rows[1].movementType, 'out');
+    assert.equal(rows[1].quantity, '-1 ไม่ระบุหน่วย');
+    assert.deepEqual(rows[1].details[0], ['ผู้ทำรายการ', 'ไม่ระบุผู้ทำรายการ']);
+});

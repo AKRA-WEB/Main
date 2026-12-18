@@ -408,6 +408,7 @@
     function appendReceipt(rows, bill, date, seen) {
         requireValid(bill.status === 'GR Completed' && (bill.ataDate || bill.grDate) === date
             && Array.isArray(bill.items) && bill.items.length === bill.itemCount);
+        const receiver = String(bill.receiver || '').trim().replace(/\s+/g, ' ');
         for (const item of bill.items) {
             const id = uniqueId(seen, item.id);
             requireValid(Number.isFinite(item.grQty) && item.grQty >= 0);
@@ -418,9 +419,9 @@
             const location = String(item.locIn || '').trim();
             rows.push({ id, date, title: item.product, status: 'รับแล้ว', tone: 'success',
                 quantity: quantity(item.grQty, item.unit),
-                vendor, billNumber, location,
+                vendor, billNumber, location, receiver,
                 reference: vendor + ' · ' + billNumber,
-                details: [['ผู้ขาย', vendor], ['รหัสสินค้า', item.sku || '—'], ['ใบสั่งซื้อ', bill.poNumber || '—'], ['จุดรับ', item.locIn || '—']] });
+                details: [['ผู้ขาย', vendor], ['ผู้รับลงสินค้า', receiver || '—'], ['รหัสสินค้า', item.sku || '—'], ['ใบสั่งซื้อ', bill.poNumber || '—'], ['จุดรับ', item.locIn || '—']] });
         }
     }
 
@@ -434,10 +435,12 @@
         requireValid(item.warehouse === 'W5' && item.eventDate === date && Number.isFinite(time.getTime()) && bangkok.format(time) === date
             && movementLabels.has(item.type) && typeof item.productName === 'string' && item.productName.trim()
             && Number.isSafeInteger(item.qty) && item.signedQty === (item.type === 'out' ? -item.qty : item.qty));
+        const actor = typeof item.user === 'string' ? item.user.trim().replace(/\s+/g, ' ') : '';
         return { id, date, title: item.productName, status: movementLabels.get(item.type),
             tone: item.type === 'in' ? 'success' : 'info', quantity: quantity(item.signedQty, item.unit),
+            actor, movementType: item.type,
             reference: movementTime.format(time) + ' น.' + (item.dateSource === 'createdAtFallback' ? ' · เวลาบันทึก' : ''),
-            details: [['รหัสสินค้า W5', String(item.productId ?? '—')], ['เลขรายการ', id]] };
+            details: [['ผู้ทำรายการ', actor || 'ไม่ระบุผู้ทำรายการ'], ['รหัสสินค้า W5', String(item.productId ?? '—')], ['เลขรายการ', id]] };
     }
 
     async function readToday(mode, options) {
@@ -490,7 +493,7 @@
             const vendor = raw || unknown;
             let group = map.get(vendor);
             if (!group) {
-                group = { vendor, bills: [], _billSet: new Set(), items: [] };
+                group = { vendor, bills: [], _billSet: new Set(), receivers: [], _receiverSet: new Set(), items: [] };
                 map.set(vendor, group);
             }
             const bill = typeof row?.billNumber === 'string' ? row.billNumber.trim() : '';
@@ -498,9 +501,14 @@
                 group._billSet.add(bill);
                 group.bills.push(bill);
             }
+            const receiver = typeof row?.receiver === 'string' ? row.receiver.trim().replace(/\s+/g, ' ') : '';
+            if (receiver && !group._receiverSet.has(receiver)) {
+                group._receiverSet.add(receiver);
+                group.receivers.push(receiver);
+            }
             group.items.push(row);
         }
-        return Array.from(map.values(), ({ vendor, bills, items }) => ({ vendor, bills, items }))
+        return Array.from(map.values(), ({ vendor, bills, receivers, items }) => ({ vendor, bills, receivers, items }))
             .sort((a, b) => {
                 if (a.vendor === unknown && b.vendor !== unknown) return 1;
                 if (b.vendor === unknown && a.vendor !== unknown) return -1;
@@ -511,15 +519,29 @@
     function formatVendorCopyText(groups, options = {}) {
         const list = Array.isArray(groups) ? groups : [];
         const includeQuantity = options.includeQuantity !== false;
+        const includeItems = options.includeItems !== false;
+        const billCount = options.billCount;
         const lines = [];
         if (options.heading) {
             const itemCount = list.reduce((sum, g) => sum + (Array.isArray(g.items) ? g.items.length : 0), 0);
             const datePart = options.dateLabel ? ' (' + options.dateLabel + ')' : '';
-            lines.push(options.heading + datePart + ' · ' + list.length.toLocaleString('th-TH') + ' Vendor · ' + itemCount.toLocaleString('th-TH') + ' รายการ');
+            const billSummary = Number.isSafeInteger(billCount) && billCount > 0 ? ' · ' + billCount.toLocaleString('th-TH') + ' บิล' : '';
+            lines.push(options.heading + datePart + billSummary + ' · ' + list.length.toLocaleString('th-TH') + ' Vendor · ' + itemCount.toLocaleString('th-TH') + ' รายการ');
         }
         for (const group of list) {
+            const receivers = Array.isArray(group.receivers) ? group.receivers.filter(Boolean) : [];
+            const receiverPart = receivers.length ? ' · ผู้รับลงสินค้า : ' + receivers.join(', ') : '';
+            const vendorName = String(group.vendor || 'ไม่ระบุผู้ขาย');
+            if (!includeItems) {
+                if (lines.length === 1 && options.heading) lines.push('');
+                const bills = Array.isArray(group.bills) ? group.bills.filter(Boolean) : [];
+                const billPart = bills.length ? ' · ' + bills.length.toLocaleString('th-TH') + ' บิล (' + bills.join(', ') + ')' : '';
+                const countPart = ' · ' + (Array.isArray(group.items) ? group.items.length : 0).toLocaleString('th-TH') + ' รายการ';
+                lines.push('- ' + vendorName + receiverPart + billPart + countPart);
+                continue;
+            }
             if (lines.length) lines.push('');
-            lines.push(String(group.vendor || 'ไม่ระบุผู้ขาย'));
+            lines.push(vendorName + receiverPart);
             for (const item of (Array.isArray(group.items) ? group.items : [])) {
                 const title = String(item?.title || '').trim();
                 const qty = includeQuantity && item?.quantity ? ' · ' + item.quantity : '';

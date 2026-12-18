@@ -105,10 +105,10 @@ function todayReply(api, body) {
     d.page = {offset,limit:50,hasMore:false,nextOffset:null};
     d.snapshotToken = 'fixture-page';
     d.history = [
-      ['กล่องเค้ก','out',7],['กระดาษรองอบ','in',3],['กล่องเค้ก','adjust',2]
-    ].map(([productName,type,qty],i) => ({
+      ['กล่องเค้ก','out',7,'เอี้ยง'],['กระดาษรองอบ','in',3,'บอย'],['กล่องเค้ก','adjust',2,'เอี้ยง']
+    ].map(([productName,type,qty,user],i) => ({
       id:3-i, productId:i===1?3:1, productName, eventDate:today, eventAt:today+'T0'+(8-i)+':15:00Z',
-      type, qty, signedQty:type==='out'?-qty:qty, warehouse:'W5', unit:null, unitSource:'unknown'
+      type, qty, signedQty:type==='out'?-qty:qty, user, warehouse:'W5', unit:null, unitSource:'unknown'
     }));
     return {json};
   }
@@ -487,9 +487,16 @@ test('product views load on demand for Bangkok today, even below a 30-day overvi
   await page.click(todayToggle('movements'));
   await rows.nth(2).waitFor();
   const movements = await list.innerText();
-  for (const text of ['รับเข้า','เบิกออก','ปรับยอด','ไม่ระบุหน่วย']) assert.ok(movements.includes(text));
+  for (const text of ['รับเข้า','เบิกออก','ปรับยอด','ไม่ระบุหน่วย','เอี้ยง','บอย']) assert.ok(movements.includes(text));
   assert.equal(await rows.filter({hasText:'กล่องเค้ก'}).count(),2);
   assert.doesNotMatch(movements,/7\s*ใบ/);
+  const callsBeforeW5Filter = rig.calls.length;
+  await list.locator('[data-w5-filter="out"]').click();
+  assert.equal(await rows.count(), 1);
+  assert.match(await rows.first().innerText(), /เอี้ยง[\s\S]*กล่องเค้ก/);
+  assert.equal(rig.calls.length, callsBeforeW5Filter);
+  await list.locator('[data-w5-filter="all"]').click();
+  assert.equal(await rows.count(), 3);
   for (const width of [390,320]) {
     await page.setViewportSize({width,height:820});
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth>innerWidth),false);
@@ -498,6 +505,7 @@ test('product views load on demand for Bangkok today, even below a 30-day overvi
   await rows.filter({hasText:'เบิกออก'}).click();
   await dialog.waitFor();
   assert.match(await dialog.innerText(),/กล่องเค้ก/);
+  assert.match(await dialog.innerText(),/ผู้ทำรายการ[\s\S]*เอี้ยง/);
   assert.doesNotMatch(await dialog.innerText(),/ใกล้หมดเมื่อ/);
   await page.goBack();
   await dialog.waitFor({state:'hidden'});
@@ -622,7 +630,7 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
     if (api === 'gr' && body.data?.limit === 50) {
       const json = receipt(body.data, { problems: 0, approved: 3 });
       json.bills = [
-        { grId: 'gr-1', grNumber: 'GR-101', poNumber: 'PO-11', vendor: 'ออคิด', status: 'GR Completed', ataDate: today, itemCount: 8, items: [
+        { grId: 'gr-1', grNumber: 'GR-101', poNumber: 'PO-11', vendor: 'ออคิด', receiver: 'เอี้ยง', status: 'GR Completed', ataDate: today, itemCount: 8, items: [
           { id: 'r1', sku: 'OR-1', product: 'ออคิดจืด', grQty: 2, unit: 'ลัง', locIn: 'W5' },
           { id: 'r2', sku: 'OR-2', product: 'ออคิดเค็ม', grQty: 3, unit: 'กล่อง', locIn: 'C2' },
           { id: 'r3', sku: 'OR-3', product: 'ออคิดปอนด์จืด', grQty: 1, unit: 'ลัง', locIn: 'W5' },
@@ -637,7 +645,7 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
           { id: 'r10', sku: 'UF-2', product: 'แป้งหงส์ขาว', grQty: 7, unit: 'ถุง', locIn: 'W5' },
           { id: 'r11', sku: 'UF-3', product: 'แป้งว่าว', grQty: 9, unit: 'ถุง', locIn: 'W5' }
         ] },
-        { grId: 'gr-3', grNumber: 'GR-103', poNumber: 'PO-13', vendor: 'คิงมิลลิ่ง', status: 'GR Completed', ataDate: today, itemCount: 2, items: [
+        { grId: 'gr-3', grNumber: 'GR-103', poNumber: 'PO-13', vendor: 'คิงมิลลิ่ง', receiver: 'สมชาย', status: 'GR Completed', ataDate: today, itemCount: 2, items: [
           { id: 'r12', sku: 'KM-1', product: 'แป้งมงกุฎม่วง', grQty: 12, unit: 'ลัง', locIn: 'W2' },
           { id: 'r13', sku: 'KM-2', product: 'แป้งมงกุฎเขียว', grQty: 15, unit: 'ลัง', locIn: 'W2' }
         ] }
@@ -675,17 +683,56 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
   const dialog = page.locator(report + ' dialog');
   await dialog.waitFor();
   assert.match(await dialog.innerText(), /ออคิด/);
+  assert.match(await dialog.innerText(), /ผู้รับลงสินค้า[\s\S]*เอี้ยง/);
   assert.match(await dialog.innerText(), /GR-101/);
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
 
+  assert.match(await list.locator('[data-vendor-group="ออคิด"] .wh-vendor-receiver').innerText(), /ผู้รับลงสินค้า : เอี้ยง/);
+
+  // Toggle "ซ่อนรายการสินค้า" -> shows all 3 Vendors immediately with items collapsed, supports per-vendor expand & compact copy
+  await list.locator('[data-toggle-vendor-items]').click();
+  assert.equal(rig.calls.length, callsAfterReceived);
+  assert.equal(await groups.count(), 3);
+  assert.equal(await list.locator('[data-row]').count(), 0);
+  assert.equal(await list.locator('.wh-more-products').count(), 0);
+
+  await list.locator('[data-copy-all-vendors]').click();
+  await list.locator('[data-copy-all-vendors].is-copied').waitFor();
+  const copiedSummary = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  assert.match(copiedSummary, /3 บิล · 3 Vendor · 13 รายการ/);
+  assert.match(copiedSummary, /- ออคิด · ผู้รับลงสินค้า : เอี้ยง · 1 บิล \(GR-101\) · 8 รายการ/);
+  assert.doesNotMatch(copiedSummary, /- ออคิดจืด/);
+
+  await list.locator('[data-vendor-toggle="ออคิด"]').click();
+  assert.equal(await list.locator('[data-vendor-group="ออคิด"] [data-row]').count(), 8);
+  assert.equal(await list.locator('[data-vendor-group="UFM"] [data-row]').count(), 0);
+
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 820 });
+    const collapsedCheck = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > innerWidth,
+      clipped: [...document.querySelectorAll('.wh-vendor-name, .wh-vendor-receiver, .wh-vendor-count, .wh-vendor-toggle, .wh-vendor-copy, .wh-toggle-items-btn, .wh-copy-btn, .wh-today-view button')]
+        .some(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+    }));
+    assert.deepEqual(collapsedCheck, { overflow: false, clipped: false }, 'collapsed width ' + width);
+  }
+  await page.setViewportSize({ width: 1366, height: 900 });
+
+  await list.locator('[data-toggle-vendor-items]').click();
+  assert.equal(await list.locator('[data-row]').count(), 10);
+  await list.getByRole('button', { name: 'ดูสินค้าเพิ่มเติม' }).click();
+  assert.equal(await list.locator('[data-row]').count(), 13);
+
   // Verify copy-all and per-vendor copy buttons
   await list.locator('[data-copy-all-vendors]').click();
+  await list.locator('[data-copy-all-vendors].is-copied').waitFor();
   assert.equal(await list.locator('[data-copy-all-vendors]').innerText(), 'คัดลอกแล้ว');
   const copiedAll = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
   assert.match(copiedAll, /คิงมิลลิ่ง[\s\S]*- แป้งมงกุฎม่วง · 12 ลัง[\s\S]*ออคิด[\s\S]*- ออคิดจืด · 2 ลัง[\s\S]*UFM[\s\S]*- แป้งบัวแดง · 5 ถุง/);
 
   await list.locator('[data-copy-vendor="UFM"]').click();
+  await list.locator('[data-copy-vendor="UFM"].is-copied').waitFor();
   assert.equal(await list.locator('[data-copy-vendor="UFM"]').innerText(), 'คัดลอกแล้ว');
   const copiedVendor = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
   assert.equal(copiedVendor, 'UFM\n- แป้งบัวแดง · 5 ถุง\n- แป้งหงส์ขาว · 7 ถุง\n- แป้งว่าว · 9 ถุง');
@@ -702,6 +749,7 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
   await list.locator('[data-today-group="flat"]').click();
   assert.equal(await groups.count(), 0);
   assert.equal(await list.locator('[data-row]').count(), 10);
+  assert.match(await list.locator('[data-row]').filter({ hasText: 'ออคิดจืด' }).innerText(), /ผู้รับลงสินค้า : เอี้ยง/);
   assert.equal(rig.calls.length, callsAfterReceived);
 
   await list.locator('[data-today-group="vendor"]').click();
@@ -712,7 +760,7 @@ test('daily received and due views keep Vendor grouping across ดูสิน�
     await page.setViewportSize({ width, height: 820 });
     const check = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > innerWidth,
-      clipped: [...document.querySelectorAll('.wh-vendor-name, .wh-vendor-count, .wh-vendor-copy, .wh-copy-btn, .wh-today-view button, .wh-vendor-item')]
+      clipped: [...document.querySelectorAll('.wh-vendor-name, .wh-vendor-receiver, .wh-vendor-count, .wh-vendor-copy, .wh-toggle-items-btn, .wh-copy-btn, .wh-today-view button, .wh-vendor-item')]
         .some(el => el.clientWidth && el.scrollWidth > el.clientWidth + 1)
     }));
     assert.deepEqual(check, { overflow: false, clipped: false }, 'width ' + width);
