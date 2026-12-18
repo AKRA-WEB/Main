@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Update the inline script hash when changing the script below; tests/main-csp.test.cjs checks it. -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-GquE/w+xWA9oXPO2kC1CnvTymekOjpgpoqMBdoTSduE='; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://static.line-scdn.net 'sha256-MJGJakNeIV7dEFfKcf988rSzfRlY0pycydb/7iBebJw='; object-src 'none'; base-uri 'self'">
     <link rel="icon" href="assets/icons/bm.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="assets/icons/bm-192-v20261001-07.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -21,8 +21,8 @@
     <script src="js/permission-catalog.js?v=20261006.02" defer></script>
     <script src="js/user-permission-editor.js?v=20261013.02" defer></script>
     <script src="js/main-pwa.js?v=20261002.02" defer></script>
-    <script src="js/warehouse-dashboard-data.js?v=20261218.01" defer></script>
-    <script src="js/warehouse-dashboard.js?v=20261218.02" defer></script>
+    <script src="js/warehouse-dashboard-data.js?v=20261218.04" defer></script>
+    <script src="js/warehouse-dashboard.js?v=20261218.04" defer></script>
     <link rel="preconnect" href="https://hgxrrskztbpejirrdpbq.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -780,7 +780,7 @@
             STORAGE_USER_DATA: "akra_user_data",
             STORAGE_APP_CONFIG: "akra_app_config"
         };
-        const CURRENT_VERSION = "20261218.03";
+        const CURRENT_VERSION = "20261218.04";
         const TEMP_PASSWORD_EXPIRED_MESSAGE = 'รหัสผ่านชั่วคราวหมดอายุแล้ว กรุณาขอให้ผู้ดูแลระบบรีเซ็ตรหัสผ่านใหม่';
         const fontStylesheet = document.getElementById('main-fonts');
         if (fontStylesheet) {

@@ -498,9 +498,9 @@ test('product views auto-open compactly on entry for Bangkok today, even below a
   await page.click(todayToggle('movements'));
   await rows.nth(2).waitFor();
   const movements = await list.innerText();
-  for (const text of ['รับเข้า','เบิกออก','ปรับยอด','ไม่ระบุหน่วย','เอี้ยง','บอย']) assert.ok(movements.includes(text));
+  for (const text of ['รับเข้า','เบิกออก','ปรับยอด','-7 ใบ','3 ใบ','2 ใบ','ใช้หน่วยสินค้าปัจจุบัน','เอี้ยง','บอย']) assert.ok(movements.includes(text));
   assert.equal(await rows.filter({hasText:'กล่องเค้ก'}).count(),2);
-  assert.doesNotMatch(movements,/7\s*ใบ/);
+  assert.doesNotMatch(movements,/ไม่ระบุหน่วย/);
   const callsBeforeW5Filter = rig.calls.length;
   await list.locator('[data-w5-filter="out"]').click();
   assert.equal(await rows.count(), 1);
@@ -517,6 +517,7 @@ test('product views auto-open compactly on entry for Bangkok today, even below a
   await dialog.waitFor();
   assert.match(await dialog.innerText(),/กล่องเค้ก/);
   assert.match(await dialog.innerText(),/ผู้ทำรายการ[\s\S]*เอี้ยง/);
+  assert.match(await dialog.innerText(),/ที่มาหน่วย[\s\S]*หน่วยปัจจุบันของสินค้า W5/);
   assert.doesNotMatch(await dialog.innerText(),/ใกล้หมดเมื่อ/);
   await page.goBack();
   await dialog.waitFor({state:'hidden'});

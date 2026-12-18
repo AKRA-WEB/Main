@@ -315,7 +315,7 @@ test('due today uses confirmed effective Pending GR only, not other lines on the
     assert.match(rows[0].reference, /ผู้ขาย/);
 });
 
-test('today W5 follows the snapshot pair, preserves events and never borrows a current product unit', async t => {
+test('today W5 follows the snapshot pair, resolves current product units when unrecorded, and handles unitless products cleanly', async t => {
     const fetch = stub(t, (url, init) => {
         assert.equal(url, apiUrl.replace('auth-api', 'akra-api'));
         assert.equal(init.headers.Authorization, 'Bearer fixture');
@@ -323,6 +323,10 @@ test('today W5 follows the snapshot pair, preserves events and never borrows a c
         assert.deepEqual([token, action, filters.limit, filters.startDate, filters.endDate],
             ['fixture', 'getDashboard', 50, today, today]);
         const response = movementsPage(filters.offset);
+        if (filters.offset === 0) {
+            response.dashboard.history[3].unit = 'ลัง';
+            response.dashboard.history[4].productId = 999;
+        }
         assert.equal(filters.snapshotToken, filters.offset ? response.dashboard.snapshotToken : undefined);
         assert.equal(filters.snapshotAt, filters.offset ? response.dashboard.snapshotAt : undefined);
         return response;
@@ -331,10 +335,17 @@ test('today W5 follows the snapshot pair, preserves events and never borrows a c
     assert.equal(fetch.mock.callCount(), 2);
     assert.equal(rows.length, 51);
     assert.deepEqual(rows.slice(0, 3).map(r => r.status), ['รับเข้า', 'เบิกออก', 'ปรับยอด']);
-    assert.equal(rows[1].quantity, '-1 ไม่ระบุหน่วย');
-    assert.equal(rows[2].quantity, '0 ไม่ระบุหน่วย');
+    assert.equal(rows[1].quantity, '-1 กล่อง');
+    assert.equal(rows[1].unitFallback, true);
+    assert.deepEqual(rows[1].details.at(-1), ['ที่มาหน่วย', 'หน่วยปัจจุบันของสินค้า W5']);
+    assert.equal(rows[2].quantity, '0 กล่อง');
+    assert.equal(rows[3].quantity, '1 ลัง');
+    assert.equal(rows[3].unitFallback, false);
+    assert.equal(rows[4].quantity, '-1 ไม่ระบุหน่วย');
+    assert.equal(rows[4].unitFallback, false);
     assert.match(rows[0].reference, /00:01/);
     assert.equal(rows.at(-1).id, '50');
+    assert.equal(rows.at(-1).quantity, '0 กล่อง');
 });
 
 test('today empty results are distinct from malformed, duplicate, shifted or incomplete reports', async t => {
@@ -534,7 +545,7 @@ test('received receipts carry bill receiver into details, groupByVendor and copy
     ].join('\n'));
 });
 
-test('today W5 movements extract requester/actor cleanly without borrowing current product units', async t => {
+test('today W5 movements extract requester/actor cleanly and resolve current product unit when missing', async t => {
     stub(t, () => {
         const res = movementsPage(0, 2);
         res.dashboard.history[0].user = ' เอี้ยง ';
@@ -545,10 +556,11 @@ test('today W5 movements extract requester/actor cleanly without borrowing curre
     assert.equal(rows.length, 2);
     assert.equal(rows[0].actor, 'เอี้ยง');
     assert.equal(rows[0].movementType, 'in');
-    assert.equal(rows[0].quantity, '1 ไม่ระบุหน่วย');
+    assert.equal(rows[0].quantity, '1 กล่อง');
+    assert.equal(rows[0].unitFallback, true);
     assert.deepEqual(rows[0].details[0], ['ผู้ทำรายการ', 'เอี้ยง']);
     assert.equal(rows[1].actor, '');
     assert.equal(rows[1].movementType, 'out');
-    assert.equal(rows[1].quantity, '-1 ไม่ระบุหน่วย');
+    assert.equal(rows[1].quantity, '-1 กล่อง');
     assert.deepEqual(rows[1].details[0], ['ผู้ทำรายการ', 'ไม่ระบุผู้ทำรายการ']);
 });

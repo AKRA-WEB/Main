@@ -430,17 +430,37 @@
     });
     const movementLabels = new Map([['in', 'รับเข้า'], ['out', 'เบิกออก'], ['adjust', 'ปรับยอด']]);
 
-    function movementRow(item, id, date) {
+    function w5ProductUnits(report) {
+        const units = new Map();
+        for (const list of [report?.options?.products, report?.inventory?.products]) {
+            if (!Array.isArray(list)) continue;
+            for (const product of list) {
+                if (product == null || product.id == null) continue;
+                const key = String(product.id);
+                const unit = typeof product.unit === 'string' ? product.unit.trim() : '';
+                if (key && unit && !units.has(key)) units.set(key, unit);
+            }
+        }
+        return units;
+    }
+
+    function movementRow(item, id, date, productUnits) {
         const time = new Date(item.eventAt);
         requireValid(item.warehouse === 'W5' && item.eventDate === date && Number.isFinite(time.getTime()) && bangkok.format(time) === date
             && movementLabels.has(item.type) && typeof item.productName === 'string' && item.productName.trim()
             && Number.isSafeInteger(item.qty) && item.signedQty === (item.type === 'out' ? -item.qty : item.qty));
         const actor = typeof item.user === 'string' ? item.user.trim().replace(/\s+/g, ' ') : '';
+        const recordedUnit = typeof item.unit === 'string' ? item.unit.trim() : '';
+        const fallbackUnit = !recordedUnit && item.productId != null ? (productUnits?.get(String(item.productId)) || '') : '';
+        const resolvedUnit = recordedUnit || fallbackUnit;
+        const unitFallback = !recordedUnit && Boolean(fallbackUnit);
+        const details = [['ผู้ทำรายการ', actor || 'ไม่ระบุผู้ทำรายการ'], ['รหัสสินค้า W5', String(item.productId ?? '—')], ['เลขรายการ', id]];
+        if (unitFallback) details.push(['ที่มาหน่วย', 'หน่วยปัจจุบันของสินค้า W5']);
         return { id, date, title: item.productName, status: movementLabels.get(item.type),
-            tone: item.type === 'in' ? 'success' : 'info', quantity: quantity(item.signedQty, item.unit),
-            actor, movementType: item.type,
+            tone: item.type === 'in' ? 'success' : 'info', quantity: quantity(item.signedQty, resolvedUnit),
+            actor, movementType: item.type, unitFallback,
             reference: movementTime.format(time) + ' น.' + (item.dateSource === 'createdAtFallback' ? ' · เวลาบันทึก' : ''),
-            details: [['ผู้ทำรายการ', actor || 'ไม่ระบุผู้ทำรายการ'], ['รหัสสินค้า W5', String(item.productId ?? '—')], ['เลขรายการ', id]] };
+            details };
     }
 
     async function readToday(mode, options) {
@@ -451,7 +471,7 @@
 
         const rows = [], seen = new Set(), itemIds = new Set();
         const counts = { in: 0, out: 0, adjust: 0 };
-        let total, snapshot;
+        let total, snapshot, productUnits = null;
         do {
             const offset = seen.size;
             const data = await load(offset, snapshot);
@@ -469,8 +489,9 @@
                     && typeof snapshotToken === 'string' && snapshotToken
                     && (!snapshot || (snapshot.snapshotToken === snapshotToken && snapshot.snapshotAt === snapshotAt)));
                 snapshot = { snapshotAt, snapshotToken };
+                if (!productUnits) productUnits = w5ProductUnits(report);
                 for (const item of entries) {
-                    rows.push(movementRow(item, uniqueId(seen, item.id), date));
+                    rows.push(movementRow(item, uniqueId(seen, item.id), date, productUnits));
                     counts[item.type]++;
                 }
                 if (next === total) requireValid(Object.keys(counts).every(type => counts[type] === report.summary.byType?.[type]));

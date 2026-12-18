@@ -337,8 +337,10 @@
             } else {
                 infoText = label + ' · ' + number(groups.length) + ' Vendor · ' + number(rows.length) + ' รายการ';
             }
-        } else if (isW5Movements && todayW5Filter === 'out') {
-            infoText = 'เบิกออก · ' + number(visibleRows.length) + ' รายการ';
+        } else if (isW5Movements) {
+            const fallbackNote = visibleRows.some(r => r.unitFallback) ? ' · ใช้หน่วยสินค้าปัจจุบัน' : '';
+            infoText = (todayW5Filter === 'out' ? 'เบิกออก · ' + number(visibleRows.length) : label + ' · ' + number(rows.length))
+                + ' รายการ' + fallbackNote;
         } else {
             infoText = label + ' · ' + number(rows.length) + ' รายการ';
         }
